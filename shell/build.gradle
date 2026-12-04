@@ -1,0 +1,19 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'cosine.shell'
+    compileSdk 34
+    defaultConfig {
+        applicationId "top.cosine.shellplaceholder0000000000000000"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "COSINE_VERSION"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes { release { minifyEnabled false } }
+    lint { abortOnError false }
+}

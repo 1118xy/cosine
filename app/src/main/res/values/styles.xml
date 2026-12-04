@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.Cosine" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FFFFFF</item>
+        <item name="android:statusBarColor">#FFFFFF</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:colorAccent">#4C8DFF</item>
+    </style>
+</resources>
