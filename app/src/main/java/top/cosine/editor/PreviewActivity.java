@@ -45,6 +45,9 @@ public class PreviewActivity extends Activity {
     private boolean wantGuide = false;
     private android.webkit.ValueCallback<android.net.Uri[]> filePathCallback;
     private static final int REQ_PICK_FILE = 9001;
+    private static final int REQ_SAVE_FILE = 9002;
+    private String pendingSaveName;
+    private byte[] pendingSaveData;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -108,6 +111,30 @@ public class PreviewActivity extends Activity {
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setDatabaseEnabled(true);
         web.addJavascriptInterface(new Bridge(), "Cosine");
+        web.setDownloadListener(new android.webkit.DownloadListener() {
+            @Override
+            public void onDownloadStart(String url, String ua, String cd, String mime, long len) {
+                if (url == null) return;
+                if (url.startsWith("data:")) {
+                    try {
+                        int comma = url.indexOf(',');
+                        if (comma < 0) return;
+                        String head = url.substring(5, comma);
+                        String body = url.substring(comma + 1);
+                        byte[] d = head.contains("base64")
+                                ? android.util.Base64.decode(body, android.util.Base64.DEFAULT)
+                                : java.net.URLDecoder.decode(body, "UTF-8").getBytes("UTF-8");
+                        askSave(nameFromCd(cd, mime), d);
+                    } catch (Throwable t) {
+                        appendLog("error", "保存失败：" + t);
+                    }
+                } else if (url.startsWith("blob:")) {
+                    appendLog("warn", "这个文件需要由页面脚本转成数据后才能保存");
+                } else {
+                    appendLog("info", "外链不会存到本地：" + url);
+                }
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
@@ -359,6 +386,17 @@ public class PreviewActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void saveBase64(String name, String b64) {
+            try {
+                byte[] d = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                askSave(name, d);
+            } catch (Throwable t) {
+                final String err = String.valueOf(t);
+                ui.post(new Runnable() { @Override public void run() { appendLog("error", "解码失败：" + err); } });
+            }
+        }
+
+        @JavascriptInterface
         public void log(String level, String msg) {
             final String lv = level == null ? "info" : level;
             final String m = msg == null ? "" : msg;
@@ -389,8 +427,85 @@ public class PreviewActivity extends Activity {
                 + "window.addEventListener('unhandledrejection',function(e){send('error','Promise 未捕获：'+((e.reason&&e.reason.message)||e.reason));});"
                 + "var ce=console.error;console.error=function(){send('error',Array.prototype.slice.call(arguments).join(' '));ce.apply(console,arguments);};"
                 + "var cw=console.warn;console.warn=function(){send('warn',Array.prototype.slice.call(arguments).join(' '));cw.apply(console,arguments);};"
+                + downloadJs()
                 + "send('info','页面已就绪');})();";
         web.evaluateJavascript(js, null);
+    }
+
+    private String nameFromCd(String cd, String mime) {
+        try {
+            if (cd != null && cd.contains("filename=")) {
+                String n = cd.substring(cd.indexOf("filename=") + 9).replace("\"", "").trim();
+                if (n.contains(";")) n = n.substring(0, n.indexOf(";"));
+                if (!n.isEmpty()) return n;
+            }
+        } catch (Throwable ignored) { }
+        return "下载文件" + extOf(mime);
+    }
+
+    private String extOf(String mime) {
+        String m = mime == null ? "" : mime.toLowerCase();
+        if (m.contains("png")) return ".png";
+        if (m.contains("jpeg") || m.contains("jpg")) return ".jpg";
+        if (m.contains("gif")) return ".gif";
+        if (m.contains("webp")) return ".webp";
+        if (m.startsWith("audio/")) return ".mp3";
+        if (m.startsWith("video/")) return ".mp4";
+        if (m.contains("json")) return ".json";
+        if (m.contains("html")) return ".html";
+        if (m.contains("css")) return ".css";
+        if (m.contains("javascript")) return ".js";
+        if (m.contains("zip")) return ".zip";
+        return ".bin";
+    }
+
+    private void askSave(String name, byte[] data) {
+        if (data == null) return;
+        final String n = (name == null || name.trim().isEmpty()) ? "下载文件.bin" : name.trim();
+        final byte[] d = data;
+        ui.post(new Runnable() {
+            @Override public void run() {
+                pendingSaveName = n;
+                pendingSaveData = d;
+                try {
+                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("*/*");
+                    i.putExtra(Intent.EXTRA_TITLE, n);
+                    startActivityForResult(i, REQ_SAVE_FILE);
+                    appendLog("info", "选择保存位置：" + n);
+                } catch (Throwable t) {
+                    pendingSaveName = null;
+                    pendingSaveData = null;
+                    appendLog("error", "打不开保存对话框：" + t);
+                }
+            }
+        });
+    }
+
+    /** 拦截页面里 blob 形式的下载，转成数据后走系统保存框。 */
+    private String downloadJs() {
+        return String.join("\n",
+                "document.addEventListener('click',function(ev){",
+                "  var a=ev.target;",
+                "  while(a&&a.tagName!=='A'){a=a.parentNode;}",
+                "  if(!a||!a.href){return;}",
+                "  var h=a.href;",
+                "  if(h.indexOf('blob:')!==0){return;}",
+                "  ev.preventDefault();",
+                "  var nm=a.getAttribute('download')||'下载文件';",
+                "  try{",
+                "    fetch(h).then(function(r){return r.blob();}).then(function(bl){",
+                "      var fr=new FileReader();",
+                "      fr.onload=function(){",
+                "        var s=String(fr.result);",
+                "        var i=s.indexOf(',');",
+                "        if(i>0){ Cosine.saveBase64(nm, s.substring(i+1)); }",
+                "      };",
+                "      fr.readAsDataURL(bl);",
+                "    }).catch(function(e){ Cosine.log('error','读取下载内容失败：'+e); });",
+                "  }catch(e){ Cosine.log('error','拦截下载失败：'+e); }",
+                "},true);");
     }
 
     private void appendLog(String level, String msg) {
@@ -526,6 +641,27 @@ public class PreviewActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_SAVE_FILE) {
+            String nm = pendingSaveName;
+            byte[] bytes = pendingSaveData;
+            pendingSaveName = null;
+            pendingSaveData = null;
+            if (res != RESULT_OK || data == null || data.getData() == null || bytes == null) {
+                appendLog("info", "已取消保存");
+                return;
+            }
+            try {
+                java.io.OutputStream os = getContentResolver().openOutputStream(data.getData());
+                os.write(bytes);
+                os.flush();
+                os.close();
+                appendLog("info", "已保存 " + (nm == null ? "文件" : nm) + "（" + bytes.length + " 字节）到 " + data.getData());
+                toast("已保存");
+            } catch (Throwable t) {
+                appendLog("error", "写入失败：" + t);
+            }
+            return;
+        }
         if (req != REQ_PICK_FILE) return;
         android.net.Uri[] out = null;
         if (res == RESULT_OK && data != null) {

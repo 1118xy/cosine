@@ -29,12 +29,12 @@ public final class Templates {
     public static final String[][] GROUPS = new String[][]{
             {"网页框架", "默认框架", "空白 HTML", "Vue 3", "React 18", "Bootstrap 5",
                     "Tailwind CSS", "jQuery", "Alpine.js", "Three.js", "Chart.js"},
-            {"娱乐", "音乐播放器", "抽奖转盘", "猜数字", "打地鼠", "番茄钟"}
+            {"娱乐", "文件转链接", "音乐播放器", "抽奖转盘", "猜数字", "打地鼠", "番茄钟"}
     };
 
     private Templates() {}
 
-    /** 音乐播放器模板：单文件、自动读 music/song.* 与 music/song.lrc、歌词按时间轴逐句高亮。 */
+    /** 音乐播放器模板：单文件、自己选歌、支持 lrc 歌词按时间轴逐句高亮，不内置音乐。 */
     public static String musicPlayer(String name) {
         String safe = name == null ? "音乐播放器" : name.replace("<", "").replace(">", "");
         return ""
@@ -60,7 +60,6 @@ public final class Templates {
                 + "input[type=text]{flex:1;min-width:0;font:inherit;font-size:13px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text)}\n"
                 + "input[type=file]{font-size:12px;color:var(--sub);max-width:100%}\n"
                 + ".time{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:6px}\n"
-                + "#cover{width:150px;height:150px;border-radius:50%;object-fit:cover;display:none;margin:14px auto 6px;border:6px solid var(--card);box-shadow:0 8px 24px rgba(0,0,0,.14)}\n"
                 + "#lyrics{height:230px;overflow:auto;margin-top:14px;text-align:center;line-height:1.9;font-size:14px;color:var(--sub);scroll-behavior:smooth}\n"
                 + "#lyrics p{margin:0;padding:6px 0;transition:color .12s ease}\n"
                 + "#lyrics p.now{color:var(--acc);font-weight:600;font-size:16px}\n"
@@ -70,8 +69,7 @@ public final class Templates {
                 + "<body>\n"
                 + "<div class=\"card\">\n"
                 + "  <h1>\" + safe + \"</h1>\n"
-                + "  <div class=\"hint\">工程里放好 music/song.mp3 和 music/song.lrc，打开就自动播放；也可以随时换一首。</div>\n"
-                + "  <img id=\"cover\" src=\"music/cover.jpg\" alt=\"\">\n"
+                + "  <div class=\"hint\">点下面挑一个手机里的音频就能播放。工程里不再内置任何音乐，也不会把文件复制进项目。</div>\n"
                 + "  <div class=\"row\"><input type=\"file\" id=\"file\" accept=\"audio/*,video/*\"></div>\n"
                 + "  <div class=\"row\"><span class=\"tag\">手动换一首：上面这个</span></div>\n"
                 + "  <div class=\"row\"><input type=\"text\" id=\"url\" placeholder=\"音频直链，可不填\"><button id=\"load\">加载</button></div>\n"
@@ -240,37 +238,9 @@ public final class Templates {
                 + "  document.body.appendChild(a); a.click(); document.body.removeChild(a);\n"
                 + "};\n"
                 + "\n"
-                + "var AUTO=['music/song.mp3','music/song.m4a','music/song.ogg','music/song.wav'];\n"
-                + "var autoIdx=0;\n"
-                + "function tryAuto(){\n"
-                + "  if(autoIdx>=AUTO.length){ nameEl.textContent='把音频放到 music/song.mp3'; return; }\n"
-                + "  au.src=AUTO[autoIdx];\n"
-                + "  nameEl.textContent=AUTO[autoIdx];\n"
-                + "}\n"
-                + "au.onerror=function(){\n"
-                + "  if(window.__userPicked) return;\n"
-                + "  autoIdx++;\n"
-                + "  tryAuto();\n"
-                + "};\n"
                 + "function loadLrcText(t){\n"
                 + "  if(t&&t.indexOf('[')>=0){ renderLrc(t); }\n"
                 + "}\n"
-                + "function autoLrc(){\n"
-                + "  try{\n"
-                + "    var x=new XMLHttpRequest();\n"
-                + "    x.open('GET','music/song.lrc',true);\n"
-                + "    x.onload=function(){ if(x.status===200||x.status===0){ loadLrcText(x.responseText); } };\n"
-                + "    x.send();\n"
-                + "  }catch(e){}\n"
-                + "}\n"
-                + "var cover=document.getElementById('cover');\n"
-                + "if(cover){\n"
-                + "  cover.onload=function(){ cover.style.display='block'; };\n"
-                + "  cover.onerror=function(){ cover.style.display='none'; };\n"
-                + "  if(cover.complete&&cover.naturalWidth>0){ cover.style.display='block'; }\n"
-                + "}\n"
-                + "tryAuto();\n"
-                + "autoLrc();\n"
                 + "\n"
                 + "window.addEventListener('pagehide',function(){\n"
                 + "  au.pause(); au.removeAttribute('src'); au.load();\n"
@@ -282,13 +252,100 @@ public final class Templates {
                 + "\n";
     }
 
-    /** 把内置示例音乐和封面复制进工程，新建后打开就能播 */
+    /** 文件转链接：把本地文件转成 data URL 或 blob 链接，能直接粘进 HTML 用。 */
+    public static String fileLink(String name) {
+        String safe = name == null ? "文件转链接" : name.replace("<", "").replace(">", "");
+        return join(
+                "<!DOCTYPE html>",
+                "<html lang=\"zh-CN\">",
+                "<head>",
+                "<meta charset=\"UTF-8\">",
+                "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">",
+                "<title>" + safe + "</title>",
+                "<style>",
+                "*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}",
+                "body{margin:0;background:#f6f7fb;color:#141821;padding:18px;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}",
+                "@media (prefers-color-scheme:dark){body{background:#0e1116;color:#e8edf6}.card{background:#161b23;border-color:#232a35}.out{background:#0e1116;color:#c8d2e4}}",
+                ".card{background:#fff;border:1px solid #e5e9f2;border-radius:18px;padding:18px;max-width:640px;margin:0 auto}",
+                "h1{font-size:17px;margin:0 0 6px}",
+                ".hint{font-size:12px;color:#6b7280;line-height:1.7}",
+                ".row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}",
+                "button,input[type=file]::file-selector-button{font:inherit;font-size:13px;padding:9px 14px;border-radius:12px;border:1px solid #e5e9f2;background:transparent;color:inherit}",
+                "button.primary{background:#2f6bff;border-color:#2f6bff;color:#fff}",
+                ".out{width:100%;height:110px;margin-top:10px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.5;padding:10px;border-radius:12px;border:1px solid #e5e9f2;background:#fbfcfe;color:#3b4352;word-break:break-all}",
+                ".meta{font-size:12px;color:#6b7280;margin-top:8px;line-height:1.7}",
+                ".prev{margin-top:12px}",
+                ".prev img,.prev video{max-width:100%;border-radius:12px}",
+                ".warn{color:#d64545}",
+                "</style>",
+                "</head>",
+                "<body>",
+                "<div class=\"card\">",
+                "<h1>" + safe + "</h1>",
+                "<div class=\"hint\">选一个文件，下面直接给出能粘进代码里的链接。图片、音频、视频可以当场预览。</div>",
+                "<div class=\"row\"><input type=\"file\" id=\"f\"></div>",
+                "<div class=\"meta\" id=\"meta\">还没有选择文件</div>",
+                "<div class=\"prev\" id=\"prev\"></div>",
+                "<div class=\"row\">",
+                "<button class=\"primary\" id=\"copy\">复制链接</button>",
+                "<button id=\"short\">改成长链接</button>",
+                "<button id=\"clear\">清空</button>",
+                "</div>",
+                "<textarea class=\"out\" id=\"out\" readonly placeholder=\"链接会显示在这里\"></textarea>",
+                "<div class=\"meta\">data URL 会把文件内容整段编进代码，1 MB 的文件大约变成 1.4 MB 文本，图片建议先压缩。长链接是本地生成的，只在这次打开时有效。</div>",
+                "</div>",
+                "<script>",
+                "var inp=document.getElementById('f');",
+                "var meta=document.getElementById('meta');",
+                "var prev=document.getElementById('prev');",
+                "var out=document.getElementById('out');",
+                "var cur=null, objUrl=null;",
+                "function kb(n){ if(n<1024) return n+' B'; if(n<1048576) return (n/1024).toFixed(1)+' KB'; return (n/1048576).toFixed(2)+' MB'; }",
+                "inp.onchange=function(e){",
+                "  var f=e.target.files&&e.target.files[0]; if(!f) return;",
+                "  if(objUrl){ try{ URL.revokeObjectURL(objUrl); }catch(x){} objUrl=null; }",
+                "  cur=f; prev.innerHTML=''; out.value='';",
+                "  meta.textContent=f.name+' · '+kb(f.size)+' · '+(f.type||'未知类型');",
+                "  var r=new FileReader();",
+                "  r.onload=function(){",
+                "    var d=String(r.result);",
+                "    out.value=d;",
+                "    if(f.size>2097152){ meta.innerHTML+='<span class=\"warn\"> · 超过 2 MB，粘进代码会比较卡</span>'; }",
+                "    var t=f.type||'';",
+                "    if(t.indexOf('image/')===0){ prev.innerHTML='<img alt=\"\" src=\"'+d+'\">'; }",
+                "    else if(t.indexOf('audio/')===0){ prev.innerHTML='<audio controls style=\"width:100%\" src=\"'+d+'\"></audio>'; }",
+                "    else if(t.indexOf('video/')===0){ prev.innerHTML='<video controls style=\"width:100%\" src=\"'+d+'\"></video>'; }",
+                "  };",
+                "  r.readAsDataURL(f);",
+                "};",
+                "document.getElementById('short').onclick=function(){",
+                "  if(!cur){ return; }",
+                "  if(objUrl){ try{ URL.revokeObjectURL(objUrl); }catch(x){} }",
+                "  objUrl=URL.createObjectURL(cur);",
+                "  out.value=objUrl;",
+                "};",
+                "document.getElementById('clear').onclick=function(){",
+                "  cur=null; inp.value=''; out.value=''; prev.innerHTML='';",
+                "  if(objUrl){ try{ URL.revokeObjectURL(objUrl); }catch(x){} objUrl=null; }",
+                "  meta.textContent='还没有选择文件';",
+                "};",
+                "document.getElementById('copy').onclick=function(){",
+                "  if(!out.value){ return; }",
+                "  out.select();",
+                "  var ok=false;",
+                "  try{ ok=document.execCommand('copy'); }catch(x){}",
+                "  if(!ok&&navigator.clipboard){ navigator.clipboard.writeText(out.value); }",
+                "  meta.textContent=ok?'已复制到剪贴板':'长按上面文本框手动复制';",
+                "};",
+                "</script>",
+                "</body>",
+                "</html>");
+    }
+
+    /** 1.14.0 起不再内置示例音乐与封面，工程里只保留一个空的 music 目录占位。 */
     public static void copyMusic(Context c, java.io.File projectDir) {
         try {
-            java.io.File m = new java.io.File(projectDir, "music");
-            Store.ensure(m);
-            copyAsset(c, "music/song.mp3", new java.io.File(m, "song.mp3"));
-            copyAsset(c, "music/cover.jpg", new java.io.File(m, "cover.jpg"));
+            Store.ensure(new java.io.File(projectDir, "music"));
         } catch (Throwable ignored) { }
     }
 
@@ -307,9 +364,14 @@ public final class Templates {
         String fw = framework == null ? "" : framework;
         StringBuilder b = new StringBuilder();
         b.append("{\"items\":[");
-        if ("音乐播放器".equals(fw)) {
-            item(b, "#cover", "封面图", "这里引用的图片是工程里 music/cover.jpg。换封面就把同名图片替换掉，路径不用改。");
-            item(b, "#file", "选择音频", "点这里从手机里挑一个音频文件，选完直接播放，文件不会复制进工程。");
+        if ("文件转链接".equals(fw)) {
+            item(b, "#f", "选择文件", "点这里挑一个文件，图片、音频、视频、文本都可以，选完自动转成链接。");
+            item(b, "#out", "链接框", "这里显示转换结果。data URL 能直接粘进 img 的 src 或 a 的 href，离线也能用。");
+            item(b, "#copy", "复制链接", "点一下把整段链接复制走，粘到代码编辑器里即可。");
+            item(b, "#short", "改成长链接", "生成一段更短的本地链接，适合临时测试，页面关掉就失效。");
+            item(b, "#prev", "预览区", "图片、音频、视频会在这里直接显示，用来确认文件本身就是你要的那个。");
+        } else if ("音乐播放器".equals(fw)) {
+            item(b, "#file", "选择音频", "点这里从手机里挑一个音频文件，选完直接播放。文件不会复制进工程，只在这次打开时生效。");
             item(b, "#play", "播放控制", "播放与暂停。进度条可以拖动，下面还有 0.5x 到 2x 的变速按钮。");
             item(b, "#lrcFile", "歌词文件", "选 .lrc 歌词，带时间轴才会逐句高亮；纯文本歌词只能整段显示。");
             item(b, "#lyrics", "歌词区", "正在唱的那一句会变色加粗，随播放进度自动滚动。");
@@ -554,6 +616,7 @@ public final class Templates {
 
     public static String html(String name, String pkg, String framework, Context c) {
         String fw = framework == null ? "" : framework;
+        if ("文件转链接".equals(fw)) return fileLink(name);
         if ("音乐播放器".equals(fw)) return musicPlayer(name);
         if ("抽奖转盘".equals(fw)) return wheel(name);
         if ("猜数字".equals(fw)) return guess(name);
