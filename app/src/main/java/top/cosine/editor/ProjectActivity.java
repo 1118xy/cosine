@@ -41,6 +41,30 @@ public class ProjectActivity extends Activity {
     private static final int REQ_ICON = 1002;
     private static final int REQ_PACK_ICON = 1003;
 
+    /** 工程自带的说明文件，每个新建工程都会写一份。 */
+    static final String WEB_FEATURE_MD =
+            "# 网页功能怎么用\n\n"
+            + "这个工程有六个入口：图标、主文件、网页配置、预览、新手指引、本说明。\n\n"
+            + "## 1. 保存\n\n"
+            + "网页里出现「保存」，点一下会弹窗，系统直接给两个选项：\n\n"
+            + "- 保存到本地相册：写进手机相册 / 下载目录，退出应用也还在。\n"
+            + "- 保存到工程菜单：不写手机存储，只出现在这个工程的文件列表里，之后长按它才有「下载」。\n\n"
+            + "## 2. 上传\n\n"
+            + "网页里的选择文件、拍照、录音入口都能用。选完的文件会被复制进工程目录，不改你的原文件。\n\n"
+            + "## 3. 工程列表里的三下手感\n\n"
+            + "- 点一下：预览。视频和音频用原生播放器（默认横屏），图片直接看。\n"
+            + "- 点两下：立刻下载到手机的 下载/cosine/ 里，第二下就触发，不等。\n"
+            + "- 长按：弹出菜单，可重命名、移动、删除。\n\n"
+            + "## 4. 预览页\n\n"
+            + "右上角 ⋮ 里有退出观看、全屏、亮度、音量、音频播放器、投屏提示、横竖屏。\n"
+            + "左右滑动是 ±10 秒，长按是 2 倍速，松手恢复。\n"
+            + "预览只读文件，不复制、不写相册；真要留一份必须下载。\n\n"
+            + "## 5. 投屏\n\n"
+            + "投屏必须手机和电视连同一个 WiFi。cosine 不做私有投屏协议，"
+            + "用系统下拉里的「投屏」把画面送出去。\n\n"
+            + "## 6. 长按不出文字菜单\n\n"
+            + "预览页里长按不会弹出系统的复制/选择菜单，这是故意的：长按留给倍速和菜单。\n";
+
     private Store.Project p;
     private FrameLayout root;
     private LinearLayout content;
@@ -171,7 +195,7 @@ public class ProjectActivity extends Activity {
         d.addView(drawerItem("预览", new Runnable() {
             @Override public void run() {
                 closeDrawer();
-                preview(editingFile != null ? editingFile : p.mainFile());
+                preview(editingFile != null ? editingFile : p.entryFile());
             }
         }));
         d.addView(drawerItem("查找替换", new Runnable() {
@@ -260,7 +284,7 @@ public class ProjectActivity extends Activity {
         actions.addView(pill("预览", new View.OnClickListener() {
             @Override public void onClick(View v) {
                 saveEditor();
-                preview(editingFile != null ? editingFile : p.mainFile());
+                preview(editingFile != null ? editingFile : p.entryFile());
             }
         }), hpillParams(true));
         actions.addView(pill("打包", new View.OnClickListener() {
@@ -289,7 +313,9 @@ public class ProjectActivity extends Activity {
             }, null), rowParams(Ui.dp(this, 10)));
         }
 
-        if (atRoot) {
+        final boolean imported = atRoot && p.isImported();
+
+        if (atRoot && !imported) {
             list.addView(fileRow("cosine01", "图标 · 长按可更换", "图", 0xFFB7791F, new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     if (p.iconFile().exists()) openImageDialog(p.iconFile());
@@ -321,7 +347,7 @@ public class ProjectActivity extends Activity {
             }), rowParams(Ui.dp(this, 8)));
         }
 
-        if (atRoot) {
+        if (atRoot && !imported) {
             String webSub = (p.webUrl == null || p.webUrl.trim().isEmpty())
                     ? "网页 · 默认主文件，长按改网址"
                     : "网页 · " + shortUrl(p.webUrl);
@@ -346,6 +372,17 @@ public class ProjectActivity extends Activity {
                     return true;
                 }
             }), rowParams(Ui.dp(this, 8)));
+
+            // 第六个文件：网页功能说明
+            list.addView(fileRow("cosine06", "说明 · 网页功能怎么用（.md）", "文",
+                    0xFF2F6BFF, new View.OnClickListener() {
+                @Override public void onClick(View v) { openEditor(webFeatureMd()); }
+            }, new View.OnLongClickListener() {
+                @Override public boolean onLongClick(View v) {
+                    showFileMenu(webFeatureMd());
+                    return true;
+                }
+            }), rowParams(Ui.dp(this, 8)));
         }
 
         File[] others = navDir.listFiles();
@@ -354,8 +391,9 @@ public class ProjectActivity extends Activity {
             for (File f : others) {
                 String n = f.getName();
                 if (n.equals(".trash") || n.equals("lib")) continue;
-                if (atRoot && (n.equals("cosine01.png") || n.equals("cosine02.html") || n.equals("cosine03.html")
-                        || n.equals("project.json") || n.equals("icon.png"))) continue;
+                if (n.equals("project.json") || n.equals("icon.png")) continue;
+                if (atRoot && !imported && (n.equals("cosine01.png") || n.equals("cosine02.html")
+                        || n.equals("cosine03.html"))) continue;
                 extra.add(f);
             }
         }
@@ -365,19 +403,26 @@ public class ProjectActivity extends Activity {
             list.addView(more, rowParams(Ui.dp(this, 18)));
             for (final File f : extra) {
                 String badge = f.isDirectory() ? "夹" : "文";
-                list.addView(fileRow(f.getName(), f.isDirectory() ? "文件夹" : sizeText(f.length()), badge,
-                        0xFF8A90A0, new View.OnClickListener() {
-                            @Override public void onClick(View v) {
-                                if (f.isDirectory()) { showMenu(f); return; }
-                                if (isImage(f.getName())) openImageDialog(f);
-                                else openEditor(f);
-                            }
-                        }, new View.OnLongClickListener() {
+                String sub = f.isDirectory()
+                        ? "文件夹 · " + stamp(f) + " · 点开"
+                        : sizeText(f.length()) + " · " + stamp(f) + " · 点开预览 · 双击下载";
+                View row = fileRow(f.getName(), sub, badge, 0xFF8A90A0, null,
+                        new View.OnLongClickListener() {
                             @Override public boolean onLongClick(View v) {
                                 showFileMenu(f);
                                 return true;
                             }
-                        }), rowParams(Ui.dp(this, 8)));
+                        });
+                if (f.isDirectory()) {
+                    row.setOnClickListener(new View.OnClickListener() {
+                        @Override public void onClick(View v) { showMenu(f); }
+                    });
+                } else {
+                    clickOrDouble(row,
+                            new Runnable() { @Override public void run() { previewAny(f); } },
+                            new Runnable() { @Override public void run() { downloadToLocal(f); } });
+                }
+                list.addView(row, rowParams(Ui.dp(this, 8)));
             }
         }
 
@@ -969,10 +1014,127 @@ public class ProjectActivity extends Activity {
         }
     }
 
+    /** 单击=预览，双击=立刻下载到本地（第二下立刻触发，不等待第一下）。 */
+    private void clickOrDouble(final View row, final Runnable single, final Runnable dbl) {
+        final long[] last = new long[]{0};
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                long now = System.currentTimeMillis();
+                if (last[0] != 0 && now - last[0] < 500) {
+                    last[0] = 0;
+                    dbl.run();
+                } else {
+                    last[0] = now;
+                    v.postDelayed(new Runnable() {
+                        @Override public void run() {
+                            if (last[0] != 0) { last[0] = 0; single.run(); }
+                        }
+                    }, 430);
+                }
+            }
+        });
+    }
+
+    private boolean isVideoOrAudio(String name) {
+        String n = name == null ? "" : name.toLowerCase(java.util.Locale.ROOT);
+        return n.endsWith(".mp4") || n.endsWith(".mkv") || n.endsWith(".webm") || n.endsWith(".mov")
+                || n.endsWith(".3gp") || n.endsWith(".m4v")
+                || n.endsWith(".mp3") || n.endsWith(".wav") || n.endsWith(".m4a")
+                || n.endsWith(".aac") || n.endsWith(".flac") || n.endsWith(".ogg");
+    }
+
+    /** 点开预览：视频/音频走原生播放器，图片看图，其它按网页打开。 */
+    private void previewAny(File f) {
+        if (f == null || !f.exists()) { toast("文件不存在"); return; }
+        String n = f.getName().toLowerCase(java.util.Locale.ROOT);
+        if (isVideoOrAudio(n)) { MediaViewActivity.open(this, f); return; }
+        if (isImage(n)) { openImageDialog(f); return; }
+        if (Opener.isApk(f.getName())) { Opener.askApk(this, f); return; }
+        // html 单击就是真预览（本机 HTTP 挂出来跑），不是打开源码
+        if (n.endsWith(".html") || n.endsWith(".htm")) { preview(f); return; }
+        if (Opener.isText(f.getName()) || Opener.looksLikeText(f)) { openEditor(f); return; }
+        // 其余格式：明说应用不支持，再给一条去其他应用的路
+        Opener.askOther(this, f);
+    }
+
+    /** 文件列表里的时间要写具体，别只写「刚刚」。 */
+    private String stamp(File f) {
+        try {
+            java.text.SimpleDateFormat sdf =
+                    new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.CHINA);
+            return sdf.format(new java.util.Date(f.lastModified()));
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /** 双击：把工程里的文件真正写到手机的下载目录。 */
+    private void downloadToLocal(File f) {
+        if (f == null || !f.exists()) { toast("文件不存在"); return; }
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                android.content.ContentValues cv = new android.content.ContentValues();
+                cv.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, f.getName());
+                cv.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mimeOf(f.getName()));
+                cv.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
+                        android.os.Environment.DIRECTORY_DOWNLOADS + "/cosine");
+                android.net.Uri uri = getContentResolver().insert(
+                        android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                if (uri != null) {
+                    java.io.InputStream in = new java.io.FileInputStream(f);
+                    java.io.OutputStream out = getContentResolver().openOutputStream(uri);
+                    byte[] buf = new byte[8192];
+                    int r;
+                    while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
+                    in.close();
+                    out.close();
+                    toast("已下载到 下载/cosine/" + f.getName());
+                    return;
+                }
+            }
+            File dst = new File(android.os.Environment.getExternalStoragePublicDirectory(
+                    android.os.Environment.DIRECTORY_DOWNLOADS), "cosine/" + f.getName());
+            File parent = dst.getParentFile();
+            if (parent != null && !parent.exists()) parent.mkdirs();
+            java.io.InputStream in = new java.io.FileInputStream(f);
+            java.io.OutputStream out = new java.io.FileOutputStream(dst);
+            byte[] buf = new byte[8192];
+            int r;
+            while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
+            in.close();
+            out.close();
+            toast("已下载到 " + dst.getAbsolutePath());
+        } catch (Throwable t) {
+            toast("下载失败：" + t.getMessage());
+        }
+    }
+
+    private String mimeOf(String name) {
+        String n = name == null ? "" : name.toLowerCase(java.util.Locale.ROOT);
+        if (n.endsWith(".mp4")) return "video/mp4";
+        if (n.endsWith(".mp3")) return "audio/mpeg";
+        if (n.endsWith(".wav")) return "audio/wav";
+        if (n.endsWith(".png")) return "image/png";
+        if (n.endsWith(".jpg") || n.endsWith(".jpeg")) return "image/jpeg";
+        if (n.endsWith(".gif")) return "image/gif";
+        if (n.endsWith(".md")) return "text/markdown";
+        if (n.endsWith(".txt")) return "text/plain";
+        return "application/octet-stream";
+    }
+
+    /** 工程里的「使用网页功能.md」，没有就写一份。 */
+    private File webFeatureMd() {
+        File f = new File(p.dir, "使用网页功能.md");
+        if (!f.exists()) {
+            try { Store.writeText(f, WEB_FEATURE_MD); } catch (Throwable ignored) { }
+        }
+        return f;
+    }
+
     private void preview(File f) {
         Intent i = new Intent(this, PreviewActivity.class);
         i.putExtra("project", p.name);
-        i.putExtra("file", f == null ? p.mainFile().getAbsolutePath() : f.getAbsolutePath());
+        i.putExtra("file", f == null ? p.entryFile().getAbsolutePath() : f.getAbsolutePath());
         String u = p.webUrl == null ? "" : p.webUrl.trim();
         if (u.startsWith("http://") || u.startsWith("https://")) i.putExtra("url", u);
         startActivity(i);
@@ -981,7 +1143,7 @@ public class ProjectActivity extends Activity {
     private void previewWithGuide() {
         Intent i = new Intent(this, PreviewActivity.class);
         i.putExtra("project", p.name);
-        i.putExtra("file", p.mainFile().getAbsolutePath());
+        i.putExtra("file", p.entryFile().getAbsolutePath());
         i.putExtra("guide", true);
         startActivity(i);
     }
@@ -1583,7 +1745,7 @@ public class ProjectActivity extends Activity {
                 p.save();
                 d.dismiss();
                 toast("配置已保存，正在加载编辑器");
-                if (editorMode) openEditor(editingFile != null ? editingFile : p.mainFile());
+                if (editorMode) openEditor(editingFile != null ? editingFile : p.entryFile());
                 else showMenu();
             }
         });

@@ -63,6 +63,26 @@ public class Store {
         return new File(base, "keys");
     }
 
+    /**
+     * 重名自动加编号：名字.1.ext → 名字.2.ext → …
+     * 工程里、相册里、下载目录里统一用这一套，避免同一个文件出现两种后缀风格。
+     */
+    public static File uniqueName(File dir, String name) {
+        if (dir == null) return null;
+        String n = name == null ? "文件" : name.trim();
+        if (n.isEmpty()) n = "文件";
+        File f = new File(dir, n);
+        if (!f.exists()) return f;
+        String base = n, ext = "";
+        int dot = n.lastIndexOf('.');
+        if (dot > 0) { base = n.substring(0, dot); ext = n.substring(dot); }
+        for (int i = 1; i < 999; i++) {
+            File c = new File(dir, base + "." + i + ext);
+            if (!c.exists()) return c;
+        }
+        return new File(dir, base + "." + System.currentTimeMillis() + ext);
+    }
+
     public static File ensure(File d) {
         if (!d.exists()) d.mkdirs();
         return d;
@@ -101,6 +121,26 @@ public class Store {
 
         public File mainFile() {
             return new File(dir, "cosine02.html");
+        }
+
+        /** 导入型工程（压缩包解出来的）：没有 cosine02，入口就是 index.html。 */
+        public boolean isImported() {
+            return new File(dir, "index.html").isFile() && !mainFile().exists();
+        }
+
+        /** 预览该用哪个文件：有主文件用主文件，否则用 index.html，再否则第一个 html。 */
+        public File entryFile() {
+            if (mainFile().exists() && mainFile().length() > 0) return mainFile();
+            File idx = new File(dir, "index.html");
+            if (idx.isFile()) return idx;
+            File[] fs = dir.listFiles();
+            if (fs != null) {
+                for (File f : fs) {
+                    String n = f.getName().toLowerCase(java.util.Locale.ROOT);
+                    if (f.isFile() && n.endsWith(".html")) return f;
+                }
+            }
+            return mainFile();
         }
 
         public File thirdFile() {
@@ -392,6 +432,34 @@ public class Store {
             } catch (Exception ignored) {
             }
         }
+    }
+
+    /**
+     * 导入型工程：目录里只有从压缩包解出来的文件，不预置 cosine02/03、guide.json 这些模板。
+     * 「体验音乐」走这条，工程页就只显示压缩包里的东西。
+     */
+    /** 导入型工程目录里不该有模板文件，旧版本留下的清掉。 */
+    public static void cleanImported(File dir) {
+        if (dir == null) return;
+        for (String stale : new String[]{"cosine02.html", "cosine03.html", "使用网页功能.md"}) {
+            File f = new File(dir, stale);
+            if (f.exists()) f.delete();
+        }
+    }
+
+    public static Project createImported(Context c, String name) {
+        File dir = new File(activeProjectsDir(c), safeName(name));
+        ensure(dir);
+        cleanImported(dir);
+        Project p = new Project();
+        p.name = name.trim();
+        p.pkg = normalizePackage(nextPackage(c));
+        p.created = System.currentTimeMillis();
+        p.framework = "导入";
+        p.versionName = "1.0.0";
+        p.dir = dir;
+        p.save();
+        return p;
     }
 
     public static Project create(Context c, String name, String pkg, String framework) {

@@ -166,7 +166,7 @@ public final class Pack {
             if (cb != null) cb.onProgress(62, "写入工程页面");
             byte[] index;
             try {
-                String mainText = Store.readText(p.mainFile());
+                String mainText = Store.readText(p.entryFile());
                 if (mainText == null || mainText.trim().isEmpty()) throw new Exception("empty");
                 index = mainText.getBytes("UTF-8");
             } catch (Exception ex) {

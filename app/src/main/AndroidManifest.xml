@@ -21,7 +21,7 @@
     </queries>
 
     <application
-        android:label="cosine"
+        android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/Theme.Cosine"
@@ -46,6 +46,23 @@
 
         <activity
             android:name=".PreviewActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"/>
+
+        <activity
+            android:name=".StudioActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize"/>
+
+        <activity
+            android:name=".MediaViewActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout"
+            android:theme="@android:style/Theme.Black.NoTitleBar"/>
+
+        <activity
+            android:name=".MusicDemoActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden"/>
 

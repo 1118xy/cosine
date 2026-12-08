@@ -196,7 +196,7 @@ public final class Ui {
         void onPick(String value);
     }
 
-    /** 底部弹出的圆角面板。 */
+    /** 底部弹出的圆角面板。内容超过屏幕就自己变可滚动，保证下面的选项够得着。 */
     public static android.app.Dialog sheet(Context c, View content) {
         android.app.Dialog d = new android.app.Dialog(c);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -204,7 +204,13 @@ public final class Ui {
         wrap.setOrientation(LinearLayout.VERTICAL);
         wrap.setPadding(dp(c, 20), dp(c, 20), dp(c, 20), dp(c, 20));
         wrap.setBackground(roundRect(SURFACE, 18, STROKE, c));
-        wrap.addView(content, new LinearLayout.LayoutParams(-1, -2));
+        // 屏幕高度 72% 封顶，超了就能滑
+        android.widget.ScrollView sv = new android.widget.ScrollView(c);
+        sv.setVerticalScrollBarEnabled(true);
+        sv.setOverScrollMode(View.OVER_SCROLL_ALWAYS);
+        sv.addView(content, new android.widget.FrameLayout.LayoutParams(-1, -2));
+        int maxH = (int) (c.getResources().getDisplayMetrics().heightPixels * 0.72f);
+        wrap.addView(sv, new LinearLayout.LayoutParams(-1, maxH > 0 ? maxH : -2));
         d.setContentView(wrap);
         Window w = d.getWindow();
         if (w != null) {

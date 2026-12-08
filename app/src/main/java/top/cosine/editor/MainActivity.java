@@ -119,6 +119,19 @@ public class MainActivity extends Activity {
         titles.addView(sub);
         header.addView(titles, Ui.lp(0, -2, 1));
 
+        TextView studioBtn = Ui.text(this, "创作", 13, 0xFFFFFFFF, true);
+        if (BuildConfig.FLAVOR.equals("opt")) studioBtn.setVisibility(View.GONE);
+        studioBtn.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
+        studioBtn.setBackground(Ui.roundRect(Ui.ACCENT, 999, this));
+        LinearLayout.LayoutParams studioLp = Ui.lp(-2, -2);
+        studioLp.rightMargin = Ui.dp(this, 8);
+        studioBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, StudioActivity.class));
+            }
+        });
+        header.addView(studioBtn, studioLp);
+
         TextView setBtn = Ui.text(this, "设置", 13, Ui.TEXT2, false);
         setBtn.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
         setBtn.setBackground(Ui.roundRect(Ui.SURFACE2, 999, Ui.STROKE, this));
@@ -1101,6 +1114,58 @@ public class MainActivity extends Activity {
             box.addView(Ui.text(this, "清理缓存不会动工程文件，只删打包临时文件和网页缓存。",
                     11, Ui.TEXT3, false));
             box.addView(Ui.space(this, 0, Ui.dp(this, 14)));
+
+            // 体验音乐（内置 AnySound 三个版本，各自单独加载）；优化版不开放
+            if (!BuildConfig.FLAVOR.equals("opt")) {
+            box.addView(Ui.label(this, "体验音乐"));
+            box.addView(Ui.space(this, 0, Ui.dp(this, 6)));
+            box.addView(Ui.text(this, "内置 AnySound 三个版本的完整源码。选一个才会加载那一个，"
+                    + "三个版本不会同时运行，也不会预加载，避免卡顿。长按某一条可切成竖屏打开。",
+                    11, Ui.TEXT3, false));
+            box.addView(Ui.space(this, 0, Ui.dp(this, 8)));
+            final String[][] verses = {
+                    {"v1", "AnySound 原始版", "26.6.7 · 与副本版内容相同"},
+                    {"v2", "AnySound 副本版", "26.6.7 · 与原始版内容相同"},
+                    {"v3", "AnySound 1.15.0 版", "最新一版 · 界面与脚本有改动"}
+            };
+            for (int k = 0; k < verses.length; k++) {
+                final String ver = verses[k][0];
+                final String vname = verses[k][1];
+                LinearLayout item = Ui.row(this);
+                item.setGravity(Gravity.CENTER_VERTICAL);
+                item.setPadding(Ui.dp(this, 12), Ui.dp(this, 11), Ui.dp(this, 12), Ui.dp(this, 11));
+                item.setBackground(Ui.roundRect(Ui.SURFACE2, 12, Ui.STROKE, this));
+                LinearLayout col = Ui.column(this);
+                final TextView nm = Ui.text(this, vname, 14, Ui.TEXT, true);
+                TextView ds = Ui.text(this, verses[k][2], 11, Ui.TEXT3, false);
+                ds.setPadding(0, Ui.dp(this, 3), 0, 0);
+                col.addView(nm);
+                col.addView(ds);
+                item.addView(col, Ui.lp(0, -2, 1f));
+                TextView arrow = Ui.text(this, "›", 20, Ui.TEXT3, false);
+                item.addView(arrow);
+                item.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        // 以前这里故意等 420 毫秒才跳，看着像卡了一下；
+                        // 现在直接跳，解压界面自己会显示进度。
+                        MusicDemoActivity.open(MainActivity.this, ver);
+                    }
+                });
+                LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(-1, -2);
+                ilp.bottomMargin = Ui.dp(this, 8);
+                // 长按：切横屏 / 竖屏（默认横屏）
+                item.setOnLongClickListener(new View.OnLongClickListener() {
+                    @Override public boolean onLongClick(View view) {
+                        boolean portrait = sp.getBoolean("musicPortrait_" + ver, false);
+                        sp.edit().putBoolean("musicPortrait_" + ver, !portrait).apply();
+                        toast(portrait ? vname + "：下次横屏打开" : vname + "：下次竖屏打开");
+                        return true;
+                    }
+                });
+                box.addView(item, ilp);
+            }
+            box.addView(Ui.space(this, 0, Ui.dp(this, 8)));
+            }
 
             // 隐私与关于
             TextView privacy = Ui.action(this, "隐私政策与年龄确认（" + Privacy.VERSION + "）", Ui.ACCENT);

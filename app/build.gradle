@@ -7,18 +7,45 @@ android {
         applicationId "top.cosine.editor"
         minSdk 26
         targetSdk 34
-        versionCode 26
-        versionName "1.14.0"
+        versionCode 34
+        versionName "1.22.0"
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
     }
+    buildFeatures { buildConfig true }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+    // 三个版本共用同一套源码，只差包名、名字和入口开放程度：
+    // normal 普通版 / opt 优化版（只保留基础功能，最稳）/ hard 高难版（全开 + 手写命令）
+    flavorDimensions "variant"
+    productFlavors {
+        normal {
+            dimension "variant"
+            applicationId "top.cosine.editor"
+            resValue "string", "app_name", "cosine"
+        }
+        opt {
+            dimension "variant"
+            applicationId "top.cosine.editor.opt"
+            resValue "string", "app_name", "cosine 优化版"
+        }
+        hard {
+            dimension "variant"
+            applicationId "top.cosine.editor.hard"
+            resValue "string", "app_name", "cosine 高难版"
+        }
+    }
     buildTypes { release { minifyEnabled false } }
     lint { abortOnError false }
-    packagingOptions { resources.excludes += ['META-INF/*'] }
+    packagingOptions {
+        resources.excludes += ['META-INF/*']
+        jniLibs { useLegacyPackaging true }
+    }
 }
 
 dependencies {
     implementation files('libs/apksig-8.5.2.jar')
+    implementation 'com.arthenica:ffmpeg-kit-video:6.0-2'
+    implementation 'com.google.mlkit:text-recognition-chinese:16.0.1'
 }

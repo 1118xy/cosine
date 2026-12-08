@@ -46,8 +46,10 @@ public class PreviewActivity extends Activity {
     private android.webkit.ValueCallback<android.net.Uri[]> filePathCallback;
     private static final int REQ_PICK_FILE = 9001;
     private static final int REQ_SAVE_FILE = 9002;
+    private static final int REQ_UPLOAD = 9003;
     private String pendingSaveName;
     private byte[] pendingSaveData;
+    private final WebServer srv = new WebServer();
 
     @Override
     protected void onCreate(Bundle b) {
@@ -68,8 +70,10 @@ public class PreviewActivity extends Activity {
         else setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
 
         proj = p;
-        File target = file == null ? p.mainFile() : new File(file);
-        if (!target.exists()) target = p.mainFile();
+        // 用本机 HTTP 挂工程目录：需要一个「正常网站」的环境，file:// 会拦住脚本和联网
+        try { srv.start(p.dir); } catch (Throwable ignored) { }
+        File target = file == null ? p.entryFile() : new File(file);
+        if (!target.exists()) target = p.entryFile();
         currentFile = target;
 
         LinearLayout root = Ui.column(this);
@@ -111,6 +115,12 @@ public class PreviewActivity extends Activity {
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setDatabaseEnabled(true);
         web.addJavascriptInterface(new Bridge(), "Cosine");
+        // 长按只给「倍速 / 菜单」用，不要系统的复制选择菜单
+        web.setLongClickable(false);
+        web.setHapticFeedbackEnabled(false);
+        web.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override public boolean onLongClick(View v) { return true; }
+        });
         web.setDownloadListener(new android.webkit.DownloadListener() {
             @Override
             public void onDownloadStart(String url, String ua, String cd, String mime, long len) {
@@ -205,7 +215,7 @@ public class PreviewActivity extends Activity {
         chipsRow = Ui.row(this);
         chipsRow.setPadding(Ui.dp(this, 12), Ui.dp(this, 6), Ui.dp(this, 12), Ui.dp(this, 6));
         chipsRow.setBackgroundColor(0xFFF4F6F9);
-        chipsRow.addView(chip(p.mainFile(), "主文件"));
+        chipsRow.addView(chip(p.entryFile(), "主文件"));
         chipsRow.addView(Ui.space(this, Ui.dp(this, 8), 0));
         chipsRow.addView(chip(p.thirdFile(), "副文件"));
         View spring = new View(this);
@@ -214,6 +224,13 @@ public class PreviewActivity extends Activity {
         guideChip.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { showGuide(); }
         });
+        chipsRow.addView(stepSpace());
+        TextView uploadChip = Ui.action(this, "上传", Ui.ACCENT);
+        uploadChip.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { pickUpload(); }
+        });
+        chipsRow.addView(uploadChip);
+        chipsRow.addView(stepSpace());
         chipsRow.addView(guideChip);
         root.addView(chipsRow, Ui.lp(-1, -2));
         root.addView(web, Ui.lp(-1, 0, 1));
@@ -422,6 +439,12 @@ public class PreviewActivity extends Activity {
 
     private void injectHooks() {
         String js = "(function(){if(window.__cosineHooked)return;window.__cosineHooked=true;"
+                // 长按不弹系统文字菜单
+                + "try{var st=document.createElement('style');"
+                + "st.textContent='*{-webkit-user-select:none;-webkit-touch-callout:none;user-select:none}'"
+                + "+'a,img{-webkit-user-drag:none}';"
+                + "document.head.appendChild(st);}catch(e){}"
+                + "document.addEventListener('contextmenu',function(e){e.preventDefault();});"
                 + "function send(l,m){try{Cosine.log(l,'[cosine]'+String(m));}catch(e){}}"
                 + "window.addEventListener('error',function(e){send('error','脚本错误：'+(e.message||'')+' 行'+(e.lineno||0));});"
                 + "window.addEventListener('unhandledrejection',function(e){send('error','Promise 未捕获：'+((e.reason&&e.reason.message)||e.reason));});"
@@ -467,20 +490,119 @@ public class PreviewActivity extends Activity {
             @Override public void run() {
                 pendingSaveName = n;
                 pendingSaveData = d;
-                try {
-                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
-                    i.addCategory(Intent.CATEGORY_OPENABLE);
-                    i.setType("*/*");
-                    i.putExtra(Intent.EXTRA_TITLE, n);
-                    startActivityForResult(i, REQ_SAVE_FILE);
-                    appendLog("info", "选择保存位置：" + n);
-                } catch (Throwable t) {
-                    pendingSaveName = null;
-                    pendingSaveData = null;
-                    appendLog("error", "打不开保存对话框：" + t);
-                }
+                LinearLayout box = Ui.column(PreviewActivity.this);
+                box.addView(Ui.text(PreviewActivity.this, "保存 " + n, 16, Ui.TEXT, true));
+                box.addView(Ui.space(PreviewActivity.this, 0, Ui.dp(PreviewActivity.this, 6)));
+                box.addView(Ui.text(PreviewActivity.this,
+                        "两个选项都不用你确认提示，点哪个就是哪个。", 11, Ui.TEXT3, false));
+                box.addView(Ui.space(PreviewActivity.this, 0, Ui.dp(PreviewActivity.this, 14)));
+
+                TextView album = Ui.button(PreviewActivity.this, "保存到本地相册", true);
+                box.addView(album, Ui.lp(-1, -2));
+                box.addView(Ui.space(PreviewActivity.this, 0, Ui.dp(PreviewActivity.this, 6)));
+                box.addView(Ui.text(PreviewActivity.this,
+                        "写进手机相册 / 下载目录，退出应用也还在。", 11, Ui.TEXT3, false));
+                box.addView(Ui.space(PreviewActivity.this, 0, Ui.dp(PreviewActivity.this, 12)));
+
+                TextView proj = Ui.button(PreviewActivity.this, "保存到工程菜单", false);
+                box.addView(proj, Ui.lp(-1, -2));
+                box.addView(Ui.space(PreviewActivity.this, 0, Ui.dp(PreviewActivity.this, 6)));
+                box.addView(Ui.text(PreviewActivity.this,
+                        "不写手机存储，只出现在工程文件列表里；之后长按它才能「下载」。",
+                        11, Ui.TEXT3, false));
+                box.addView(Ui.space(PreviewActivity.this, 0, Ui.dp(PreviewActivity.this, 14)));
+
+                TextView cancel = Ui.action(PreviewActivity.this, "取消", Ui.TEXT2);
+                box.addView(cancel);
+
+                final android.app.Dialog dlg = Ui.sheet(PreviewActivity.this, box);
+                cancel.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        pendingSaveName = null;
+                        pendingSaveData = null;
+                        dlg.dismiss();
+                    }
+                });
+                album.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        dlg.dismiss();
+                        saveToGallery(n, d);
+                    }
+                });
+                proj.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        dlg.dismiss();
+                        saveToProject(n, d);
+                    }
+                });
             }
         });
+    }
+
+    /** 选项一：写进相册 / 下载目录。 */
+    private void saveToGallery(String name, byte[] data) {
+        try {
+            String mime = mimeOf(name);
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                android.content.ContentValues cv = new android.content.ContentValues();
+                cv.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+                cv.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime);
+                boolean media = mime.startsWith("image/") || mime.startsWith("video/") || mime.startsWith("audio/");
+                cv.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
+                        (media ? "cosine" : android.os.Environment.DIRECTORY_DOWNLOADS + "/cosine"));
+                android.net.Uri uri = getContentResolver().insert(
+                        media ? android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+                                : android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                if (uri != null) {
+                    java.io.OutputStream out = getContentResolver().openOutputStream(uri);
+                    out.write(data);
+                    out.close();
+                    appendLog("info", "已保存到相册：" + name);
+                    return;
+                }
+            }
+            File dst = new File(android.os.Environment.getExternalStoragePublicDirectory(
+                    android.os.Environment.DIRECTORY_DOWNLOADS), "cosine/" + name);
+            File parent = dst.getParentFile();
+            if (parent != null && !parent.exists()) parent.mkdirs();
+            java.io.FileOutputStream out = new java.io.FileOutputStream(dst);
+            out.write(data);
+            out.close();
+            appendLog("info", "已保存：" + dst.getAbsolutePath());
+        } catch (Throwable t) {
+            appendLog("error", "保存失败：" + t.getMessage());
+        }
+    }
+
+    /** 选项二：放进工程目录，只出现在工程文件列表里，不写相册。 */
+    private void saveToProject(String name, byte[] data) {
+        try {
+            File dir = proj == null ? null : proj.dir;
+            if (dir == null) { appendLog("error", "没有工程目录"); return; }
+            File target = Store.uniqueName(dir, name);
+            java.io.FileOutputStream out = new java.io.FileOutputStream(target);
+            out.write(data);
+            out.close();
+            appendLog("info", "已放进工程菜单：" + target.getName());
+        } catch (Throwable t) {
+            appendLog("error", "放进工程失败：" + t.getMessage());
+        }
+    }
+
+    private String mimeOf(String name) {
+        String n = name == null ? "" : name.toLowerCase();
+        if (n.endsWith(".png")) return "image/png";
+        if (n.endsWith(".jpg") || n.endsWith(".jpeg")) return "image/jpeg";
+        if (n.endsWith(".gif")) return "image/gif";
+        if (n.endsWith(".webp")) return "image/webp";
+        if (n.endsWith(".mp4")) return "video/mp4";
+        if (n.endsWith(".mp3")) return "audio/mpeg";
+        if (n.endsWith(".wav")) return "audio/wav";
+        if (n.endsWith(".m4a")) return "audio/mp4";
+        if (n.endsWith(".html")) return "text/html";
+        if (n.endsWith(".md")) return "text/markdown";
+        if (n.endsWith(".txt")) return "text/plain";
+        return "application/octet-stream";
     }
 
     /** 拦截页面里 blob 形式的下载，转成数据后走系统保存框。 */
@@ -530,7 +652,32 @@ public class PreviewActivity extends Activity {
         logPanel.setVisibility(logOpen ? View.VISIBLE : View.GONE);
     }
 
+    private View stepSpace() {
+        return Ui.space(this, Ui.dp(this, 8), 0);
+    }
+
+    /** 上传：把手机里的图片 / 音频 / 视频 / 文档复制进当前工程，页面能直接引用。 */
+    private void pickUpload() {
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("*/*");
+            i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+            startActivityForResult(Intent.createChooser(i, "选择要放进工程的文件"), REQ_UPLOAD);
+        } catch (Throwable t) {
+            toast("这台设备没有可用的文件选择器");
+        }
+    }
+
     private void loadFile(File f) {
+        // 优先走本机 HTTP：脚本、样式、fetch、localStorage 都按正常网站处理
+        try {
+            String rel = f.getAbsolutePath().substring(proj.dir.getAbsolutePath().length());
+            rel = rel.replace(File.separatorChar, '/');
+            srv.url(rel);
+            web.loadUrl(srv.url(rel));
+            return;
+        } catch (Throwable ignored) { }
         String html;
         try {
             html = Store.readText(f);
@@ -662,6 +809,48 @@ public class PreviewActivity extends Activity {
             }
             return;
         }
+        if (req == REQ_UPLOAD) {
+            if (res != RESULT_OK || data == null) return;
+            int ok = 0;
+            String last = "";
+            java.util.List<android.net.Uri> uris = new java.util.ArrayList<>();
+            try {
+                if (data.getClipData() != null) {
+                    for (int k = 0; k < data.getClipData().getItemCount(); k++) {
+                        uris.add(data.getClipData().getItemAt(k).getUri());
+                    }
+                } else if (data.getData() != null) {
+                    uris.add(data.getData());
+                }
+            } catch (Throwable ignored) { }
+            for (android.net.Uri u : uris) {
+                try {
+                    String name = MediaCore.displayName(this, u);
+                    if (name == null || name.trim().isEmpty()) name = "上传文件";
+                    name = name.replace("/", "_").replace("\\", "_");
+                    File dst = Store.uniqueName(proj.dir, name);
+                    java.io.InputStream in = getContentResolver().openInputStream(u);
+                    if (in == null) continue;
+                    java.io.FileOutputStream os = new java.io.FileOutputStream(dst);
+                    byte[] buf = new byte[256 * 1024];
+                    int n;
+                    while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+                    in.close();
+                    os.close();
+                    ok++;
+                    last = dst.getName();
+                } catch (Throwable t) {
+                    appendLog("error", "上传失败：" + t);
+                }
+            }
+            if (ok > 0) {
+                toast("已放进工程：" + (ok == 1 ? last : ok + " 个文件"));
+                try { web.reload(); } catch (Throwable ignored) { }
+            } else {
+                toast("没有文件被放进工程");
+            }
+            return;
+        }
         if (req != REQ_PICK_FILE) return;
         android.net.Uri[] out = null;
         if (res == RESULT_OK && data != null) {
@@ -684,6 +873,7 @@ public class PreviewActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        try { srv.stop(); } catch (Throwable ignored) { }
         super.onDestroy();
         try {
             if (web != null) {
