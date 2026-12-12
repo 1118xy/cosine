@@ -14,7 +14,9 @@ import java.io.File;
 /** 极简文件提供器，用于分享安装包与触发安装。 */
 public class FileProviderX extends ContentProvider {
 
-    public static final String AUTHORITY = "top.cosine.editor.files";
+    // 跟着包名走：优化版 / 高难版各有自己的 authority，
+    // 否则三个版本同时装，第二个会报「安装包冲突」装不进去。
+    public static final String AUTHORITY = BuildConfig.APPLICATION_ID + ".files";
 
     public static Uri uriFor(File f) {
         return new Uri.Builder().scheme("content").authority(AUTHORITY).appendPath(f.getAbsolutePath()).build();

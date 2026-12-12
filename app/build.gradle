@@ -5,20 +5,62 @@ android {
     compileSdk 34
     defaultConfig {
         applicationId "top.cosine.editor"
-        minSdk 26
+        minSdk 21
         targetSdk 34
-        versionCode 26
-        versionName "1.14.0"
+        versionCode 46
+        versionName "1.32.0"
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
     }
+    buildFeatures { buildConfig true }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+    // 三个版本共用同一套源码，只差包名、名字和入口开放程度：
+    // normal 普通版 / opt 优化版（只保留基础功能，最稳）/ hard 高难版（全开 + 手写命令）
+    flavorDimensions "variant"
+    productFlavors {
+        normal {
+            dimension "variant"
+            applicationId "top.cosine.editor"
+            resValue "string", "app_name", "cosine"
+        }
+        opt {
+            dimension "variant"
+            applicationId "top.cosine.editor.opt"
+            resValue "string", "app_name", "cosine 优化版"
+        }
+        hard {
+            dimension "variant"
+            applicationId "top.cosine.editor.hard"
+            resValue "string", "app_name", "cosine 高难版"
+        }
+        wifi {
+            dimension "variant"
+            applicationId "top.cosine.editor.wifi"
+            resValue "string", "app_name", "cosine WIFI版"
+        }
+        // 全面版：一个包，启动时选版本（安卓版 / 优化版 / 高难版 / WIFI 版 / 主文件）
+        full {
+            dimension "variant"
+            applicationId "top.cosine.editor.full"
+            resValue "string", "app_name", "cosine 全面版"
+        }
+    }
     buildTypes { release { minifyEnabled false } }
+    // 安卓 5.0 起支持；dex 方法数超过 65536 由 D8 自动拆包，minSdk>=21 系统原生支持多 dex
     lint { abortOnError false }
-    packagingOptions { resources.excludes += ['META-INF/*'] }
+    lintOptions { checkOnly 'NewApi' }
+    packagingOptions {
+        resources.excludes += ['META-INF/*']
+        jniLibs { useLegacyPackaging true }
+    }
 }
 
 dependencies {
     implementation files('libs/apksig-8.5.2.jar')
+    implementation 'com.arthenica:ffmpeg-kit-video:6.0-2'
+    implementation 'com.google.mlkit:text-recognition-chinese:16.0.1'
+    // Shizuku：一次性授权后拿到 shell 权限（就是「十zq」那一套）
+    implementation files('libs/shizuku-api.jar', 'libs/shizuku-provider.jar')
 }

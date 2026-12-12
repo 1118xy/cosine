@@ -416,7 +416,13 @@ public final class Templates {
     }
 
     private static String join(String... lines) {
-        return String.join("\n", lines) + "\n";
+        // String.join 是 API 26，安卓 5 上没有，自己拼
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < lines.length; i++) {
+            if (i > 0) sb.append('\n');
+            sb.append(lines[i]);
+        }
+        return sb.append('\n').toString();
     }
 
     private static String head(String title) {

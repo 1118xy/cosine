@@ -2,7 +2,15 @@
 
 一个在手机上写 HTML、就能打包成安卓安装包的编辑器。纯 Android framework Java 编写，不依赖 AndroidX。
 
-当前版本 1.13.0，最低支持安卓 8.0（API 26）。
+当前版本 **1.22.0**，最低支持安卓 8.0（API 26）。
+
+三个版本共用同一套源码，用 Gradle flavor 出包：
+
+| flavor | 包名 | 桌面名字 | 差异 |
+|---|---|---|---|
+| normal | top.cosine.editor | cosine | 功能全开 |
+| opt | top.cosine.editor.opt | cosine 优化版 | 只留编辑、预览、保存、打包 |
+| hard | top.cosine.editor.hard | cosine 高难版 | 全开 + 创作台手写 ffmpeg 参数 |
 
 ## 能做什么
 
@@ -30,6 +38,15 @@ app/src/main/java/top/cosine/editor/
   Templates.java         模板与框架
   Privacy.java           隐私政策
   Ui.java                主题色与通用控件
+  MediaCore.java         ffmpeg 命令与执行（含 stripBinary）
+  VideoNative.java       MediaExtractor + MediaMuxer 无重编码裁剪
+  MediaViewActivity.java 视频预览与投屏
+  StudioActivity.java    创作台（音频 / 图片 / 视频 / 文字）
+  MusicDemoActivity.java 体验音乐：原始 zip 解压成工程
+  WebServer.java         本机 127.0.0.1 静态服务
+  Dlna.java              DLNA 投屏（SSDP + SOAP）
+  Opener.java            按扩展名分流打开文件
+  Saver.java             保存到相册 / 工程目录
 ```
 
 ## 构建
@@ -44,7 +61,19 @@ gradle :app:assembleRelease --offline
 
 ## 下载
 
-安装包与文档见项目主页的下载页，历史版本在「发行版」。
+最新发布：[GitHub Releases](https://github.com/1118xy/cosine/releases) ｜ [Gitee Releases](https://gitee.com/xyxhtjdghsioks/cosine/releases)
+
+网盘备用：夸克 `https://pan.quark.cn/s/a2f312b7f228` ｜ 百度 `https://pan.baidu.com/s/1ROE3BtrIYcO3-t9rzzj2yg`（1689）
+
+所有压缩包解压密码 **1689**。
+
+## 构建三个版本
+
+```
+gradle :app:assembleNormalRelease
+gradle :app:assembleOptRelease
+gradle :app:assembleHardRelease
+```
 
 ## 说明
 

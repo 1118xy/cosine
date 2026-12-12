@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        1.27.0：暂时关掉 Shizuku provider。
+        它在 Application.onCreate 之前就会被系统创建，会去初始化 Sui，
+        个别手机在这步抛异常，表现是「点开就白屏 / 一闪就退」。
+        先关掉，保证谁都能打开；Shizuku 相关入口会显示「未连接」，不影响其它功能。
+        等确认不再闪退，再单独开一版把它放回来。
+    -->
+    <bool name="shizuku_available">false</bool>
+</resources>

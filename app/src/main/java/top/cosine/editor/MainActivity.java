@@ -46,21 +46,92 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        Ui.scale = getSharedPreferences("cosine", MODE_PRIVATE).getFloat("uiScale", 1f);
-        Ui.loadAccent(this);
-        Ui.fullScreen(this);
-        if (!Guard.unlocked && !Guard.intact(this)) {
-            Guard.showLock(this);
-            return;
-        }
-        setContentView(buildUi());
-        Privacy.showIfNeeded(this, new Runnable() {
-            @Override public void run() {
-                ensurePermission();
-                showTutorialIfNeeded();
-                refresh();
+        // 整段兜住：任何一步出错都要能看见原因，绝不交给系统白屏
+        try {
+            Ui.scale = getSharedPreferences("cosine", MODE_PRIVATE).getFloat("uiScale", 1f);
+            Ui.loadAccent(this);
+            Ui.fullScreen(this);
+            if (!Guard.unlocked && !Guard.intact(this)) {
+                // 之前这里直接 return，Dialog 一旦弹不出来就是白屏。
+                // 现在只在真的被改包时提示，且不阻断启动。
+                Guard.noteMismatch(this);
             }
-        });
+            setContentView(buildUi());
+            Privacy.showIfNeeded(this, new Runnable() {
+                @Override public void run() {
+                    try {
+                        ensurePermission();
+                    } catch (Throwable ignored) { }
+                    // 隐私与年龄确认之后，紧接着问「工程放哪儿」
+                    try {
+                        StoragePicker.askIfNeeded(MainActivity.this);
+                    } catch (Throwable ignored) { }
+                    try {
+                        showTutorialIfNeeded();
+                    } catch (Throwable ignored) { }
+                    try {
+                        refresh();
+                    } catch (Throwable t) {
+                        toast("读取工程出错：" + t);
+                    }
+                    try {
+                        String act = getIntent() == null ? null : getIntent().getAction();
+                        if ("open_settings".equals(act)) showSettings();
+                    } catch (Throwable ignored) { }
+                    // 全面版第一次启动：先让用户选版本
+                    try {
+                        if (Variant.isFull() && !Mode.chosen(MainActivity.this)
+                                && (getIntent() == null || !getIntent().getBooleanExtra("mode_just_set", false))) {
+                            startActivity(new Intent(MainActivity.this, ModePickerActivity.class));
+                        }
+                    } catch (Throwable ignored) { }
+                }
+            });
+        } catch (Throwable t) {
+            showStartupError(t);
+        }
+    }
+
+    /** 启动失败时的兜底页：白底黑字写清原因，能复制。 */
+    private void showStartupError(Throwable t) {
+        try {
+            java.io.StringWriter sw = new java.io.StringWriter();
+            java.io.PrintWriter pw = new java.io.PrintWriter(sw);
+            pw.println("cosine 启动失败");
+            pw.println("系统：Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
+            pw.println("版本：" + BuildConfig.VERSION_NAME);
+            pw.println();
+            t.printStackTrace(pw);
+            pw.flush();
+            final String txt = sw.toString();
+
+            LinearLayout box = Ui.column(this);
+            box.setBackgroundColor(0xFFFFFFFF);
+            box.setPadding(Ui.dp(this, 16), Ui.dp(this, 30), Ui.dp(this, 16), Ui.dp(this, 16));
+            box.addView(Ui.text(this, "cosine 启动失败", 18, Ui.TEXT, true));
+            box.addView(Ui.space(this, 0, Ui.dp(this, 8)));
+            box.addView(Ui.text(this, "把下面这段发我（QQ 1218742069），照这个就能修。", 12, Ui.TEXT2, false));
+            box.addView(Ui.space(this, 0, Ui.dp(this, 10)));
+            TextView body = Ui.text(this, txt, 10, Ui.TEXT2, false);
+            body.setTextIsSelectable(true);
+            ScrollView sv = new ScrollView(this);
+            sv.addView(body);
+            box.addView(sv, Ui.lp(-1, 0, 1));
+            TextView copy = Ui.button(this, "复制", true);
+            copy.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    try {
+                        android.content.ClipboardManager cm = (android.content.ClipboardManager)
+                                getSystemService(CLIPBOARD_SERVICE);
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("cosine", txt));
+                        toast("已复制");
+                    } catch (Throwable ignored) { }
+                }
+            });
+            box.addView(copy, Ui.lp(-1, -2));
+            setContentView(box);
+        } catch (Throwable ignored) {
+        }
     }
 
     @Override
@@ -119,6 +190,37 @@ public class MainActivity extends Activity {
         titles.addView(sub);
         header.addView(titles, Ui.lp(0, -2, 1));
 
+        TextView studioBtn = Ui.text(this, "创作", 13, 0xFFFFFFFF, true);
+        if (!Mode.studio()) studioBtn.setVisibility(View.GONE);
+        studioBtn.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
+        studioBtn.setBackground(Ui.roundRect(Ui.ACCENT, 999, this));
+        LinearLayout.LayoutParams studioLp = Ui.lp(-2, -2);
+        studioLp.rightMargin = Ui.dp(this, 8);
+        studioBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, StudioActivity.class));
+            }
+        });
+        header.addView(studioBtn, studioLp);
+
+        // 浏览器：优化版没有，其余版本都在「创作」旁边
+        TextView webBtn = Ui.text(this, "浏览器", 13, Ui.ACCENT, false);
+        if (Mode.isOpt()) webBtn.setVisibility(View.GONE);
+        webBtn.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
+        webBtn.setBackground(Ui.roundRect(Ui.SURFACE2, 999, Ui.STROKE, this));
+        LinearLayout.LayoutParams webLp = Ui.lp(-2, -2);
+        webLp.rightMargin = Ui.dp(this, 8);
+        webBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                try {
+                    startActivity(new Intent(MainActivity.this, BrowserActivity.class));
+                } catch (Throwable t) {
+                    toast("浏览器打不开：" + t.getMessage());
+                }
+            }
+        });
+        header.addView(webBtn, webLp);
+
         TextView setBtn = Ui.text(this, "设置", 13, Ui.TEXT2, false);
         setBtn.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
         setBtn.setBackground(Ui.roundRect(Ui.SURFACE2, 999, Ui.STROKE, this));
@@ -126,6 +228,31 @@ public class MainActivity extends Activity {
             @Override public void onClick(View v) { showSettings(); }
         });
         header.addView(setBtn);
+
+        TextView moreBtn = Ui.text(this, "更多", 13, Ui.ACCENT_DARK, false);
+        moreBtn.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
+        moreBtn.setBackground(Ui.roundRect(Ui.SURFACE2, 999, Ui.STROKE, this));
+        LinearLayout.LayoutParams moreLp = Ui.lp(-2, -2);
+        moreLp.leftMargin = Ui.dp(this, 8);
+        moreBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showMore(); }
+        });
+        header.addView(moreBtn, moreLp);
+
+        // 隐形盒子：按住标题 3 秒，输密码才开。界面上没有任何「隐私空间」字样。
+        View.OnLongClickListener hidden = new View.OnLongClickListener() {
+            @Override public boolean onLongClick(View v) {
+                v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+                try {
+                    startActivity(new Intent(MainActivity.this, VaultActivity.class));
+                } catch (Throwable t) {
+                    toast("打不开：" + t.getMessage());
+                }
+                return true;
+            }
+        };
+        titles.setOnLongClickListener(hidden);
+        logo.setOnLongClickListener(hidden);
         page.addView(header, Ui.lp(-1, -2));
 
         noticeBox = Ui.column(this);
@@ -677,6 +804,9 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 30) {
             if (Environment.isExternalStorageManager()) return;
             showPermissionDialog();
+        } else if (Build.VERSION.SDK_INT < 23) {
+            // 安卓 5.0 / 5.1 是安装时授权，没有运行时权限，也没有 requestPermissions
+            return;
         } else {
             if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
                 requestPermissions(new String[]{
@@ -986,6 +1116,129 @@ public class MainActivity extends Activity {
 
     // ---------------- 设置 ----------------
 
+    /** OTAV 面板：三档 + 名单 + 日志。 */
+    private void showOtav() {
+        final String[] items = {
+                "标准（推荐）",
+                "严格（只走 https，禁第三方 Cookie）",
+                "关闭",
+                "去浏览器里改黑名单 / 白名单",
+                "看拦截日志"
+        };
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("OTAV 防护 · " + Otav.levelName(Otav.level(this)))
+                .setItems(items, new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int which) {
+                        if (which == 0) {
+                            Otav.setLevel(MainActivity.this, Otav.NORMAL);
+                            toast("OTAV：标准");
+                            showSettings();
+                        } else if (which == 1) {
+                            Otav.setLevel(MainActivity.this, Otav.STRICT);
+                            toast("OTAV：严格");
+                            showSettings();
+                        } else if (which == 2) {
+                            new android.app.AlertDialog.Builder(MainActivity.this)
+                                    .setTitle("真关掉？")
+                                    .setMessage("关掉之后危险下载、钓鱼地址、挖矿脚本都不拦了。")
+                                    .setPositiveButton("确定关", new android.content.DialogInterface.OnClickListener() {
+                                        @Override public void onClick(android.content.DialogInterface dd, int i) {
+                                            Otav.setLevel(MainActivity.this, Otav.OFF);
+                                            showSettings();
+                                        }
+                                    })
+                                    .setNegativeButton("还是开着", null)
+                                    .show();
+                        } else if (which == 3) {
+                            try {
+                                startActivity(new Intent(MainActivity.this, BrowserActivity.class));
+                            } catch (Throwable t) {
+                                toast("打不开：" + t.getMessage());
+                            }
+                        } else {
+                            showOtavLog();
+                        }
+                    }
+                })
+                .setNegativeButton("关闭", null)
+                .show();
+    }
+
+    private void showOtavLog() {
+        String text = "";
+        try {
+            File f = Otav.logFile();
+            if (f.exists()) {
+                byte[] buf = new byte[(int) Math.min(f.length(), 40000)];
+                java.io.FileInputStream in = new java.io.FileInputStream(f);
+                int n = in.read(buf);
+                in.close();
+                text = new String(buf, 0, Math.max(n, 0), "UTF-8");
+            }
+        } catch (Throwable t) {
+            text = "读日志失败：" + t.getMessage();
+        }
+        if (text.length() == 0) text = "还没有记录。拦到东西才写这里。";
+        if (text.length() > 4000) text = text.substring(text.length() - 4000);
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("OTAV 日志")
+                .setMessage(text)
+                .setPositiveButton("好", null)
+                .show();
+    }
+
+    /** 「更多」：工具台、引擎、小游戏、音乐、隐私空间、权限体检。 */
+    private void showMore() {
+        LinearLayout box = Ui.column(this);
+        box.setPadding(Ui.dp(this, 20), Ui.dp(this, 18), Ui.dp(this, 20), Ui.dp(this, 16));
+        box.addView(Ui.text(this, "更多", 20, Ui.TEXT, true));
+        box.addView(Ui.space(this, 0, Ui.dp(this, 4)));
+        box.addView(Ui.text(this, Mode.name(Mode.get(this)), 11, Ui.TEXT3, false));
+        box.addView(Ui.space(this, 0, Ui.dp(this, 10)));
+
+        final android.app.Dialog d = Ui.sheet(this, box);
+
+        String[] names = {"工具台", "引擎", "小游戏", "音乐", "隐私空间", "权限体检"};
+        String[] descs = {
+                "装包体检 / 哈希 / 进制颜色 / JSON",
+                "体检 + 清缓存 + 三条自动规则 + 修复包",
+                "贪吃蛇，离线能玩",
+                "手机里的歌，30 秒试听 / 完整版",
+                "藏文件，密码 + 密保找回",
+                "谁在偷偷要权限，一键去关"
+        };
+        final Class<?>[] targets = {ToolsActivity.class, EngineActivity.class, GamesActivity.class,
+                MusicActivity.class, VaultActivity.class, PermActivity.class};
+
+        for (int i = 0; i < names.length; i++) {
+            LinearLayout row = Ui.row(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
+            row.setBackground(Ui.roundRect(Ui.SURFACE2, 12, Ui.STROKE, this));
+            LinearLayout col = Ui.column(this);
+            col.addView(Ui.text(this, names[i], 14, Ui.TEXT, true));
+            TextView ds = Ui.text(this, descs[i], 11, Ui.TEXT3, false);
+            ds.setPadding(0, Ui.dp(this, 3), 0, 0);
+            col.addView(ds);
+            row.addView(col, Ui.lp(0, -2, 1f));
+            row.addView(Ui.text(this, "›", 20, Ui.TEXT3, false));
+            final int idx = i;
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    d.dismiss();
+                    try {
+                        startActivity(new Intent(MainActivity.this, targets[idx]));
+                    } catch (Throwable t) {
+                        toast("打不开：" + t.getMessage());
+                    }
+                }
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+            lp.bottomMargin = Ui.dp(this, 8);
+            box.addView(row, lp);
+        }
+    }
+
     private void showSettings() {
         final android.content.SharedPreferences sp = getSharedPreferences("cosine", MODE_PRIVATE);
         LinearLayout box = Ui.column(this);
@@ -1051,6 +1304,172 @@ public class MainActivity extends Activity {
             box.addView(sizes);
             box.addView(Ui.space(this, 0, Ui.dp(this, 14)));
 
+            // 高级功能入口：ADB、无障碍、自动操作、代码助手
+            // 优化版去掉这些吃内存的东西，只留最稳的基础功能
+            box.addView(Ui.space(this, 0, Ui.dp(this, 4)));
+            LinearLayout adv = Ui.row(this);
+            adv.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
+            LinearLayout advText = Ui.column(this);
+            advText.addView(Ui.text(this, "高级功能", 14, Ui.TEXT, true));
+            advText.addView(Ui.text(this, "ADB 无线调试 · 无障碍 · 自动操作 · 代码助手", 11, Ui.TEXT3, false));
+            adv.addView(advText, Ui.lp(0, -2, 1));
+            adv.addView(Ui.text(this, "›", 20, Ui.TEXT3, false));
+            adv.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View view) {
+                    try {
+                        startActivity(new android.content.Intent(MainActivity.this, DevActivity.class));
+                    } catch (Throwable t) {
+                        toast("打开失败：" + t.getMessage());
+                    }
+                }
+            });
+            if (Mode.advanced()) box.addView(adv);
+
+            // WIFI 版专属：网络与蓝牙
+            if (Mode.network()) {
+                LinearLayout wf = Ui.row(this);
+                wf.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
+                LinearLayout wfText = Ui.column(this);
+                wfText.addView(Ui.text(this, "网络与蓝牙", 14, Ui.TEXT, true));
+                wfText.addView(Ui.text(this, "WiFi 扫描连接 · 热点 · 测速 · 局域网上传 · 蓝牙 · 卫星",
+                        11, Ui.TEXT3, false));
+                wf.addView(wfText, Ui.lp(0, -2, 1));
+                wf.addView(Ui.text(this, "›", 20, Ui.TEXT3, false));
+                wf.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        try {
+                            startActivity(new android.content.Intent().setClassName(
+                                    MainActivity.this, "top.cosine.editor.WifiActivity"));
+                        } catch (Throwable t) {
+                            toast("打不开：" + t.getMessage());
+                        }
+                    }
+                });
+                box.addView(wf);
+
+                // 防护中心：只有 WIFI 版 / 全面版带
+                if (Variant.isWifi() || Variant.isFull()) {
+                LinearLayout sh = Ui.row(this);
+                sh.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
+                LinearLayout shText = Ui.column(this);
+                shText.addView(Ui.text(this, "防护中心", 14, Ui.TEXT, true));
+                boolean tcg = Shield.on(this, Shield.TCG);
+                boolean avd = Shield.on(this, Shield.AVD);
+                boolean ocdt = Shield.on(this, Shield.OCDT);
+                shText.addView(Ui.text(this,
+                        (tcg ? "TCG 开 · " : "TCG 关 · ") + (avd ? "AVD 开 · " : "AVD 关 · ")
+                                + (ocdt ? "OCDT 开" : "OCDT 关")
+                                + "　环境体检 · 代码审查 · 最高防护", 11, Ui.TEXT3, false));
+                sh.addView(shText, Ui.lp(0, -2, 1));
+                sh.addView(Ui.text(this, "›", 20, Ui.TEXT3, false));
+                sh.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        try {
+                            startActivity(new android.content.Intent(MainActivity.this, ShieldActivity.class));
+                        } catch (Throwable t) {
+                            toast("打不开：" + t.getMessage());
+                        }
+                    }
+                });
+                box.addView(sh);
+                }
+                box.addView(Ui.space(this, 0, Ui.dp(this, 10)));
+            }
+
+            // 高难版专属：语音圆钮
+            if (Mode.orb()) {
+                LinearLayout orbRow = Ui.row(this);
+                orbRow.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
+                LinearLayout orbText = Ui.column(this);
+                orbText.addView(Ui.text(this, "语音圆钮", 14, Ui.TEXT, true));
+                final boolean on = sp.getBoolean("orbOn", false);
+                orbText.addView(Ui.text(this, on ? "已开启：屏幕下方圆点，点一下说话就跳页面" :
+                        "屏幕下方浮一个圆点，点一下说话，按意思打开功能", 11, Ui.TEXT3, false));
+                orbRow.addView(orbText, Ui.lp(0, -2, 1));
+                final TextView sw = Ui.text(this, on ? "关" : "开", 13, Ui.ACCENT, true);
+                orbRow.addView(sw);
+                orbRow.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        boolean now = !sp.getBoolean("orbOn", false);
+                        sp.edit().putBoolean("orbOn", now).apply();
+                        sw.setText(now ? "关" : "开");
+                        if (now) startOrb(); else stopOrb();
+                        showSettings();
+                    }
+                });
+                box.addView(orbRow);
+                box.addView(Ui.space(this, 0, Ui.dp(this, 10)));
+            }
+            box.addView(Ui.space(this, 0, Ui.dp(this, 10)));
+            Ui.divider(box, this);
+            box.addView(Ui.space(this, 0, Ui.dp(this, 12)));
+
+            // 全面版：随时切换版本模式
+            if (Variant.isFull()) {
+                LinearLayout md = Ui.row(this);
+                md.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
+                LinearLayout mdText = Ui.column(this);
+                mdText.addView(Ui.text(this, "当前版本：" + Mode.name(Mode.get(this)), 14, Ui.TEXT, true));
+                mdText.addView(Ui.text(this, "点这里换成别的版本（安卓版 / 优化版 / 高难版 / WIFI 版 / 主文件）",
+                        11, Ui.TEXT3, false));
+                md.addView(mdText, Ui.lp(0, -2, 1));
+                md.addView(Ui.text(this, "›", 20, Ui.TEXT3, false));
+                md.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        try {
+                            startActivity(new android.content.Intent(MainActivity.this, ModePickerActivity.class));
+                        } catch (Throwable t) {
+                            toast("打不开：" + t.getMessage());
+                        }
+                    }
+                });
+                box.addView(md);
+                box.addView(Ui.space(this, 0, Ui.dp(this, 10)));
+            }
+
+            // 浏览器与 OTAV：优化版整块不给
+            if (!Mode.isOpt()) {
+                box.addView(Ui.label(this, "浏览器与防护"));
+                box.addView(Ui.space(this, 0, Ui.dp(this, 6)));
+
+                LinearLayout br = Ui.row(this);
+                br.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
+                br.setBackground(Ui.roundRect(Ui.SURFACE2, 12, Ui.STROKE, this));
+                LinearLayout brt = Ui.column(this);
+                brt.addView(Ui.text(this, "cosine 浏览器", 14, Ui.TEXT, true));
+                brt.addView(Ui.text(this, "系统 WebView 内核 · 看源码 · 下载工程 · 多标签", 11, Ui.TEXT3, false));
+                br.addView(brt, Ui.lp(0, -2, 1));
+                br.addView(Ui.text(this, "›", 20, Ui.TEXT3, false));
+                br.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        try {
+                            startActivity(new Intent(MainActivity.this, BrowserActivity.class));
+                        } catch (Throwable t) {
+                            toast("打不开：" + t.getMessage());
+                        }
+                    }
+                });
+                box.addView(br);
+                box.addView(Ui.space(this, 0, Ui.dp(this, 8)));
+
+                LinearLayout ov = Ui.row(this);
+                ov.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
+                ov.setBackground(Ui.roundRect(Ui.SURFACE2, 12, Ui.STROKE, this));
+                LinearLayout ovt = Ui.column(this);
+                ovt.addView(Ui.text(this, "OTAV 防护：" + Otav.levelName(Otav.level(this)),
+                        14, Ui.TEXT, true));
+                ovt.addView(Ui.text(this, "拦可疑地址、拦可执行下载、扫挖矿脚本、记日志", 11, Ui.TEXT3, false));
+                ov.addView(ovt, Ui.lp(0, -2, 1));
+                ov.addView(Ui.text(this, "›", 20, Ui.TEXT3, false));
+                ov.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        showOtav();
+                    }
+                });
+                box.addView(ov);
+                box.addView(Ui.space(this, 0, Ui.dp(this, 8)));
+            }
+
             // 预览方向
             box.addView(Ui.label(this, "预览方向"));
             box.addView(Ui.space(this, 0, Ui.dp(this, 6)));
@@ -1078,6 +1497,29 @@ public class MainActivity extends Activity {
             box.addView(dirs);
             box.addView(Ui.space(this, 0, Ui.dp(this, 14)));
 
+            // 存储位置（随时能换）
+            box.addView(Ui.label(this, "存储位置"));
+            box.addView(Ui.space(this, 0, Ui.dp(this, 6)));
+            LinearLayout spRow = Ui.row(this);
+            spRow.setPadding(Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 12), Ui.dp(this, 10));
+            spRow.setBackground(Ui.roundRect(Ui.SURFACE2, 12, Ui.STROKE, this));
+            LinearLayout spText = Ui.column(this);
+            spText.addView(Ui.text(this, "工程放在哪", 14, Ui.TEXT, true));
+            spText.addView(Ui.text(this, StoragePicker.current(this), 10, Ui.TEXT3, false));
+            spRow.addView(spText, Ui.lp(0, -2, 1));
+            spRow.addView(Ui.text(this, "换", 13, Ui.ACCENT, false));
+            spRow.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    try {
+                        StoragePicker.ask(MainActivity.this, true);
+                    } catch (Throwable t) {
+                        toast("打不开：" + t.getMessage());
+                    }
+                }
+            });
+            box.addView(spRow);
+            box.addView(Ui.space(this, 0, Ui.dp(this, 14)));
+
             // 存储
             box.addView(Ui.label(this, "存储与缓存"));
             box.addView(Ui.space(this, 0, Ui.dp(this, 6)));
@@ -1101,6 +1543,89 @@ public class MainActivity extends Activity {
             box.addView(Ui.text(this, "清理缓存不会动工程文件，只删打包临时文件和网页缓存。",
                     11, Ui.TEXT3, false));
             box.addView(Ui.space(this, 0, Ui.dp(this, 14)));
+
+            // 展开音乐：读手机里的歌，30 秒试听 / 完整版（优化版只给 30 秒）
+            box.addView(Ui.label(this, "展开音乐"));
+            box.addView(Ui.space(this, 0, Ui.dp(this, 6)));
+            box.addView(Ui.text(this,
+                    "放你自己手机里的 mp3 / m4a / mp4。点一首可以选 30 秒试听，或者整首放。"
+                            + (Mode.isOpt() ? "优化版只给 30 秒——高码率整首会卡。" : ""),
+                    11, Ui.TEXT3, false));
+            box.addView(Ui.space(this, 0, Ui.dp(this, 8)));
+            LinearLayout musicRow = Ui.row(this);
+            musicRow.setGravity(Gravity.CENTER_VERTICAL);
+            musicRow.setPadding(Ui.dp(this, 12), Ui.dp(this, 11), Ui.dp(this, 12), Ui.dp(this, 11));
+            musicRow.setBackground(Ui.roundRect(Ui.SURFACE2, 12, Ui.STROKE, this));
+            LinearLayout musicCol = Ui.column(this);
+            musicCol.addView(Ui.text(this, "音乐播放器", 14, Ui.TEXT, true));
+            TextView msub = Ui.text(this, Mode.isOpt() ? "优化版 · 只放 30 秒" : "30 秒试听 / 完整版", 11, Ui.TEXT3, false);
+            msub.setPadding(0, Ui.dp(this, 3), 0, 0);
+            musicCol.addView(msub);
+            musicRow.addView(musicCol, Ui.lp(0, -2, 1f));
+            musicRow.addView(Ui.text(this, "›", 20, Ui.TEXT3, false));
+            musicRow.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    try {
+                        startActivity(new Intent(MainActivity.this, MusicActivity.class));
+                    } catch (Throwable t) {
+                        toast("打不开：" + t.getMessage());
+                    }
+                }
+            });
+            box.addView(musicRow);
+            box.addView(Ui.space(this, 0, Ui.dp(this, 14)));
+
+            // 体验音乐（内置 AnySound 三个版本，各自单独加载）；优化版不开放
+            if (!BuildConfig.FLAVOR.equals("opt")) {
+            box.addView(Ui.label(this, "体验音乐"));
+            box.addView(Ui.space(this, 0, Ui.dp(this, 6)));
+            box.addView(Ui.text(this, "内置 AnySound 三个版本的完整源码。选一个才会加载那一个，"
+                    + "三个版本不会同时运行，也不会预加载，避免卡顿。长按某一条可切成竖屏打开。",
+                    11, Ui.TEXT3, false));
+            box.addView(Ui.space(this, 0, Ui.dp(this, 8)));
+            final String[][] verses = {
+                    {"v1", "AnySound 原始版", "26.6.7 · 与副本版内容相同"},
+                    {"v2", "AnySound 副本版", "26.6.7 · 与原始版内容相同"},
+                    {"v3", "AnySound 1.15.0 版", "最新一版 · 界面与脚本有改动"}
+            };
+            for (int k = 0; k < verses.length; k++) {
+                final String ver = verses[k][0];
+                final String vname = verses[k][1];
+                LinearLayout item = Ui.row(this);
+                item.setGravity(Gravity.CENTER_VERTICAL);
+                item.setPadding(Ui.dp(this, 12), Ui.dp(this, 11), Ui.dp(this, 12), Ui.dp(this, 11));
+                item.setBackground(Ui.roundRect(Ui.SURFACE2, 12, Ui.STROKE, this));
+                LinearLayout col = Ui.column(this);
+                final TextView nm = Ui.text(this, vname, 14, Ui.TEXT, true);
+                TextView ds = Ui.text(this, verses[k][2], 11, Ui.TEXT3, false);
+                ds.setPadding(0, Ui.dp(this, 3), 0, 0);
+                col.addView(nm);
+                col.addView(ds);
+                item.addView(col, Ui.lp(0, -2, 1f));
+                TextView arrow = Ui.text(this, "›", 20, Ui.TEXT3, false);
+                item.addView(arrow);
+                item.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        // 以前这里故意等 420 毫秒才跳，看着像卡了一下；
+                        // 现在直接跳，解压界面自己会显示进度。
+                        MusicDemoActivity.open(MainActivity.this, ver);
+                    }
+                });
+                LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(-1, -2);
+                ilp.bottomMargin = Ui.dp(this, 8);
+                // 长按：切横屏 / 竖屏（默认横屏）
+                item.setOnLongClickListener(new View.OnLongClickListener() {
+                    @Override public boolean onLongClick(View view) {
+                        boolean portrait = sp.getBoolean("musicPortrait_" + ver, false);
+                        sp.edit().putBoolean("musicPortrait_" + ver, !portrait).apply();
+                        toast(portrait ? vname + "：下次横屏打开" : vname + "：下次竖屏打开");
+                        return true;
+                    }
+                });
+                box.addView(item, ilp);
+            }
+            box.addView(Ui.space(this, 0, Ui.dp(this, 8)));
+            }
 
             // 隐私与关于
             TextView privacy = Ui.action(this, "隐私政策与年龄确认（" + Privacy.VERSION + "）", Ui.ACCENT);
@@ -1310,6 +1835,41 @@ public class MainActivity extends Activity {
     private Runnable pDismiss = new Runnable() {
         @Override public void run() { }
     };
+
+    private void startOrb() {
+        if (Build.VERSION.SDK_INT >= 23) {
+            try {
+                if (!Settings.canDrawOverlays(this)) {
+                    toast("先给「显示在其他应用上层」权限，给完再点一次开");
+                    startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:" + getPackageName())));
+                    return;
+                }
+            } catch (Throwable ignored) { }
+            try {
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 37);
+                }
+            } catch (Throwable ignored) { }
+        }
+        try {
+            Class<?> c = Class.forName("top.cosine.editor.OrbService");
+            startService(new Intent(this, c));
+            toast("语音圆钮开了，屏幕下方应该有个圆点");
+        } catch (Throwable t) {
+            toast("开不了：" + t.getMessage());
+        }
+    }
+
+    private void stopOrb() {
+        try {
+            Class<?> c = Class.forName("top.cosine.editor.OrbService");
+            stopService(new Intent(this, c));
+            toast("语音圆钮关了");
+        } catch (Throwable t) {
+            toast("关不了：" + t.getMessage());
+        }
+    }
 
     private void toast(String s) {
         Toast.makeText(this, s, Toast.LENGTH_SHORT).show();

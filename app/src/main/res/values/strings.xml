@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_service_desc">让 cosine 读取当前屏幕上的文字，并在你确认的步骤里点按钮、填输入框。用于「自动操作」和让代码助手知道你在哪个页面。不开启时应用其它功能照常。</string>
+    <string name="dev_title">高级功能</string>
+</resources>

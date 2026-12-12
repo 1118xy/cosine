@@ -84,6 +84,14 @@ public final class Guard {
         return s.isEmpty() || s.equalsIgnoreCase(BASE_SIGN);
     }
 
+    /** 签名对不上时只记一笔，不阻断启动（弹窗弹不出来就是白屏，宁可进主界面）。 */
+    public static void noteMismatch(Context c) {
+        try {
+            c.getSharedPreferences("cosine", Context.MODE_PRIVATE).edit()
+                    .putBoolean("sign_mismatch", true).apply();
+        } catch (Throwable ignored) { }
+    }
+
     /** 被改包时弹出的解锁页。 */
     public static void showLock(final Activity a) {
         LinearLayout box = Ui.column(a);

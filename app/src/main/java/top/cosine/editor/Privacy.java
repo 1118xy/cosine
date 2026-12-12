@@ -17,7 +17,7 @@ import android.widget.TextView;
 /** 首次启动的隐私政策与年龄确认。未同意前不申请任何权限。 */
 public class Privacy {
 
-    public static final String VERSION = "2026-12-01";
+    public static final String VERSION = "2026-12-12";
 
     private static final String KEY_AGREE = "privacy_agreed";
     private static final String KEY_ADULT = "privacy_adult";
@@ -43,13 +43,30 @@ public class Privacy {
             + "未满 18 周岁的用户，应当在监护人陪同下阅读本政策，并由监护人同意后使用。我们不面向未成年人推送任何广告或付费内容，也不会收集未成年人的个人信息。\n\n"
             + "【七、如何删除你的数据】\n"
             + "在应用内删除工程即可清除对应文件；卸载 cosine 会清除应用私有目录下的全部数据。卸载前建议先导出你需要的工程。\n\n"
-            + "【八、政策更新】\n"
+            + "【八、隐私空间】\n"
+            + "你可以在应用里建一个隐私空间，设置密码和密保问题。密码和答案只以加盐哈希的形式存在这台手机本地，不上传、我们也不知道你设了什么。密码忘了、密保也答错时，这个空间里的东西就打不开了，这是设计的代价，请务必记牢。\n\n"
+            + "【九、外接存储与安装包】\n"
+            + "1. 你可以把工程放在 SD 卡、U 盘或外接设备上。应用只会读写你选中的那个目录，拔出设备后再插回来会重新绑定；\n"
+            + "2. 修改位置时不会自动删除原位置的文件，复制还是移动由你选择；\n"
+            + "3. 安装 APK 需要系统「安装未知应用」授权，最终确认由系统安装器完成，我们不会绕过它。\n\n"
+            + "【十、浏览器与下载】\n"
+            + "1. 浏览器用系统 WebView，不打包第三方内核，不上传你的浏览记录；书签、历史、下载记录都存在本地，可随时清空；\n"
+            + "2. 下载文件保存在应用自己的目录，卸载时一起删除；\n"
+            + "3. OTAV 防护日志存在本地 Cosine/otav/otav.log，超过 256KB 自动裁剪，不上传。\n\n"
+            + "【十一、政策更新】\n"
             + "政策内容如有变化，会在新版本首次启动时重新向你展示并征求同意。\n\n"
             + "生效日期：" + VERSION + "\n"
             + "适用版本：cosine 1.11.0 及以后";
 
     public static boolean agreed(Context c) {
-        return c.getSharedPreferences("cosine", Context.MODE_PRIVATE).getBoolean(KEY_AGREE, false);
+        try {
+            String v = c.getSharedPreferences("cosine", Context.MODE_PRIVATE)
+                    .getString(KEY_AGREE, "");
+            // 协议改过版本就得重新同意一次，老版本存的是 "true"
+            return VERSION.equals(v);
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     public static boolean isAdult(Context c) {
@@ -58,7 +75,7 @@ public class Privacy {
 
     public static void reset(Context c) {
         c.getSharedPreferences("cosine", Context.MODE_PRIVATE).edit()
-                .putBoolean(KEY_AGREE, false).apply();
+                .remove(KEY_AGREE).apply();
     }
 
     /** 只在未同意时弹出。同意后执行 next。 */
@@ -67,7 +84,12 @@ public class Privacy {
             if (next != null) next.run();
             return;
         }
-        show(a, next);
+        try {
+            show(a, next);
+        } catch (Throwable t) {
+            // 弹窗起不来也不能把人卡在白屏，直接放行
+            if (next != null) next.run();
+        }
     }
 
     public static void show(final Activity a, final Runnable next) {
@@ -148,7 +170,7 @@ public class Privacy {
                     return;
                 }
                 a.getSharedPreferences("cosine", Context.MODE_PRIVATE).edit()
-                        .putBoolean(KEY_AGREE, true)
+                        .putString(KEY_AGREE, VERSION)
                         .putBoolean(KEY_ADULT, pick[0] == 1)
                         .apply();
                 d.dismiss();

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 安卓 7.0 以下不注册 Shizuku provider，免得启动时去加载它 -->
+    <bool name="shizuku_available">false</bool>
+</resources>
