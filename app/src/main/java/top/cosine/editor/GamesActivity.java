@@ -52,8 +52,28 @@ public class GamesActivity extends Activity {
             web.setWebViewClient(new WebViewClient());
             web.setBackgroundColor(0xFF0E1117);
             web.addJavascriptInterface(new Bridges(), "CosineGame");
+            try {
+                s.setAllowFileAccessFromFileURLs(true);
+                s.setAllowUniversalAccessFromFileURLs(true);
+            } catch (Throwable ignored) { }
             web.loadUrl("file:///android_asset/games/index.html");
             root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+
+            // 右上角一颗「26 款 3D 合集」：把作者自创那套也挂到同一个入口，一个地方玩全
+            TextView hub = Ui.text(this, "26 款 3D ›", 11, 0xFFE8EEF9, true);
+            hub.setPadding(Ui.dp(this, 12), Ui.dp(this, 7), Ui.dp(this, 12), Ui.dp(this, 7));
+            hub.setBackground(Ui.roundRect(0xCC1B2436, 16, 0xFF33415C, this));
+            hub.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    GameWindowActivity.openFull(GamesActivity.this,
+                            "file:///android_asset/selfmade/index.html", "3D 小游戏合集");
+                }
+            });
+            FrameLayout.LayoutParams hlp = new FrameLayout.LayoutParams(
+                    -2, -2, android.view.Gravity.TOP | android.view.Gravity.RIGHT);
+            hlp.topMargin = Ui.dp(this, 10);
+            hlp.rightMargin = Ui.dp(this, 10);
+            root.addView(hub, hlp);
         } catch (Throwable t) {
             TextView tv = Ui.text(this, "游戏厅起不来：" + t, 13, Ui.DANGER, false);
             tv.setPadding(40, 60, 40, 40);

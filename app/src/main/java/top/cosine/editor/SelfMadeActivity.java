@@ -56,7 +56,7 @@ public class SelfMadeActivity extends Activity {
         });
         head.addView(close);
         col.addView(head);
-        col.addView(Ui.label(this, "点一下直接打开：它是文件，不是工程。长按可以存进工程目录，存完能改、能打包。"));
+        col.addView(Ui.label(this, "点一下全屏直接打开：它是文件，不是工程。长按可以存进工程目录，存完能改、能打包。"));
 
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
         LinearLayout box = Ui.column(this);
@@ -82,7 +82,7 @@ public class SelfMadeActivity extends Activity {
 
         row.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                GameWindowActivity.open(SelfMadeActivity.this,
+                GameWindowActivity.openFull(SelfMadeActivity.this,
                         "file:///android_asset/selfmade/" + file, name);
             }
         });

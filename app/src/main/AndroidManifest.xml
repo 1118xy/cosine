@@ -192,6 +192,14 @@
             </intent-filter>
         </service>
             <activity android:name=".SelfMadeActivity" android:theme="@style/Theme.Cosine"/>
+        <activity android:name=".Win10Activity"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"/>
+        <activity android:name=".TerminalActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@style/Theme.Cosine"
+            android:windowSoftInputMode="adjustResize"/>
         <activity android:name=".WizardActivity" android:theme="@style/Theme.Cosine"/>
         <activity android:name=".SnapshotActivity" android:theme="@style/Theme.Cosine"/>
         <activity android:name=".SnippetActivity" android:theme="@style/Theme.Cosine"/>

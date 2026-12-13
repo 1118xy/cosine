@@ -30,6 +30,7 @@ public class GameWindowActivity extends Activity {
 
     public static final String EXTRA_URL = "url";
     public static final String EXTRA_TITLE = "title";
+    public static final String EXTRA_FULL = "full";
 
     private FrameLayout root;
     private LinearLayout win;
@@ -47,6 +48,7 @@ public class GameWindowActivity extends Activity {
         String url = getIntent().getStringExtra(EXTRA_URL);
         String title = getIntent().getStringExtra(EXTRA_TITLE);
         if (title == null || title.length() == 0) title = "游戏窗口";
+        if (getIntent().getBooleanExtra(EXTRA_FULL, false)) { buildFull(url, title); return; }
 
         int sw = getResources().getDisplayMetrics().widthPixels;
         int sh = getResources().getDisplayMetrics().heightPixels;
@@ -107,17 +109,7 @@ public class GameWindowActivity extends Activity {
         win.addView(tools, Ui.lp(-1, -2));
 
         web = new WebView(this);
-        WebSettings s = web.getSettings();
-        s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);
-        s.setLoadWithOverviewMode(true);
-        s.setUseWideViewPort(true);
-        s.setSupportZoom(true);
-        s.setBuiltInZoomControls(true);
-        s.setDisplayZoomControls(false);
-        s.setMediaPlaybackRequiresUserGesture(true);
-        web.setWebViewClient(new WebViewClient());
-        web.setWebChromeClient(new WebChromeClient());
+        tune(web);
         web.setBackgroundColor(0xFF0F1420);
         if (url != null) web.loadUrl(url);
         win.addView(web, Ui.lp(-1, 0, 1f));
@@ -159,6 +151,69 @@ public class GameWindowActivity extends Activity {
                 syncGrip();
             }
         });
+    }
+
+    /**
+     * 统一的网页设置。
+     *
+     * 关键一条：file:// 页面之间互相跳转、以及 file:// 页面里再套 iframe，
+     * 安卓默认是**禁止**的（allowFileAccessFromFileURLs / UniversalAccess 都默认 false）。
+     * 内置的 3D 合集首页是本地文件、点卡片又要用 iframe 套另一个本地文件，
+     * 所以必须把这两条打开，否则点了没反应、页面也滑不动。
+     */
+    private void tune(WebView w) {
+        WebSettings s = w.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setLoadWithOverviewMode(true);
+        s.setUseWideViewPort(true);
+        s.setSupportZoom(true);
+        s.setBuiltInZoomControls(true);
+        s.setDisplayZoomControls(false);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(true);
+        try {
+            s.setAllowFileAccessFromFileURLs(true);
+            s.setAllowUniversalAccessFromFileURLs(true);
+        } catch (Throwable ignored) { }
+        try { s.setAllowContentAccess(true); } catch (Throwable ignored) { }
+        w.setWebViewClient(new WebViewClient());
+        w.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage m) { return true; }
+        });
+        if (android.os.Build.VERSION.SDK_INT >= 19) WebView.setWebContentsDebuggingEnabled(true);
+    }
+
+    /** 全屏模式：游戏 / HTML 桌面都走这里，没有窗口边框，整块屏幕都给网页。 */
+    private void buildFull(String url, String title) {
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(0xFF000000);
+        web = new WebView(this);
+        tune(web);
+        web.setBackgroundColor(0xFF000000);
+        if (url != null) web.loadUrl(url);
+        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+
+        // 浮在最上面的一条：名字 + 关闭 + 刷新，不挡内容
+        LinearLayout bar = Ui.row(this);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(Ui.dp(this, 6), Ui.dp(this, 4), Ui.dp(this, 6), Ui.dp(this, 4));
+        bar.setBackground(Ui.roundRect(0xCC0F1420, 20, this));
+        TextView t = Ui.text(this, title, 11, 0xFFD6DDEA, false);
+        t.setSingleLine(true);
+        bar.addView(t, Ui.lp(0, -2, 1));
+        bar.addView(btn("↺", new View.OnClickListener() {
+            @Override public void onClick(View v) { try { web.reload(); } catch (Throwable ignored) { } }
+        }));
+        bar.addView(btn("✕", new View.OnClickListener() {
+            @Override public void onClick(View v) { finish(); }
+        }));
+        FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(
+                Ui.dp(this, 240), -2, Gravity.TOP | Gravity.RIGHT);
+        blp.topMargin = Ui.dp(this, 6);
+        blp.rightMargin = Ui.dp(this, 6);
+        root.addView(bar, blp);
+        setContentView(root);
     }
 
     private TextView btn(String s, View.OnClickListener c) {
@@ -228,6 +283,15 @@ public class GameWindowActivity extends Activity {
         Intent i = new Intent(from, GameWindowActivity.class);
         i.putExtra(EXTRA_URL, url);
         i.putExtra(EXTRA_TITLE, title);
+        from.startActivity(i);
+    }
+
+    /** 全屏打开：小游戏和本地 HTML 用这个，整块屏幕都是网页，滑起来也顺。 */
+    public static void openFull(Activity from, String url, String title) {
+        Intent i = new Intent(from, GameWindowActivity.class);
+        i.putExtra(EXTRA_URL, url);
+        i.putExtra(EXTRA_TITLE, title);
+        i.putExtra(EXTRA_FULL, true);
         from.startActivity(i);
     }
 }

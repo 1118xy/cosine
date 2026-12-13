@@ -75,39 +75,66 @@ public class MediaPlayerActivity extends Activity {
         mode = sp.getInt(KEY_MODE, 1);
         if (mode < 0 || mode > 3) mode = 1;
 
-        buildList();
-        if (list.isEmpty()) {
-            Ui.toast(this, "这个目录里没有音频或视频");
-            finish();
-            return;
-        }
+        // 先用点进来的那个文件立刻开始播，别等目录扫完——
+        // 之前是先扫整个目录再开声，目录一大就要愣一两秒，听起来就是「延迟」。
         String want = getIntent().getStringExtra(EXTRA_FILE);
-        index = 0;
+        setContentView(buildUi());
         if (want != null) {
-            for (int i = 0; i < list.size(); i++) {
-                if (list.get(i).getAbsolutePath().equals(want)) { index = i; break; }
+            File f0 = new File(want);
+            if (f0.exists()) {
+                list.add(f0);
+                index = 0;
+                playAt(0);
             }
         }
-        setContentView(buildUi());
-        playAt(index);
+        scanInBackground(want);
     }
 
-    /** 同一目录下的全部媒体文件，按名字排。 */
-    private void buildList() {
+    /**
+     * 目录扫描放到后台线程做，扫完再换掉列表。
+     * 换列表时不能动正在放的那一首，所以按路径重新定位下标。
+     */
+    private void scanInBackground(final String want) {
         String dir = getIntent().getStringExtra(EXTRA_DIR);
         String file = getIntent().getStringExtra(EXTRA_FILE);
         File d = null;
         if (dir != null) d = new File(dir);
         else if (file != null) d = new File(file).getParentFile();
         if (d == null || !d.isDirectory()) return;
-        File[] fs = d.listFiles();
-        if (fs == null) return;
-        for (File f : fs) {
-            if (f.isFile() && isMedia(f.getName())) list.add(f);
+        final File target = d;
+        new Thread(new Runnable() {
+            @Override public void run() {
+                File[] fs = target.listFiles();
+                final List<File> found = new ArrayList<File>();
+                if (fs != null) {
+                    for (File f : fs) if (f.isFile() && isMedia(f.getName())) found.add(f);
+                }
+                Collections.sort(found, new java.util.Comparator<File>() {
+                    @Override public int compare(File a, File b) {
+                        return a.getName().compareToIgnoreCase(b.getName());
+                    }
+                });
+                h.post(new Runnable() {
+                    @Override public void run() { applyList(found, want); }
+                });
+            }
+        }).start();
+    }
+
+    /** 后台扫完的列表换上来：定位当前这首，更新「第几首/共几首」。 */
+    private void applyList(List<File> found, String want) {
+        if (found.isEmpty()) return;
+        String curPath = list.isEmpty() ? want : list.get(index).getAbsolutePath();
+        list.clear();
+        list.addAll(found);
+        int at = 0;
+        for (int i = 0; i < list.size(); i++) {
+            if (list.get(i).getAbsolutePath().equals(curPath)) { at = i; break; }
         }
-        Collections.sort(list, new java.util.Comparator<File>() {
-            @Override public int compare(File a, File b) { return a.getName().compareToIgnoreCase(b.getName()); }
-        });
+        index = at;
+        if (sub != null) {
+            sub.setText((index + 1) + " / " + list.size() + "　" + Dl.size(list.get(index).length()));
+        }
     }
 
     private boolean isMedia(String n) {
@@ -280,8 +307,13 @@ public class MediaPlayerActivity extends Activity {
             vv.setVisibility(View.GONE);
             lyricBox.setVisibility(View.VISIBLE);
             try {
-                mp = new MediaPlayer();
-                mp.setAudioStreamType(AudioManager.STREAM_MUSIC);
+                // 复用同一个实例：每次切歌都 new 一个再 release，会有明显卡顿
+                if (mp == null) {
+                    mp = new MediaPlayer();
+                    mp.setAudioStreamType(AudioManager.STREAM_MUSIC);
+                } else {
+                    try { mp.reset(); } catch (Throwable ignored) { }
+                }
                 mp.setDataSource(f.getAbsolutePath());
                 mp.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
                     @Override public void onPrepared(MediaPlayer m) {
@@ -390,20 +422,20 @@ public class MediaPlayerActivity extends Activity {
 
     private void tick() {
         h.removeCallbacks(tk);
-        h.postDelayed(tk, 400);
+        h.postDelayed(tk, 120);
     }
 
     private final Runnable tk = new Runnable() {
         @Override public void run() {
             try {
-                if (!prepared) { h.postDelayed(this, 500); return; }
+                if (!prepared) return;   // prepared 之前不空转，等 onPrepared 再 tick
                 int d = duration(), p = position();
                 if (d > 0) {
                     bar.setProgress((int) (p * 1000L / d));
                     total.setText(fmt(d));
                 }
                 cur.setText(fmt(p));
-                if (playing()) h.postDelayed(this, 400);
+                if (playing()) h.postDelayed(this, 200);
             } catch (Throwable ignored) { }
         }
     };
@@ -428,13 +460,13 @@ public class MediaPlayerActivity extends Activity {
                 .show();
     }
 
+    /** 切歌前停一下：只 reset 不 release，下一个还用这个实例。 */
     private void stopAll() {
         h.removeCallbacks(tk);
-        try { if (mp != null) { mp.reset(); mp.release(); } } catch (Throwable ignored) { }
-        mp = null;
-        try { if (vv != null) { vv.stopPlayback(); } } catch (Throwable ignored) { }
-        playBtn.setText("▶");
-        bar.setProgress(0);
+        try { if (mp != null) mp.reset(); } catch (Throwable ignored) { }
+        try { if (vv != null) vv.stopPlayback(); } catch (Throwable ignored) { }
+        if (playBtn != null) playBtn.setText("▶");
+        if (bar != null) bar.setProgress(0);
     }
 
     @Override protected void onPause() {
@@ -443,7 +475,10 @@ public class MediaPlayerActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
-        stopAll();
+        h.removeCallbacksAndMessages(null);
+        try { if (mp != null) { mp.reset(); mp.release(); } } catch (Throwable ignored) { }
+        mp = null;
+        try { if (vv != null) { vv.stopPlayback(); } } catch (Throwable ignored) { }
         super.onDestroy();
     }
 

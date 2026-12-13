@@ -1205,22 +1205,26 @@ public class MainActivity extends Activity {
 
         final android.app.Dialog d = Ui.sheet(this, box);
 
-        String[] names = {"工具台", "小游戏", "应用管理", "广告拦截", "隐私空间", "权限体检", "代码片段", "作者自创", "工程快照", "建站向导"};
+        String[] names = {"工具台", "小游戏", "应用管理", "广告拦截", "隐私空间", "权限体检",
+                "代码片段", "作者自创", "工程快照", "建站向导", "HTML Windows 10", "终端命令符"};
         String[] descs = {
                 "装包体检 / 哈希 / 进制颜色 / JSON",
-                "体检 + 清缓存 + 三条自动规则 + 修复包",
-                "贪吃蛇，离线能玩",
+                "13 个自研小游戏，含 3 个 3D，离线能玩",
+                "手机里装了什么：图标、包名、版本，能打开、卸载、省流量",
+                "只接管 DNS：推荐 / 严厉 / 严肃，难度低 / 中 / 高 / 自动",
+                "藏文件，密码 + 密保找回",
+                "谁在偷偷要权限，一键去关",
                 "16 段手写 HTML/CSS/JS，点一下复制",
                 "26 款 3D 小游戏，点开就玩，长按能存进工程",
                 "改之前存一份，改坏了整目录退回去",
                 "五步真建目录、选主色、建第一个工程",
-                "手机里的歌，30 秒试听 / 完整版",
-                "藏文件，密码 + 密保找回",
-                "谁在偷偷要权限，一键去关"
+                "网页画出来的 Win10 桌面，桌面上就是电脑版编辑器",
+                "跑 .sh 脚本、管文件、起小服务；可以 root 执行"
         };
         final Class<?>[] targets = {ToolsActivity.class, GamesActivity.class,
                 AppManagerActivity.class, AdBlockActivity.class, VaultActivity.class, PermActivity.class,
-                SnippetActivity.class, SelfMadeActivity.class, SnapshotActivity.class, WizardActivity.class};
+                SnippetActivity.class, SelfMadeActivity.class, SnapshotActivity.class, WizardActivity.class,
+                Win10Activity.class, TerminalActivity.class};
 
         for (int i = 0; i < names.length; i++) {
             LinearLayout row = Ui.row(this);
@@ -1568,6 +1572,12 @@ public class MainActivity extends Activity {
             addToolRow(box, "作者自创",
                     "26 款 3D 小游戏 HTML，点开就玩，长按存进工程",
                     SelfMadeActivity.class);
+            addToolRow(box, "HTML Windows 10",
+                    "网页模拟的 Win10 桌面：任务栏、开始菜单、设置，桌面上还有电脑版编辑器",
+                    Win10Activity.class);
+            addToolRow(box, "终端命令符",
+                    "跑 .sh 脚本、敲命令、起手机小服务；能切 root，用之前会先提醒风险",
+                    TerminalActivity.class);
             addToolRow(box, "官方源码（完整包）",
                     "安装包里不带完整包，这里放入口：点了才下载，下完当场解压到工程目录旁",
                     SourceCenterActivity.class);
