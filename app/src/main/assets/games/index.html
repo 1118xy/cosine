@@ -68,9 +68,12 @@ var GAMES=[
  {id:'memory',name:'记忆翻牌',cat:'休闲',desc:'翻开两张一样的就消掉',tip:'点卡片翻面'},
  {id:'tictac',name:'井字棋',cat:'休闲',desc:'你先走，电脑会堵你',tip:'点空格落子'},
  {id:'whack',name:'打地鼠',cat:'休闲',desc:'30 秒内点中越多越好',tip:'点冒头的地鼠'},
- {id:'react',name:'反应测速',cat:'休闲',desc:'变绿的一瞬间点屏幕',tip:'变绿立刻点'}
+ {id:'react',name:'反应测速',cat:'休闲',desc:'变绿的一瞬间点屏幕',tip:'变绿立刻点'},
+ {id:'fps3d',name:'3D 射击',cat:'3D',desc:'第一人称，左右滑动转身，点屏幕开枪',tip:'左右滑转身 · 点屏幕开枪'},
+ {id:'maze3d',name:'3D 迷宫',cat:'3D',desc:'第一人称找出口，撞墙会响',tip:'左右滑转身，自动往前走'},
+ {id:'runner3d',name:'3D 跑酷',cat:'3D',desc:'三条道躲路障，越跑越快',tip:'左右滑换道，点屏幕跳'}
 ];
-var CATS=['街机','枪战','益智','休闲'];
+var CATS=['3D','街机','枪战','益智','休闲'];
 
 function drawList(){
   var h='';
@@ -824,11 +827,304 @@ function React(){ return {
   }
 };}
 
+
+/* ================= 3D 引擎（射线投射，手写） ================= */
+/* 一张 16×16 的地图，'#' 是墙，'.' 是空地，'E' 是出口 */
+var MAP_FPS = [
+"################",
+"#..............#",
+"#..###..###....#",
+"#..#........#..#",
+"#..#..####..#..#",
+"#.....#..#.....#",
+"#..###.#..#..###",
+"#......#.......#",
+"#..##..####..#.#",
+"#..#..........#.#",
+"#..#..###..##..#",
+"#......#....#..#",
+"#..####.....#..#",
+"#..............#",
+"#..............#",
+"################"];
+var MAP_MAZE = [
+"################",
+"#....#........E#",
+"#.##.#.#######.#",
+"#.#..#.....#...#",
+"#.#.####.#.#.###",
+"#.#......#.#...#",
+"#.########.#.#.#",
+"#..........#.#.#",
+"#.########.#.#.#",
+"#.#......#.#.#.#",
+"#.#.####.#.#.#.#",
+"#.#.#....#.#.#.#",
+"#.#.#.####.#.#.#",
+"#...#........#.#",
+"#.############.#",
+"################"];
+
+function isWall(map,x,y){
+  var m=Math.floor(y), n=Math.floor(x);
+  if(m<0||n<0||m>=16||n>=16) return 1;
+  var c=map[m].charAt(n);
+  return c==='#'?1:(c==='E'?2:0);
+}
+
+function Ray(opts){ return {
+  init:function(){
+    this.map=opts.map;
+    this.px=opts.px; this.py=opts.py; this.ang=opts.ang||0;
+    this.fov=0.66; this.auto=opts.auto!==false;
+    this.moveSpeed=0.018; this.rot=0;
+    this.lastX=null; this.dead=false; this.win=false;
+    this.hp=5; this.sc=0; this.flash=0;
+    this.foes=[];
+    if(opts.foes) for(var i=0;i<opts.foes.length;i++){
+      this.foes.push({x:opts.foes[i][0],y:opts.foes[i][1],alive:true,hp:2});
+    }
+    this.goal=opts.goal||null;
+    score(opts.hud||'');
+  },
+  move:function(x){
+    if(this.lastX===null){ this.lastX=x; return; }
+    var d=x-this.lastX; this.lastX=x;
+    if(Math.abs(d)>1.5) this.ang+=d*0.006;
+  },
+  swipe:function(dir){
+    if(dir==='left') this.ang-=0.35;
+    if(dir==='right') this.ang+=0.35;
+  },
+  tap:function(){
+    if(this.dead||this.win) return;
+    if(!opts.shoot){ return; }
+    this.flash=1;
+    // 找正前方最近的目标
+    var best=-1, bestA=0.16;
+    for(var i=0;i<this.foes.length;i++){
+      var f=this.foes[i];
+      if(!f.alive) continue;
+      var dx=f.x-this.px, dy=f.y-this.py;
+      var dist=Math.hypot(dx,dy);
+      var a=Math.atan2(dy,dx)-this.ang;
+      while(a>Math.PI)a-=2*Math.PI;
+      while(a<-Math.PI)a+=2*Math.PI;
+      if(Math.abs(a)<bestA&&dist<6){ bestA=Math.abs(a); best=i; }
+    }
+    if(best>=0){
+      this.foes[best].hp--;
+      if(this.foes[best].hp<=0){ this.foes[best].alive=false; this.sc+=100; score(String(this.sc)); }
+    }
+  },
+  step:function(dt){
+    if(this.dead||this.win) return;
+    if(this.flash>0) this.flash-=dt/180;
+    var sp=this.moveSpeed*(dt/16.7);
+    if(this.auto){
+      var nx=this.px+Math.cos(this.ang)*sp, ny=this.py+Math.sin(this.ang)*sp;
+      if(!isWall(this.map,nx,this.py)) this.px=nx;
+      if(!isWall(this.map,this.px,ny)) this.py=ny;
+    }
+    // 到出口
+    if(this.goal&&isWall(this.map,this.px,this.py)===2){ this.win=true; }
+    // 敌人靠近就掉血
+    for(var i=0;i<this.foes.length;i++){
+      var f=this.foes[i];
+      if(!f.alive) continue;
+      var d=Math.hypot(f.x-this.px,f.y-this.py);
+      if(d<0.55){ f.alive=false; this.hp--; if(this.hp<=0) this.dead=true; }
+    }
+  },
+  draw:function(){
+    var c=ctx, W2=W, H2=H;
+    // 天花板 / 地面
+    var g=c.createLinearGradient(0,0,0,H2/2);
+    g.addColorStop(0,'#0A0F1A'); g.addColorStop(1,'#16233A');
+    c.fillStyle=g; c.fillRect(0,0,W2,H2/2);
+    var g2=c.createLinearGradient(0,H2/2,0,H2);
+    g2.addColorStop(0,'#1B2230'); g2.addColorStop(1,'#0C1018');
+    c.fillStyle=g2; c.fillRect(0,H2/2,W2,H2/2);
+
+    var step=2;
+    var zbuf=[];
+    for(var x=0;x<W2;x+=step){
+      var camX=2*x/W2-1;
+      var rdx=Math.cos(this.ang)+Math.cos(this.ang+Math.PI/2)*camX*this.fov;
+      var rdy=Math.sin(this.ang)+Math.sin(this.ang+Math.PI/2)*camX*this.fov;
+      var mx=Math.floor(this.px), my=Math.floor(this.py);
+      var ddx=Math.abs(1/(rdx||1e-6)), ddy=Math.abs(1/(rdy||1e-6));
+      var sx,sy,sdx,sdy;
+      if(rdx<0){ sx=-1; sdx=(this.px-mx)*ddx; } else { sx=1; sdx=(mx+1-this.px)*ddx; }
+      if(rdy<0){ sy=-1; sdy=(this.py-my)*ddy; } else { sy=1; sdy=(my+1-this.py)*ddy; }
+      var side=0, hit=0, guard=0;
+      while(!hit&&guard++<64){
+        if(sdx<sdy){ sdx+=ddx; mx+=sx; side=0; } else { sdy+=ddy; my+=sy; side=1; }
+        hit=isWall(this.map,mx,my);
+      }
+      var dist=side===0?(sdx-ddx):(sdy-ddy);
+      if(dist<0.05) dist=0.05;
+      var hgt=H2/dist*0.9;
+      var y0=H2/2-hgt/2;
+      var shade=Math.max(0.18,1-dist/9)*(side?0.72:1);
+      var col=hit===2?'#63D08A':'#C8D2E4';
+      c.fillStyle=col;
+      c.globalAlpha=shade;
+      c.fillRect(x,y0,step,hgt);
+      c.globalAlpha=1;
+      // 竖线细节
+      c.fillStyle='rgba(0,0,0,.12)';
+      c.fillRect(x,y0,step,hgt*0.06);
+      c.fillRect(x,y0+hgt*0.94,step,hgt*0.06);
+      for(var k=0;k<zbuf.length+1;k++);
+      zbuf[Math.floor(x/step)]=dist;
+    }
+    // 敌人（广告牌）
+    var self=this;
+    var arr=this.foes.filter(function(f){return f.alive;});
+    arr.sort(function(a,b){
+      return Math.hypot(b.x-self.px,b.y-self.py)-Math.hypot(a.x-self.px,a.y-self.py);
+    });
+    for(var i=0;i<arr.length;i++){
+      var f=arr[i];
+      var dx=f.x-this.px, dy=f.y-this.py;
+      var dist=Math.hypot(dx,dy);
+      var a=Math.atan2(dy,dx)-this.ang;
+      while(a>Math.PI)a-=2*Math.PI;
+      while(a<-Math.PI)a+=2*Math.PI;
+      if(Math.abs(a)>this.fov*1.2) continue;
+      var scr=W2/2+(a/(this.fov))*W2/2;
+      var size=H2/dist*0.5;
+      if(size>H2*1.4) size=H2*1.4;
+      c.fillStyle='rgba(255,90,90,'+Math.max(0.25,1-dist/9)+')';
+      c.beginPath(); c.arc(scr,H2/2+size*0.18,size*0.42,0,7); c.fill();
+      c.fillStyle='rgba(255,220,120,'+Math.max(0.2,1-dist/9)+')';
+      c.beginPath(); c.arc(scr,H2/2+size*0.18,size*0.16,0,7); c.fill();
+    }
+    // 准星 + 枪口
+    c.strokeStyle='rgba(255,255,255,.55)'; c.lineWidth=2;
+    c.beginPath(); c.moveTo(W2/2-9,H2/2); c.lineTo(W2/2+9,H2/2);
+    c.moveTo(W2/2,H2/2-9); c.lineTo(W2/2,H2/2+9); c.stroke();
+    if(this.flash>0){
+      c.fillStyle='rgba(255,220,120,'+(0.5*this.flash)+')';
+      c.beginPath(); c.arc(W2/2,H2/2,26*this.flash+8,0,7); c.fill();
+    }
+    if(opts.shoot){
+      text(c,'♥'.repeat(Math.max(0,this.hp)),12,22,13,'#FF6B6B','left');
+    }
+    if(opts.goal&&this.win){ big(c,'走到出口了','点「重来」再走一遍'); }
+    if(this.dead) big(c,'被撞倒了','分数 '+this.sc);
+  }
+};}
+
+function Fps3d(){
+  var r=Ray({map:MAP_FPS,px:2.5,py:2.5,ang:0.4,auto:true,shoot:true,
+    foes:[[6.5,3.5],[11.5,7.5],[4.5,11.5],[13.5,13.5]],hud:'0'});
+  return r;
+}
+function Maze3d(){
+  var r=Ray({map:MAP_MAZE,px:1.5,py:1.5,ang:0,auto:true,shoot:false,goal:true});
+  return r;
+}
+
+/* ================= 3D 跑酷（伪三维跑道） ================= */
+function Runner3d(){ return {
+  init:function(){
+    this.lane=1; this.jump=0; this.obs=[]; this.t=0; this.sc=0;
+    this.speed=0.9; this.dead=false; this.dist=0;
+    score('0');
+  },
+  swipe:function(d){
+    if(d==='left'&&this.lane>0) this.lane--;
+    if(d==='right'&&this.lane<2) this.lane++;
+  },
+  tap:function(){ if(this.jump<=0) this.jump=1; },
+  step:function(dt){
+    if(this.dead) return;
+    var k=dt/16.7;
+    this.dist+=this.speed*k*0.1;
+    this.speed=Math.min(2.6,this.speed+0.0012*k);
+    if(this.jump>0){ this.jump-=0.045*k; if(this.jump<0) this.jump=0; }
+    this.t+=dt;
+    if(this.t>Math.max(380,900-this.speed*160)){
+      this.t=0;
+      this.obs.push({z:1,lane:(Math.random()*3)|0});
+    }
+    for(var i=0;i<this.obs.length;i++){
+      this.obs[i].z-=this.speed*0.010*k;
+    }
+    this.obs=this.obs.filter(function(o){return o.z>0;});
+    for(var j=0;j<this.obs.length;j++){
+      var o=this.obs[j];
+      if(o.z<0.09&&o.z>0.02&&o.lane===this.lane&&this.jump<0.35){
+        this.dead=true;
+      }
+    }
+    this.sc=Math.floor(this.dist*10);
+    score(String(this.sc));
+  },
+  draw:function(){
+    var c=ctx, hy=H*0.44;
+    var g=c.createLinearGradient(0,0,0,hy);
+    g.addColorStop(0,'#0A1230'); g.addColorStop(1,'#3C2B60');
+    c.fillStyle=g; c.fillRect(0,0,W,hy);
+    // 远处地平线的光
+    var gg=c.createRadialGradient(W/2,hy,10,W/2,hy,W*0.7);
+    gg.addColorStop(0,'rgba(120,180,255,.35)'); gg.addColorStop(1,'rgba(0,0,0,0)');
+    c.fillStyle=gg; c.fillRect(0,0,W,hy);
+    // 地面
+    c.fillStyle='#12151F'; c.fillRect(0,hy,W,H-hy);
+    // 三条道
+    for(var i=0;i<3;i++){
+      var t=0.14+i*0.24, bb=0.02+i*0.36;
+      var x0=W*(0.5+t*0.5)-W*0.02, x1=W*(0.5+bb)+W*0.02;
+      c.fillStyle=i%2?'#1A2030':'#161B28';
+      c.beginPath();
+      c.moveTo(W/2+(x0-W/2)*0.16,hy); c.lineTo(W/2+(x0-W/2)*0.16+W*0.03,hy);
+      c.lineTo(W*0.5+W*0.52,H); c.lineTo(W*0.5+W*0.04,H); c.closePath(); c.fill();
+    }
+    // 车道线（透视）
+    c.strokeStyle='rgba(120,180,255,.35)'; c.lineWidth=2;
+    for(var k=0;k<2;k++){
+      var xx=W*(0.36+k*0.28);
+      c.beginPath(); c.moveTo(W/2+(xx-W/2)*0.12,hy); c.lineTo(xx,H); c.stroke();
+    }
+    // 路障
+    for(var j=0;j<this.obs.length;j++){
+      var o=this.obs[j];
+      var p=1-o.z;                        // 0 远 1 近
+      var yy=hy+(H-hy)*p*p;
+      var scale=0.06+p*p*0.9;
+      var lx=[0.33,0.5,0.67][o.lane];
+      var cx=W/2+(lx-0.5)*W*scale*2.1;
+      var w=W*0.13*scale*3, h=(H-hy)*0.20*scale*3;
+      c.fillStyle='#FF6B6B';
+      c.fillRect(cx-w/2,yy-h,w,h);
+      c.fillStyle='rgba(255,255,255,.55)';
+      c.fillRect(cx-w/2,yy-h,w*0.18,h);
+    }
+    // 自己（底部小方块，跳起来离地）
+    var py=H-52-this.jump*90;
+    var laneX=[0.30,0.5,0.70][this.lane];
+    c.fillStyle='#63D08A';
+    c.beginPath();
+    c.moveTo(W*laneX,H); c.lineTo(W*laneX-20,py+18); c.lineTo(W*laneX+20,py+18);
+    c.closePath(); c.fill();
+    c.fillStyle='#2F6BFF';
+    c.beginPath(); c.arc(W*laneX,py+10,11,0,7); c.fill();
+    c.fillStyle='rgba(255,255,255,.85)';
+    text(c,'速度 '+this.speed.toFixed(1)+'x',12,24,11,'rgba(220,230,255,.8)','left');
+    if(this.dead) big(c,'撞上了','跑了 '+this.sc+' 米');
+  }
+};}
+
 /* ---------------- 绑定与启动 ---------------- */
 Snake.id='snake'; Brick.id='brick'; Shoot.id='shoot'; Tetris.id='tetris'; G2048.id='g2048';
+Fps3d.id='fps3d'; Maze3d.id='maze3d'; Runner3d.id='runner3d';
 Mine.id='mine'; Memory.id='memory'; TicTac.id='tictac'; Whack.id='whack'; React.id='react';
 var DEFS={snake:Snake,brick:Brick,shoot:Shoot,tetris:Tetris,g2048:G2048,
-  mine:Mine,memory:Memory,tictac:TicTac,whack:Whack,react:React};
+  mine:Mine,memory:Memory,tictac:TicTac,whack:Whack,react:React,
+  fps3d:Fps3d,maze3d:Maze3d,runner3d:Runner3d};
 for(var gi=0;gi<GAMES.length;gi++) GAMES[gi].def=DEFS[GAMES[gi].id];
 
 drawList();

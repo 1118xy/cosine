@@ -69,6 +69,10 @@ public class MainActivity extends Activity {
                     try {
                         showTutorialIfNeeded();
                     } catch (Throwable ignored) { }
+                    // 系统文件：第一次静默装进「你选的目录/system」，装过之后缺了就提示重装
+                    try {
+                        checkSystemFiles();
+                    } catch (Throwable ignored) { }
                     try {
                         refresh();
                     } catch (Throwable t) {
@@ -1198,7 +1202,7 @@ public class MainActivity extends Activity {
 
         final android.app.Dialog d = Ui.sheet(this, box);
 
-        String[] names = {"工具台", "引擎", "小游戏", "音乐", "隐私空间", "权限体检"};
+        String[] names = {"工具台", "小游戏", "应用管理", "广告拦截", "隐私空间", "权限体检"};
         String[] descs = {
                 "装包体检 / 哈希 / 进制颜色 / JSON",
                 "体检 + 清缓存 + 三条自动规则 + 修复包",
@@ -1207,8 +1211,8 @@ public class MainActivity extends Activity {
                 "藏文件，密码 + 密保找回",
                 "谁在偷偷要权限，一键去关"
         };
-        final Class<?>[] targets = {ToolsActivity.class, EngineActivity.class, GamesActivity.class,
-                MusicActivity.class, VaultActivity.class, PermActivity.class};
+        final Class<?>[] targets = {ToolsActivity.class, GamesActivity.class,
+                AppManagerActivity.class, AdBlockActivity.class, VaultActivity.class, PermActivity.class};
 
         for (int i = 0; i < names.length; i++) {
             LinearLayout row = Ui.row(this);
@@ -1544,88 +1548,23 @@ public class MainActivity extends Activity {
                     11, Ui.TEXT3, false));
             box.addView(Ui.space(this, 0, Ui.dp(this, 14)));
 
-            // 展开音乐：读手机里的歌，30 秒试听 / 完整版（优化版只给 30 秒）
-            box.addView(Ui.label(this, "展开音乐"));
+            // 全能工具箱：应用管理、广告拦截、官方源码、系统文件
+            box.addView(Ui.label(this, "工具与系统"));
             box.addView(Ui.space(this, 0, Ui.dp(this, 6)));
-            box.addView(Ui.text(this,
-                    "放你自己手机里的 mp3 / m4a / mp4。点一首可以选 30 秒试听，或者整首放。"
-                            + (Mode.isOpt() ? "优化版只给 30 秒——高码率整首会卡。" : ""),
-                    11, Ui.TEXT3, false));
-            box.addView(Ui.space(this, 0, Ui.dp(this, 8)));
-            LinearLayout musicRow = Ui.row(this);
-            musicRow.setGravity(Gravity.CENTER_VERTICAL);
-            musicRow.setPadding(Ui.dp(this, 12), Ui.dp(this, 11), Ui.dp(this, 12), Ui.dp(this, 11));
-            musicRow.setBackground(Ui.roundRect(Ui.SURFACE2, 12, Ui.STROKE, this));
-            LinearLayout musicCol = Ui.column(this);
-            musicCol.addView(Ui.text(this, "音乐播放器", 14, Ui.TEXT, true));
-            TextView msub = Ui.text(this, Mode.isOpt() ? "优化版 · 只放 30 秒" : "30 秒试听 / 完整版", 11, Ui.TEXT3, false);
-            msub.setPadding(0, Ui.dp(this, 3), 0, 0);
-            musicCol.addView(msub);
-            musicRow.addView(musicCol, Ui.lp(0, -2, 1f));
-            musicRow.addView(Ui.text(this, "›", 20, Ui.TEXT3, false));
-            musicRow.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    try {
-                        startActivity(new Intent(MainActivity.this, MusicActivity.class));
-                    } catch (Throwable t) {
-                        toast("打不开：" + t.getMessage());
-                    }
-                }
-            });
-            box.addView(musicRow);
+            addToolRow(box, "应用管理",
+                    "看手机上装了什么：图标、包名、版本，能打开、卸载、跳应用信息、省流量",
+                    AppManagerActivity.class);
+            addToolRow(box, "广告拦截",
+                    "只接管 DNS。模式：推荐 / 严厉 / 严肃；难度：低 / 中 / 高 / 自动",
+                    AdBlockActivity.class);
+            addToolRow(box, "官方源码（完整包）",
+                    "安装包里不带完整包，这里放入口：点了才下载，下完当场解压到工程目录旁",
+                    SourceCenterActivity.class);
+            addToolRow(box, "系统文件（重装系统）",
+                    SystemCore.installed() ? "系统文件完整 · " + SystemCore.path()
+                            : "缺 " + SystemCore.missing().size() + " 个 · 点进去重装",
+                    RepairActivity.class);
             box.addView(Ui.space(this, 0, Ui.dp(this, 14)));
-
-            // 体验音乐（内置 AnySound 三个版本，各自单独加载）；优化版不开放
-            if (!BuildConfig.FLAVOR.equals("opt")) {
-            box.addView(Ui.label(this, "体验音乐"));
-            box.addView(Ui.space(this, 0, Ui.dp(this, 6)));
-            box.addView(Ui.text(this, "内置 AnySound 三个版本的完整源码。选一个才会加载那一个，"
-                    + "三个版本不会同时运行，也不会预加载，避免卡顿。长按某一条可切成竖屏打开。",
-                    11, Ui.TEXT3, false));
-            box.addView(Ui.space(this, 0, Ui.dp(this, 8)));
-            final String[][] verses = {
-                    {"v1", "AnySound 原始版", "26.6.7 · 与副本版内容相同"},
-                    {"v2", "AnySound 副本版", "26.6.7 · 与原始版内容相同"},
-                    {"v3", "AnySound 1.15.0 版", "最新一版 · 界面与脚本有改动"}
-            };
-            for (int k = 0; k < verses.length; k++) {
-                final String ver = verses[k][0];
-                final String vname = verses[k][1];
-                LinearLayout item = Ui.row(this);
-                item.setGravity(Gravity.CENTER_VERTICAL);
-                item.setPadding(Ui.dp(this, 12), Ui.dp(this, 11), Ui.dp(this, 12), Ui.dp(this, 11));
-                item.setBackground(Ui.roundRect(Ui.SURFACE2, 12, Ui.STROKE, this));
-                LinearLayout col = Ui.column(this);
-                final TextView nm = Ui.text(this, vname, 14, Ui.TEXT, true);
-                TextView ds = Ui.text(this, verses[k][2], 11, Ui.TEXT3, false);
-                ds.setPadding(0, Ui.dp(this, 3), 0, 0);
-                col.addView(nm);
-                col.addView(ds);
-                item.addView(col, Ui.lp(0, -2, 1f));
-                TextView arrow = Ui.text(this, "›", 20, Ui.TEXT3, false);
-                item.addView(arrow);
-                item.setOnClickListener(new View.OnClickListener() {
-                    @Override public void onClick(View view) {
-                        // 以前这里故意等 420 毫秒才跳，看着像卡了一下；
-                        // 现在直接跳，解压界面自己会显示进度。
-                        MusicDemoActivity.open(MainActivity.this, ver);
-                    }
-                });
-                LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(-1, -2);
-                ilp.bottomMargin = Ui.dp(this, 8);
-                // 长按：切横屏 / 竖屏（默认横屏）
-                item.setOnLongClickListener(new View.OnLongClickListener() {
-                    @Override public boolean onLongClick(View view) {
-                        boolean portrait = sp.getBoolean("musicPortrait_" + ver, false);
-                        sp.edit().putBoolean("musicPortrait_" + ver, !portrait).apply();
-                        toast(portrait ? vname + "：下次横屏打开" : vname + "：下次竖屏打开");
-                        return true;
-                    }
-                });
-                box.addView(item, ilp);
-            }
-            box.addView(Ui.space(this, 0, Ui.dp(this, 8)));
-            }
 
             // 隐私与关于
             TextView privacy = Ui.action(this, "隐私政策与年龄确认（" + Privacy.VERSION + "）", Ui.ACCENT);
@@ -1699,6 +1638,70 @@ public class MainActivity extends Activity {
             });
         } catch (Throwable t) {
             toast("设置打开失败：" + t.getMessage());
+        }
+    }
+
+
+    /** 设置里的一个「点进去」行：标题 + 一句说明 + 箭头。 */
+    private void addToolRow(LinearLayout box, String name, String desc, final Class<?> target) {
+        LinearLayout row = Ui.row(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(Ui.dp(this, 12), Ui.dp(this, 11), Ui.dp(this, 12), Ui.dp(this, 11));
+        row.setBackground(Ui.roundRect(Ui.SURFACE2, 12, Ui.STROKE, this));
+        LinearLayout col = Ui.column(this);
+        col.addView(Ui.text(this, name, 14, Ui.TEXT, true));
+        TextView ds = Ui.text(this, desc, 10, Ui.TEXT3, false);
+        ds.setPadding(0, Ui.dp(this, 3), 0, 0);
+        col.addView(ds);
+        row.addView(col, Ui.lp(0, -2, 1f));
+        row.addView(Ui.text(this, "›", 20, Ui.TEXT3, false));
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                try {
+                    startActivity(new Intent(MainActivity.this, target));
+                } catch (Throwable t) {
+                    toast("打不开：" + t.getMessage());
+                }
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.bottomMargin = Ui.dp(this, 8);
+        box.addView(row, lp);
+    }
+
+
+    /**
+     * 系统文件：第一次启动静默写进 你选的根目录/system。
+     * 之后如果用户把整个目录删了，这里会发现缺失并给一个「重装系统」入口——
+     * 跟电脑删了系统盘要重装是一个道理。
+     */
+    private void checkSystemFiles() {
+        if (!SystemCore.installed()) {
+            final boolean ever = getSharedPreferences("cosine", MODE_PRIVATE).getBoolean("system_ever", false);
+            new Thread(new Runnable() {
+                @Override public void run() {
+                    try {
+                        SystemCore.rebuild(MainActivity.this, new SystemCore.Step() {
+                            @Override public void on(int i, String what) { }
+                        });
+                        getSharedPreferences("cosine", MODE_PRIVATE).edit().putBoolean("system_ever", true).apply();
+                    } catch (Throwable ignored) { }
+                }
+            }).start();
+            if (ever) {
+                // 装过又被删了：不静默重建，明确让用户走重装流程
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("系统文件不见了")
+                        .setMessage("检测到 " + SystemCore.path() + " 里的系统文件缺失。\n\n"
+                                + "这就像电脑上把系统盘删了：得重装一次才能恢复。")
+                        .setPositiveButton("去重装", new android.content.DialogInterface.OnClickListener() {
+                            @Override public void onClick(android.content.DialogInterface d, int i) {
+                                startActivity(new Intent(MainActivity.this, RepairActivity.class));
+                            }
+                        })
+                        .setNegativeButton("先放着", null)
+                        .show();
+            }
         }
     }
 

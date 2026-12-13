@@ -1047,7 +1047,8 @@ public class ProjectActivity extends Activity {
     private void previewAny(File f) {
         if (f == null || !f.exists()) { toast("文件不存在"); return; }
         String n = f.getName().toLowerCase(java.util.Locale.ROOT);
-        if (isVideoOrAudio(n)) { MediaViewActivity.open(this, f); return; }
+        // 音频/视频都进工程播放器：横屏、四种播放模式、带上一曲下一曲和列表
+        if (isVideoOrAudio(n)) { MediaPlayerActivity.open(this, f); return; }
         if (isImage(n)) { openImageDialog(f); return; }
         if (Opener.isApk(f.getName())) { Opener.askApk(this, f); return; }
         // html 单击就是真预览（本机 HTTP 挂出来跑），不是打开源码

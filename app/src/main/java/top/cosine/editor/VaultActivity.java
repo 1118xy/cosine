@@ -94,10 +94,14 @@ public class VaultActivity extends Activity {
                 if (a1.length() < 4) { toast("密码至少 4 位"); return; }
                 if (!a1.equals(a2)) { toast("两次输入不一样"); return; }
                 if (qq.length() == 0 || aa.length() == 0) { toast("密保问题和答案都要填"); return; }
-                sp.edit().putString(S, salt())
+                // 关键：盐必须先定下来再算哈希。以前是先写 sp 再 hash，
+                // 而 hash() 从 sp 读盐，那时盐还没落盘，等于用空盐算了一遍，
+                // 结果密码设完就再也对不上。这里改成显式传盐。
+                String saltNow = salt();
+                sp.edit().putString(S, saltNow)
                         .putString(Q, qq)
-                        .putString(A, hash(aa))
-                        .putString(P, hash(a1))
+                        .putString(A, hashWith(aa, saltNow))
+                        .putString(P, hashWith(a1, saltNow))
                         .apply();
                 getVault().mkdirs();
                 toast("建好了，密码自己记牢");
@@ -140,7 +144,28 @@ public class VaultActivity extends Activity {
             @Override public void onClick(View v) { recover(); }
         });
         row.addView(f, Ui.lp(0, -2, 1));
+        TextView rs = Ui.action(this, "重设密码", Ui.TEXT2);
+        rs.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { forceReset(); }
+        });
+        row.addView(rs, Ui.lp(0, -2, 0));
         page.addView(row);
+        page.addView(space(10));
+        page.addView(note("密码输了还是提示不对？那是 1.31.0 以前建库时的老毛病（盐没写进去就算哈希了），"
+                + "老库救不回来。点「重设密码」可以换一个能用的密码，里面的文件一个都不删。"));
+    }
+
+    /** 老库救不回时用：直接换密码，.vault 里的文件原样保留。 */
+    private void forceReset() {
+        new AlertDialog.Builder(this)
+                .setTitle("重设密码")
+                .setMessage("这会换掉密码和密保，已放进来的文件不会删、不会动。\n"
+                        + "代价是：谁拿到这台手机都能重设，所以它挡的是随手翻的人。")
+                .setPositiveButton("继续", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int i) { setup(); }
+                })
+                .setNegativeButton("算了", null)
+                .show();
     }
 
     private void recover() {
@@ -164,7 +189,7 @@ public class VaultActivity extends Activity {
                         if (!hash(a).equals(sp.getString(A, ""))) { toast("答案不对"); return; }
                         if (n.length() < 4) { toast("新密码至少 4 位"); return; }
                         String s = salt();
-                        sp.edit().putString(S, s).putString(P, hash(n)).apply();
+                        sp.edit().putString(S, s).putString(P, hashWith(n, s)).apply();
                         toast("密码改好了");
                         unlock();
                     }
@@ -314,11 +339,11 @@ public class VaultActivity extends Activity {
                         if (n.length() < 4) { toast("新密码至少 4 位"); return; }
                         String s = salt();
                         SharedPreferences.Editor e = sp.edit()
-                                .putString(S, s).putString(P, hash(n));
+                                .putString(S, s).putString(P, hashWith(n, s));
                         String qq = q.getText().toString().trim();
                         String aa = ans.getText().toString().trim();
                         if (qq.length() > 0 && aa.length() > 0) {
-                            e.putString(Q, qq).putString(A, hash(aa));
+                            e.putString(Q, qq).putString(A, hashWith(aa, s));
                         }
                         e.apply();
                         toast("改好了");
@@ -417,10 +442,14 @@ public class VaultActivity extends Activity {
     }
 
     private String hash(String raw) {
+        return hashWith(raw, sp.getString(S, ""));
+    }
+
+    /** 用指定盐算哈希；盐必须由调用方给，不能在这里回头读 sp。 */
+    private String hashWith(String raw, String saltStr) {
         try {
-            String s = sp.getString(S, "");
             MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] d = md.digest((raw + "|" + s).getBytes("UTF-8"));
+            byte[] d = md.digest((raw + "|" + (saltStr == null ? "" : saltStr)).getBytes("UTF-8"));
             StringBuilder sb = new StringBuilder();
             for (byte x : d) sb.append(String.format(Locale.ROOT, "%02x", x));
             return sb.toString();

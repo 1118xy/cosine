@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
     <!-- 权限体检要列全部应用，安卓 11 起必须声明这条；Google Play 上架会被审，自己装着用没问题 -->
@@ -80,17 +82,7 @@
             android:windowSoftInputMode="adjustResize"/>
 
         <activity
-            android:name=".EngineActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden"/>
-
-        <activity
             android:name=".GamesActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden"/>
-
-        <activity
-            android:name=".MusicActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden"/>
 
@@ -131,11 +123,6 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout"
             android:theme="@android:style/Theme.Black.NoTitleBar"/>
-
-        <activity
-            android:name=".MusicDemoActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden"/>
 
         <activity
             android:name=".DevActivity"
@@ -185,5 +172,24 @@
             android:exported="false"
             android:grantUriPermissions="true"/>
 
+        <activity android:name=".MediaPlayerActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"/>
+        <activity android:name=".AppManagerActivity"/>
+        <activity android:name=".AdBlockActivity"/>
+        <activity android:name=".SourceCenterActivity"/>
+        <activity android:name=".GameWindowActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"/>
+        <activity android:name=".RepairActivity"
+            android:screenOrientation="portrait"/>
+        <service android:name=".AdBlockService"
+            android:exported="false"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService"/>
+            </intent-filter>
+        </service>
     </application>
 </manifest>

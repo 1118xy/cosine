@@ -202,11 +202,7 @@ public class OrbService extends Service {
         try {
             if (hit(t, "设置")) { open(MainActivity.class, "open_settings"); return; }
             if (hit(t, "音乐", "播放器", "听歌")) {
-                Intent i = new Intent(this, MusicDemoActivity.class);
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                i.putExtra(MusicDemoActivity.EXTRA_VER, "v1");
-                startActivity(i);
-                say("好，打开了");
+                say("工程里点 mp3 / mp4 就会打开播放器");
                 return;
             }
             if (hit(t, "模板")) { open(TplActivity.class, null); return; }

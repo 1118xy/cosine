@@ -73,6 +73,9 @@ public class GamesActivity extends Activity {
         if ("tictac".equals(id)) return "井字棋";
         if ("whack".equals(id)) return "打地鼠";
         if ("react".equals(id)) return "反应测速";
+        if ("fps3d".equals(id)) return "3D 射击";
+        if ("maze3d".equals(id)) return "3D 迷宫";
+        if ("runner3d".equals(id)) return "3D 跑酷";
         return "";
     }
 

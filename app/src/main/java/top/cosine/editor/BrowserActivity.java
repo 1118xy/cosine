@@ -526,6 +526,7 @@ public class BrowserActivity extends Activity {
 
     private void menu() {
         final List<String> items = new ArrayList<String>();
+        items.add("选择游戏网址");
         items.add("站点快捷");
         items.add("新标签");
         items.add("标签列表");
@@ -559,7 +560,7 @@ public class BrowserActivity extends Activity {
 
     private void pick(String s) {
         Tab t = tab();
-        if (s.equals("站点快捷")) { shortcuts(); return; }
+        if (s.equals("站点快捷") || s.equals("选择游戏网址")) { shortcuts(); return; }
         if (s.equals("新标签")) { openUrl(HOME, false); return; }
         if (s.equals("标签列表")) { tabList(); return; }
         if (s.equals("收藏这一页")) { addBookmark(); return; }
@@ -603,17 +604,107 @@ public class BrowserActivity extends Activity {
      * 我不内置它们的客户端，也不去改它们的页面——就是打开网页版，
      * 手机上玩小游戏本来就是这么玩的。站点挂了或者改版了，页面自己会说话。
      */
-    private void shortcuts() {
-        final String[] names = {"4399 小游戏（网页版）", "360 小游戏（网页版）", "好游快爆（网页版）", "7k7k 小游戏（网页版）"};
-        final String[] urls = {"https://www.4399.com/", "https://xiaoyouxi.360.cn/", "https://www.3839.com/", "https://www.7k7k.com/"};
+    private void shortcuts() { gameSites(); }
+
+    /**
+     * 选择游戏网址：分组、可展开收起、点一条选中，点「确定」开窗口。
+     *
+     * 打开的网页装在 GameWindowActivity 里：能拖、能放大缩小、能最大化、能关，
+     * 像一个电脑窗口，而不是把主浏览器顶掉。
+     */
+    private void gameSites() {
+        final String[][] groups = {
+                {"小游戏平台", "4399 小游戏|https://www.4399.com/", "360 小游戏|https://xiaoyouxi.360.cn/",
+                        "7k7k 小游戏|https://www.7k7k.com/", "2144 小游戏|https://www.2144.cn/"},
+                {"游戏社区与评分", "TapTap|https://www.taptap.cn/", "好游快爆|https://www.3839.com/",
+                        "游民星空|https://www.gamersky.com/", "NGA|https://bbs.nga.cn/"},
+                {"独立与网页游戏", "itch.io|https://itch.io/games/html5", "CrazyGames|https://www.crazygames.com/",
+                        "Poki|https://poki.com/", "GDevelop 示例|https://gdevelop.io/game-example"},
+                {"工具", "GitHub|https://github.com/", "即梦|https://jimeng.jianying.com/"}
+        };
+        final String[] pick = {null, null}; // url, title
+
+        LinearLayout box = Ui.column(this);
+        box.setPadding(Ui.dp(this, 8), Ui.dp(this, 6), Ui.dp(this, 8), Ui.dp(this, 6));
+        final TextView chosen = Ui.text(this, "还没选", 11, Ui.TEXT3, false);
+        chosen.setPadding(Ui.dp(this, 6), Ui.dp(this, 4), 0, Ui.dp(this, 6));
+        box.addView(chosen);
+
+        for (int g = 0; g < groups.length; g++) {
+            final String[] arr = groups[g];
+            final LinearLayout kids = Ui.column(this);
+            kids.setVisibility(g == 0 ? android.view.View.VISIBLE : android.view.View.GONE);
+
+            LinearLayout head = Ui.row(this);
+            head.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            head.setPadding(Ui.dp(this, 10), Ui.dp(this, 9), Ui.dp(this, 10), Ui.dp(this, 9));
+            head.setBackground(Ui.roundRect(Ui.SURFACE2, 10, Ui.STROKE, this));
+            head.addView(Ui.text(this, arr[0], 13, Ui.TEXT, true), Ui.lp(0, -2, 1));
+            final TextView caret = Ui.text(this, g == 0 ? "▾" : "▸", 13, Ui.TEXT3, false);
+            head.addView(caret);
+            head.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    boolean show = kids.getVisibility() != android.view.View.VISIBLE;
+                    kids.setVisibility(show ? android.view.View.VISIBLE : android.view.View.GONE);
+                    caret.setText(show ? "▾" : "▸");
+                }
+            });
+            LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(-1, -2);
+            hlp.topMargin = Ui.dp(this, 8);
+            box.addView(head, hlp);
+
+            for (int i = 1; i < arr.length; i++) {
+                String[] nv = arr[i].split("\\|");
+                final String nm = nv[0];
+                final String u = nv[1];
+                final TextView row = Ui.text(this, "　" + nm, 13, Ui.TEXT2, false);
+                row.setPadding(Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 12), Ui.dp(this, 10));
+                row.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        pick[0] = u; pick[1] = nm;
+                        chosen.setText("已选：" + nm + "　" + u);
+                        // 只留一个高亮
+                        clearHi(box);
+                        row.setBackground(Ui.roundRect(0xFFEDF2FF, 9, Ui.ACCENT, BrowserActivity.this));
+                        row.setTextColor(Ui.ACCENT);
+                    }
+                });
+                kids.addView(row, Ui.lp(-1, -2));
+            }
+            box.addView(kids);
+        }
+
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.addView(box);
+        sv.setLayoutParams(new LinearLayout.LayoutParams(-1, (int) (getResources()
+                .getDisplayMetrics().heightPixels * 0.6f)));
+
         new AlertDialog.Builder(this)
-                .setTitle("站点快捷")
-                .setItems(names, new DialogInterface.OnClickListener() {
-                    @Override public void onClick(DialogInterface d, int which) {
-                        openUrl(urls[which], false);
+                .setTitle("选择游戏网址")
+                .setView(sv)
+                .setPositiveButton("确定", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) {
+                        if (pick[0] == null) { toast("先选一个"); return; }
+                        GameWindowActivity.open(BrowserActivity.this, pick[0], pick[1]);
                     }
                 })
+                .setNegativeButton("关闭", null)
                 .show();
+    }
+
+    /** 把之前高亮的那一条恢复成普通样式。 */
+    private void clearHi(android.view.ViewGroup root) {
+        for (int i = 0; i < root.getChildCount(); i++) {
+            android.view.View v = root.getChildAt(i);
+            if (v instanceof android.view.ViewGroup) { clearHi((android.view.ViewGroup) v); continue; }
+            if (v instanceof TextView) {
+                TextView t = (TextView) v;
+                if (t.getCurrentTextColor() == Ui.ACCENT) {
+                    t.setBackground(null);
+                    t.setTextColor(Ui.TEXT2);
+                }
+            }
+        }
     }
 
     // ---------------- 换别的浏览器打开 ----------------
