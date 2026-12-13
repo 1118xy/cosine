@@ -72,6 +72,9 @@ public class MainActivity extends Activity {
                     // 系统文件：第一次静默装进「你选的目录/system」，装过之后缺了就提示重装
                     try {
                         checkSystemFiles();
+                        if (!WizardActivity.done(MainActivity.this)) {
+                            startActivity(new android.content.Intent(MainActivity.this, WizardActivity.class));
+                        }
                     } catch (Throwable ignored) { }
                     try {
                         refresh();
@@ -1202,17 +1205,21 @@ public class MainActivity extends Activity {
 
         final android.app.Dialog d = Ui.sheet(this, box);
 
-        String[] names = {"工具台", "小游戏", "应用管理", "广告拦截", "隐私空间", "权限体检"};
+        String[] names = {"工具台", "小游戏", "应用管理", "广告拦截", "隐私空间", "权限体检", "代码片段", "工程快照", "建站向导"};
         String[] descs = {
                 "装包体检 / 哈希 / 进制颜色 / JSON",
                 "体检 + 清缓存 + 三条自动规则 + 修复包",
                 "贪吃蛇，离线能玩",
+                "16 段手写 HTML/CSS/JS，点一下复制",
+                "改之前存一份，改坏了整目录退回去",
+                "五步真建目录、选主色、建第一个工程",
                 "手机里的歌，30 秒试听 / 完整版",
                 "藏文件，密码 + 密保找回",
                 "谁在偷偷要权限，一键去关"
         };
         final Class<?>[] targets = {ToolsActivity.class, GamesActivity.class,
-                AppManagerActivity.class, AdBlockActivity.class, VaultActivity.class, PermActivity.class};
+                AppManagerActivity.class, AdBlockActivity.class, VaultActivity.class, PermActivity.class,
+                SnippetActivity.class, SnapshotActivity.class, WizardActivity.class};
 
         for (int i = 0; i < names.length; i++) {
             LinearLayout row = Ui.row(this);
