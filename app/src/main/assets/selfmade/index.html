@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>3D 小游戏合集 · 26 款</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:#080d1a}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#e8eefc;
+    background:radial-gradient(1200px 700px at 15% -10%,#1e3a8a55,transparent 60%),
+               radial-gradient(900px 600px at 90% 0%,#7c3aed44,transparent 60%),#080d1a;
+    min-height:100%;overflow-x:hidden}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 16px 60px}
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin-bottom:18px}
+  h1{margin:0;font-size:26px;letter-spacing:1px;background:linear-gradient(90deg,#7dd3fc,#a78bfa,#f0abfc);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{font-size:13px;color:#8fa2c4;margin-top:4px}
+  .search{flex:1;min-width:220px;position:relative}
+  .search input{width:100%;padding:12px 16px 12px 40px;border-radius:14px;border:1px solid #2b3a5c;
+    background:#101a30;color:#e8eefc;font-size:15px;outline:none}
+  .search input:focus{border-color:#5eead4;box-shadow:0 0 0 3px #5eead422}
+  .search::before{content:"🔍";position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.7}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+  .chip{padding:7px 14px;border-radius:999px;border:1px solid #2b3a5c;background:#0e1729;color:#a9bcdd;
+    font-size:13px;cursor:pointer;user-select:none}
+  .chip.on{background:linear-gradient(135deg,#5eead4,#38bdf8);color:#06121f;border-color:transparent;font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+  .card{position:relative;border-radius:16px;padding:14px;cursor:pointer;overflow:hidden;
+    background:linear-gradient(160deg,#16233d,#0d1526);border:1px solid #24314f;
+    transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+  .card:hover{transform:translateY(-3px);border-color:#4b6a9b;box-shadow:0 12px 30px #00000066}
+  .card .ic{font-size:30px;line-height:1}
+  .card h3{margin:10px 0 4px;font-size:15px;font-weight:700}
+  .card .tag{font-size:11px;color:#8fa2c4}
+  .badge{position:absolute;top:10px;right:10px;font-size:10px;padding:3px 8px;border-radius:999px;
+    background:#5eead422;color:#5eead4;border:1px solid #5eead455;font-weight:700}
+  .badge.p2{background:#f472b622;color:#f9a8d4;border-color:#f472b655}
+  .empty{display:none;padding:40px;text-align:center;color:#7c8db0}
+  footer{margin-top:28px;font-size:12px;color:#65779a;line-height:1.9}
+  /* 预览层 */
+  #player{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:99}
+  #player.show{display:flex}
+  #frame{flex:1;width:100%;border:0;background:#000}
+  #bar{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:8px;align-items:center;z-index:100;
+    pointer-events:none}
+  #bar .name{pointer-events:auto;font-size:13px;font-weight:700;background:#0f172ad9;border:1px solid #ffffff2e;
+    padding:7px 12px;border-radius:10px;color:#fff}
+  #bar .sp{flex:1}
+  #bar button{pointer-events:auto;border:1px solid #ffffff33;background:#0f172ad9;color:#fff;border-radius:10px;
+    padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>3D 小游戏合集</h1>
+      <div class="sub">26 款真 3D 网页小游戏 · 单人 / 双人 · 手机可玩 · 可全屏</div>
+    </div>
+    <div class="search"><input id="q" type="search" placeholder="搜索游戏，例如：赛车、双人、跑酷…"></div>
+  </header>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty">没有找到相关游戏，换个关键词试试～</div>
+  <footer>
+    提示：点击卡片即可开始游戏；手机可横屏并点击右上角「⛶ 全屏」获得最佳体验。<br>
+    所有游戏均为纯前端实现，可离线运行（three.js 已内置在 engine 目录）。
+  </footer>
+</div>
+
+<div id="player">
+  <div id="bar">
+    <div class="name" id="pname">游戏</div>
+    <div class="sp"></div>
+    <button id="btnfs">⛶ 全屏</button>
+    <button id="btnclose">✕ 关闭</button>
+  </div>
+  <iframe id="frame" allow="fullscreen; autoplay" allowfullscreen></iframe>
+</div>
+
+<script>
+const GAMES = [
+  {id:'runner',   name:'3D 跑酷',        ic:'🏃', tag:'动作',       players:'单人', desc:'三条跑道躲障碍，越跑越快'},
+  {id:'hillclimb',name:'登山赛车 3D',    ic:'🚙', tag:'赛车',       players:'单人', desc:'翻山越岭的老司机挑战'},
+  {id:'kart',     name:'卡丁车对决',     ic:'🏎️', tag:'赛车',       players:'双人', desc:'同屏双人绕圈竞速'},
+  {id:'snake',    name:'3D 贪吃蛇',      ic:'🐍', tag:'益智',       players:'双人', desc:'3D 棋盘上抢食物'},
+  {id:'maze',     name:'3D 迷宫探险',    ic:'🧭', tag:'益智',       players:'单人', desc:'随机生成迷宫找出口'},
+  {id:'tank',     name:'坦克对战',       ic:'🛡️', tag:'射击',       players:'双人', desc:'双人炮火对轰'},
+  {id:'plane',    name:'穿越光环',       ic:'✈️', tag:'飞行',       players:'单人', desc:'飞行穿环不掉队'},
+  {id:'whack',    name:'3D 打地鼠',      ic:'🐹', tag:'休闲',       players:'单人', desc:'30 秒极限手速'},
+  {id:'golf',     name:'迷你高尔夫',     ic:'⛳', tag:'体育',       players:'单人', desc:'蓄力推杆一杆进洞'},
+  {id:'bowling',  name:'保龄球',         ic:'🎳', tag:'体育',       players:'单人', desc:'一击全中的快感'},
+  {id:'hoop',     name:'投篮挑战',       ic:'🏀', tag:'体育',       players:'单人', desc:'60 秒能投几分'},
+  {id:'dodge',    name:'躲避陨石',       ic:'☄️', tag:'动作',       players:'单人', desc:'在陨石雨里活下去'},
+  {id:'tictactoe',name:'3D 井字棋',      ic:'⭕', tag:'棋类',       players:'双人', desc:'双人对战或挑战 AI'},
+  {id:'stack',    name:'叠叠塔',         ic:'🧱', tag:'休闲',       players:'单人', desc:'看你能叠多高'},
+  {id:'breakout', name:'3D 打砖块',      ic:'🧨', tag:'休闲',       players:'单人', desc:'弹球清屏经典玩法'},
+  {id:'space',    name:'太空射击',       ic:'🚀', tag:'射击',       players:'单人', desc:'无尽敌机来袭'},
+  {id:'archery',  name:'射箭',           ic:'🏹', tag:'体育',       players:'单人', desc:'瞄准靶心十环'},
+  {id:'pool',     name:'台球',           ic:'🎱', tag:'体育',       players:'双人', desc:'轮流击球进球得分'},
+  {id:'penalty',  name:'点球大战',       ic:'⚽', tag:'体育',       players:'单人', desc:'五轮点球定胜负'},
+  {id:'hop',      name:'跳一跳',         ic:'🟦', tag:'休闲',       players:'单人', desc:'蓄力跳到下一个方块'},
+  {id:'sumo',     name:'相扑推挤',       ic:'🤼', tag:'对战',       players:'双人', desc:'把对手挤出擂台'},
+  {id:'collect',  name:'平台跳跃',       ic:'🪙', tag:'动作',       players:'单人', desc:'跳平台收集金币'},
+  {id:'hockey',   name:'3D 冰球',        ic:'🏒', tag:'体育',       players:'双人', desc:'同屏双人桌上冰球'},
+  {id:'bounce',   name:'弹跳球',         ic:'🔵', tag:'休闲',       players:'单人', desc:'控制弹球穿过缝隙'},
+  {id:'target',   name:'靶场射击',       ic:'🎯', tag:'射击',       players:'单人', desc:'点哪打哪的靶场挑战'},
+  {id:'catch',    name:'接金币',         ic:'🧺', tag:'休闲',       players:'单人', desc:'接金币躲炸弹'}
+];
+
+const TAGS = ['全部','单人','双人','动作','体育','休闲','赛车','射击','益智','对战','棋类','飞行'];
+let curTag = '全部', curQ = '';
+
+const grid = document.getElementById('grid');
+const empty = document.getElementById('empty');
+const chips = document.getElementById('chips');
+
+TAGS.forEach(t => {
+  const el = document.createElement('div');
+  el.className = 'chip' + (t === curTag ? ' on' : '');
+  el.textContent = t;
+  el.onclick = () => {
+    curTag = t;
+    [...chips.children].forEach(c => c.classList.toggle('on', c.textContent === t));
+    render();
+  };
+  chips.appendChild(el);
+});
+
+function render() {
+  const q = curQ.trim().toLowerCase();
+  let list = GAMES.filter(g => {
+    const okTag = curTag === '全部' || g.players === curTag || g.tag === curTag;
+    const okQ = !q || (g.name + g.tag + g.players + g.desc + g.id).toLowerCase().includes(q);
+    return okTag && okQ;
+  });
+  grid.innerHTML = '';
+  list.forEach(g => {
+    const d = document.createElement('div');
+    d.className = 'card';
+    d.innerHTML = '<span class="badge ' + (g.players === '双人' ? 'p2' : '') + '">' + g.players + '</span>' +
+      '<div class="ic">' + g.ic + '</div><h3>' + g.name + '</h3><div class="tag">' + g.tag + ' · ' + g.desc + '</div>';
+    d.onclick = () => open(g);
+    grid.appendChild(d);
+  });
+  empty.style.display = list.length ? 'none' : 'block';
+}
+
+document.getElementById('q').addEventListener('input', e => {
+  curQ = e.target.value;
+  render();
+});
+
+const player = document.getElementById('player');
+const frame = document.getElementById('frame');
+const pname = document.getElementById('pname');
+
+frame.addEventListener('load', function () {
+  try {
+    const d = frame.contentDocument;
+    if (d) {
+      const st = d.createElement('style');
+      st.textContent = '.g-fs{display:none!important}#hud{padding-top:50px!important}';
+      d.head.appendChild(st);
+    }
+  } catch (e) {}
+});
+
+function open(g) {
+  pname.textContent = g.name;
+  frame.src = 'games/' + g.id + '.html';
+  player.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+document.getElementById('btnclose').onclick = () => {
+  frame.src = 'about:blank';
+  player.classList.remove('show');
+  document.body.style.overflow = '';
+};
+document.getElementById('btnfs').onclick = () => {
+  const el = player;
+  if (!document.fullscreenElement) {
+    (el.requestFullscreen || el.webkitRequestFullscreen || function(){}).call(el);
+    if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{});
+  } else {
+    (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document);
+  }
+};
+
+render();
+</script>
+</body>
+</html>

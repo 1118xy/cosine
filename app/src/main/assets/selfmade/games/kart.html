@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:,">
+<title>卡丁车对决</title>
+</head>
+<body>
+<div id="app"><div id="hud"></div><div id="ov"></div></div>
+<script src="../engine/three.min.js"></script>
+<script src="../engine/core.js"></script>
+<script>
+G.setup({ bg: 0x0f172a, shadow: false, dual: true, button: false });
+const cam = G.camera;
+G.portraitFit([0, 44, 26], [0, 0, 0]);
+const R_IN = 13, R_OUT = 21.5, LAPS = 2;
+
+function makeCar(color) {
+  const g = new THREE.Group();
+  const body = G.box(2.6, 0.45, 1.5, color, 0, 0.45, 0);
+  const top = G.box(1.3, 0.5, 1.1, 0xf1f5f9, -0.2, 0.9, 0);
+  const nose = G.box(0.6, 0.3, 1.2, 0xe2e8f0, 1.5, 0.35, 0);
+  const w1 = G.cyl(0.36, 0.36, 0.3, 0x111827, 0.9, 0.32, 0.8, 12); w1.rotation.x = Math.PI / 2;
+  const w2 = G.cyl(0.36, 0.36, 0.3, 0x111827, 0.9, 0.32, -0.8, 12); w2.rotation.x = Math.PI / 2;
+  const w3 = G.cyl(0.36, 0.36, 0.3, 0x111827, -0.9, 0.32, 0.8, 12); w3.rotation.x = Math.PI / 2;
+  const w4 = G.cyl(0.36, 0.36, 0.3, 0x111827, -0.9, 0.32, -0.8, 12); w4.rotation.x = Math.PI / 2;
+  g.add(body, top, nose, w1, w2, w3, w4);
+  return g;
+}
+
+let S;
+
+G.start(function (world) {
+  world.add(G.ground(120, 0x14532d, 0));
+  // 赛道
+  const ring = new THREE.Mesh(new THREE.RingGeometry(R_IN, R_OUT, 64),
+    new THREE.MeshLambertMaterial({ color: 0x3f3f46, side: THREE.DoubleSide }));
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.02;
+  world.add(ring);
+  // 内外边线
+  [R_IN, R_OUT].forEach(function (r) {
+    const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.18, 6, 80),
+      new THREE.MeshLambertMaterial({ color: 0xf8fafc }));
+    t.rotation.x = -Math.PI / 2;
+    t.position.y = 0.07;
+    world.add(t);
+  });
+  // 起点线
+  for (let i = 0; i < 8; i++) {
+    const a = Math.PI - 0.12 + i * 0.03;
+    const b = G.box(0.9, 0.05, 0.9, i % 2 ? 0xffffff : 0x111111,
+      Math.cos(a) * (R_IN + 4.3), 0.04, Math.sin(a) * (R_IN + 4.3));
+    world.add(b);
+  }
+  // 中心装饰
+  world.add(G.cyl(3, 3.4, 1.2, 0x0ea5e9, 0, 0.6, 0, 24));
+  world.add(G.cyl(0.4, 0.4, 12, 0xf1f5f9, 0, 6, 0, 12));
+
+  const car1 = makeCar(0xef4444), car2 = makeCar(0x3b82f6);
+  world.add(car1, car2);
+
+  S = {
+    cars: [
+      { g: car1, a: Math.PI + Math.PI / 2, r: (R_IN + R_OUT) / 2 - 2, v: 0, lap: 0, prog: 0, lastA: Math.PI, fin: 0, idx: 0 },
+      { g: car2, a: Math.PI + Math.PI / 2, r: (R_IN + R_OUT) / 2 + 2, v: 0, lap: 0, prog: 0, lastA: Math.PI, fin: 0, idx: 1 }
+    ],
+    over: false
+  };
+  S.cars.forEach(function (c) {
+    c.x = Math.cos(Math.PI) * c.r;
+    c.z = Math.sin(Math.PI) * c.r;
+  });
+
+  G.hud(G.pill('红方', '0/2 圈') + G.pill('蓝方', '0/2 圈') + G.pill('场地', '双人同屏'));
+
+  G.update = function (dt) {
+    if (S.over) return;
+    const inputs = [G.inA(), G.inB()];
+    for (let i = 0; i < 2; i++) {
+      const c = S.cars[i], inp = inputs[i];
+      const maxV = 21;
+      if (inp.y > 0.2) c.v += 15 * dt;
+      else if (inp.y < -0.2) c.v -= 12 * dt;
+      else c.v *= 1 - 1.1 * dt;
+      c.v -= c.v * 0.45 * dt;
+      c.v = G.clamp(c.v, -7, maxV);
+
+      const rad = Math.hypot(c.x, c.z);
+      const off = rad < R_IN - 0.2 || rad > R_OUT + 0.2;
+      if (off) c.v *= 1 - 1.5 * dt;
+
+      const turn = 2.1 * G.clamp(Math.abs(c.v) / 8, 0.15, 1) * (c.v < -0.2 ? -1 : 1);
+      c.a += inp.x * turn * dt;
+
+      c.x += Math.cos(c.a) * c.v * dt;
+      c.z += Math.sin(c.a) * c.v * dt;
+      c.g.position.set(c.x, 0, c.z);
+      c.g.rotation.y = -c.a;
+
+      // 进度
+      let ang = Math.atan2(c.z, c.x);
+      let d = ang - c.lastA;
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      c.lastA = ang;
+      c.prog += d;
+      const lapNow = c.prog / (Math.PI * 2);
+      if (lapNow >= c.lap + 1) {
+        c.lap++;
+        if (c.lap >= LAPS && !c.fin) {
+          c.fin = 1;
+          S.over = true;
+          const name = c.idx === 0 ? '红方' : '蓝方';
+          G.screen(name + ' 获胜！', '率先完成 ' + LAPS + ' 圈',
+            [{ text: '再来一局', fn: G.restart },
+             { text: '返回目录', ghost: true, fn: function () { location.href = '../index.html'; } }]);
+        }
+      }
+    }
+
+    // 车辆碰撞
+    const A = S.cars[0], B = S.cars[1];
+    const dx = B.x - A.x, dz = B.z - A.z;
+    const dd = Math.hypot(dx, dz);
+    if (dd < 2.6 && dd > 0.01) {
+      const push = (2.6 - dd) / 2;
+      const ux = dx / dd, uz = dz / dd;
+      A.x -= ux * push; A.z -= uz * push;
+      B.x += ux * push; B.z += uz * push;
+      A.v *= 0.9; B.v *= 0.9;
+    }
+
+    G.hud(G.pill('🔴 红方', Math.min(LAPS, S.cars[0].lap) + '/' + LAPS + ' 圈') +
+      G.pill('🔵 蓝方', Math.min(LAPS, S.cars[1].lap) + '/' + LAPS + ' 圈') +
+      G.pill('速度', Math.abs(S.cars[0].v).toFixed(0) + ' / ' + Math.abs(S.cars[1].v).toFixed(0)));
+  };
+});
+</script>
+</body>
+</html>

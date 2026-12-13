@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:,">
+<title>点球大战</title>
+</head>
+<body>
+<div id="app"><div id="hud"></div><div id="ov"></div></div>
+<script src="../engine/three.min.js"></script>
+<script src="../engine/core.js"></script>
+<script>
+G.setup({ bg: 0x1e3a5f, shadow: true, button: true, btnLabel: '射门' });
+const cam = G.camera;
+G.portraitFit([0, 4.6, 11], [0, 1.6, -9]);
+
+const GZ = -11, GW = 4.2, GH = 2.6;
+let S, ball, keeper, cross;
+
+G.start(function (world) {
+  // 草皮
+  world.add(G.ground(200, 0x2f7d32, -0.02));
+  const pitch = G.box(30, 0.2, 50, 0x3f9a45, 0, -0.08, 0);
+  world.add(pitch);
+  for (let i = 0; i < 10; i++) {
+    world.add(G.box(30, 0.22, 1.4, 0x379043, 0, -0.07, -18 + i * 3.2));
+  }
+  // 球门
+  world.add(G.cyl(0.14, 0.14, GH, 0xffffff, -GW, GH / 2, GZ, 10));
+  world.add(G.cyl(0.14, 0.14, GH, 0xffffff, GW, GH / 2, GZ, 10));
+  world.add(G.cyl(0.14, 0.14, GW * 2, 0xffffff, 0, GH, GZ, 10).rotateZ(Math.PI / 2));
+  // 球网
+  for (let i = 0; i <= 8; i++) {
+    const x = -GW + i * (GW * 2 / 8);
+    world.add(G.box(0.03, GH, 0.03, 0xdddddd, x, GH / 2, GZ - 0.05));
+  }
+  for (let i = 0; i <= 5; i++) {
+    const y = i * GH / 5;
+    world.add(G.box(GW * 2, 0.03, 0.03, 0xdddddd, 0, y, GZ - 0.05));
+  }
+  // 点球点
+  world.add(G.cyl(0.16, 0.16, 0.03, 0xffffff, 0, 0.02, 4, 12));
+
+  ball = G.sphere(0.35, 0xffffff, 0, 0.35, 4, 18);
+  ball.castShadow = true;
+  world.add(ball);
+
+  keeper = new THREE.Group();
+  const kb = G.box(1.1, 1.5, 0.5, 0xfacc15, 0, 0.95, 0);
+  const kh = G.sphere(0.34, 0xf5d0b0, 0, 1.95, 0, 12);
+  const ka1 = G.box(0.28, 0.9, 0.28, 0xfacc15, -0.72, 1.2, 0);
+  const ka2 = G.box(0.28, 0.9, 0.28, 0xfacc15, 0.72, 1.2, 0);
+  const kl1 = G.box(0.32, 1.1, 0.32, 0x1e293b, -0.3, 0.25, 0);
+  const kl2 = G.box(0.32, 1.1, 0.32, 0x1e293b, 0.3, 0.25, 0);
+  keeper.add(kb, kh, ka1, ka2, kl1, kl2);
+  keeper.position.set(0, 0, GZ + 0.7);
+  world.add(keeper);
+
+  cross = new THREE.Group();
+  cross.add(new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.04, 6, 16),
+    new THREE.MeshBasicMaterial({ color: 0xef4444 })));
+  cross.position.set(0, 1.3, GZ + 0.35);
+  world.add(cross);
+
+  S = {
+    ax: 0, ay: 1.3, shots: 0, goals: 0, state: 'aim', power: 0, charging: false,
+    keeperX: 0, keeperTarget: 0, ballV: null, result: '', over: false, cool: 0
+  };
+  G.hud(G.pill('第 1 球', '5 球') + G.pill('进球', 0));
+
+  G.update = function (dt) {
+    if (S.over) return;
+
+    if (S.state === 'aim') {
+      const inp = G.in1();
+      S.ax = G.clamp(S.ax + inp.x * 3.6 * dt, -GW + 0.4, GW - 0.4);
+      S.ay = G.clamp(S.ay + inp.y * 2.2 * dt, 0.4, GH - 0.1);
+      cross.position.set(S.ax, S.ay, GZ + 0.35);
+      cross.visible = true;
+
+      // 门将微动
+      S.keeperX = Math.sin(performance.now() / 700) * 1.2;
+      keeper.position.x = S.keeperX;
+
+      if (G.btnDown) {
+        S.charging = true;
+        S.power = Math.min(1, S.power + dt * 1.2);
+      } else if (S.charging) {
+        shoot();
+        S.charging = false;
+        S.power = 0;
+      }
+    }
+
+    if (S.state === 'fly') {
+      const b = S.ballV;
+      b.vy -= 9.8 * dt;
+      ball.position.x += b.vx * dt;
+      ball.position.y += b.vy * dt;
+      ball.position.z += b.vz * dt;
+      ball.rotation.x -= dt * 8;
+
+      // 门将扑救
+      keeper.position.x += (S.keeperTarget - keeper.position.x) * Math.min(1, dt * 6);
+
+      if (ball.position.z <= GZ + 0.3) {
+        const bx = ball.position.x, by = ball.position.y;
+        const saved = Math.abs(bx - keeper.position.x) < 0.95 && by < 2.15;
+        const inGoal = by < GH - 0.05 && Math.abs(bx) < GW - 0.1 && by > 0;
+        if (saved) S.result = '被扑出！🧤';
+        else if (inGoal) { S.goals++; S.result = '进球！⚽'; }
+        else S.result = '打偏了…';
+        S.state = 'result';
+        S.cool = 1.3;
+      }
+    }
+
+    if (S.state === 'result') {
+      S.cool -= dt;
+      if (S.cool <= 0) {
+        S.shots++;
+        if (S.shots >= 5) {
+          S.over = true;
+          G.screen('点球结束', '5 球进 ' + S.goals + ' 球\n' + (S.goals >= 4 ? '神射手！' : S.goals >= 2 ? '还不错～' : '再练练吧'),
+            [{ text: '再来一局', fn: G.restart },
+             { text: '返回目录', ghost: true, fn: function () { location.href = '../index.html'; } }]);
+        } else {
+          resetBall();
+        }
+      }
+    }
+
+    G.hud(G.pill('第 ' + Math.min(5, S.shots + 1) + ' 球', '共 5 球') + G.pill('进球', S.goals) +
+      (S.result ? G.pill('结果', S.result) : G.pill('提示', '瞄准后按住射门')));
+  };
+
+  function shoot() {
+    const start = new THREE.Vector3(0, 0.35, 4);
+    const target = new THREE.Vector3(S.ax, S.ay, GZ);
+    const t = 0.62;
+    const vx = (target.x - start.x) / t;
+    const vz = (target.z - start.z) / t;
+    const vy = (target.y - start.y + 0.5 * 9.8 * t * t) / t;
+    S.ballV = { vx: vx, vy: vy, vz: vz };
+    S.state = 'fly';
+    S.result = '';
+    cross.visible = false;
+    // 门将随机扑救（有 35% 猜对）
+    const guess = Math.random() < 0.35 ? S.ax : G.rnd(-2.6, 2.6);
+    S.keeperTarget = G.clamp(guess, -2.2, 2.2);
+  }
+
+  function resetBall() {
+    ball.position.set(0, 0.35, 4);
+    S.ax = 0; S.ay = 1.3;
+    S.state = 'aim';
+    S.result = '';
+    S.ballV = null;
+    keeper.position.x = 0;
+  }
+});
+</script>
+</body>
+</html>

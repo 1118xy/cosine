@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:,">
+<title>弹跳球</title>
+</head>
+<body>
+<div id="app"><div id="hud"></div><div id="ov"></div></div>
+<script src="../engine/three.min.js"></script>
+<script src="../engine/core.js"></script>
+<script>
+G.setup({ bg: 0x101a2e, shadow: false, fog: [0x101a2e, 40, 110], button: false });
+const cam = G.camera;
+G.portraitFit([0, 7.5, 13], [0, 1.6, -10]);
+
+const GAPW = 3.6, RW = 9;
+let S, ball;
+
+G.start(function (world) {
+  world.add(G.ground(300, 0x0b1221, -0.3));
+  world.add(G.box(RW * 2, 0.2, 300, 0x1b2a45, 0, -0.2, -100));
+
+  // 侧边发光条
+  world.add(G.box(0.4, 0.6, 300, 0x38bdf8, -RW, 0.1, -100));
+  world.add(G.box(0.4, 0.6, 300, 0x38bdf8, RW, 0.1, -100));
+
+  // 地面格子（滚动）
+  S = { gates: [], x: 0, y: 1, vy: 0, speed: 20, score: 0, over: false, spawn: 1.2, tiles: [], t: 0 };
+
+  for (let i = 0; i < 40; i++) {
+    const t = G.box(RW * 2, 0.06, 5, 0x1f2f4a, 0, -0.06, 10 - i * 5);
+    world.add(t);
+    S.tiles.push(t);
+  }
+
+  ball = G.sphere(0.55, 0xf97316, 0, 1, 0, 18);
+  world.add(ball);
+
+  G.hud(G.pill('通过', 0) + G.pill('速度', 20));
+
+  G.update = function (dt) {
+    if (S.over) return;
+    S.t += dt;
+    S.speed = 20 + S.t * 0.35;
+
+    // 移动
+    const inp = G.in1();
+    S.x = G.clamp(S.x + inp.x * 11 * dt, -RW + 0.8, RW - 0.8);
+
+    // 弹跳
+    S.vy -= 42 * dt;
+    S.y += S.vy * dt;
+    if (S.y < 0.55) { S.y = 0.55; S.vy = 13.5; }
+    ball.position.set(S.x, S.y, 0);
+
+    // 地面滚动
+    S.tiles.forEach(function (t) {
+      t.position.z += S.speed * dt;
+      if (t.position.z > 14) {
+        t.position.z -= 200;
+        t.position.x = G.rnd(-RW + 1, RW - 1);
+      }
+    });
+
+    // 生成门
+    S.spawn -= dt;
+    if (S.spawn <= 0) {
+      S.spawn = Math.max(0.75, 1.9 - S.t * 0.012);
+      const gapX = G.rnd(-RW + GAPW / 2 + 0.6, RW - GAPW / 2 - 0.6);
+      const g = new THREE.Group();
+      const leftW = RW + gapX - GAPW / 2;
+      const rightW = RW - gapX - GAPW / 2;
+      const hl = 3.2;
+      const col = 0xa855f7;
+      const glowCol = 0x22d3ee;
+      if (leftW > 0.05) {
+        const l = G.box(leftW, hl, 0.5, col, -RW + leftW / 2, hl / 2, 0);
+        g.add(l);
+      }
+      if (rightW > 0.05) {
+        const r = G.box(rightW, hl, 0.5, col, RW - rightW / 2, hl / 2, 0);
+        g.add(r);
+      }
+      // 缺口光柱
+      const glow = G.box(GAPW, hl, 0.2, 0x22d3ee, gapX, hl / 2, 0);
+      glow.material.transparent = true;
+      glow.material.opacity = 0.3;
+      g.add(glow);
+      g.position.z = -55;
+      world.add(g);
+      S.gates.push({ g: g, gapX: gapX, z: -55, checked: false });
+    }
+
+    // 门移动
+    for (let i = S.gates.length - 1; i >= 0; i--) {
+      const gt = S.gates[i];
+      gt.z += S.speed * dt;
+      gt.g.position.z = gt.z;
+      if (!gt.checked && Math.abs(gt.z) < 0.7) {
+        gt.checked = true;
+        if (Math.abs(S.x - gt.gapX) > GAPW / 2 - 0.45 && S.y < 2.4) {
+          S.over = true;
+          ball.material.color.setHex(0xef4444);
+          G.screen('撞墙了 💥', '成功穿过 ' + S.score + ' 个门 · 用时 ' + S.t.toFixed(1) + ' s',
+            [{ text: '再来一局', fn: G.restart },
+             { text: '返回目录', ghost: true, fn: function () { location.href = '../index.html'; } }]);
+          return;
+        }
+      }
+      if (gt.z > 0.9 && !gt.checked) gt.checked = true;
+      if (gt.z > 12) {
+        if (gt.z < 14 && !gt.passed) { gt.passed = true; S.score++; }
+        world.remove(gt.g);
+        G.dispose(gt.g);
+        S.gates.splice(i, 1);
+      }
+    }
+
+    cam.position.x += (S.x * 0.6 - cam.position.x) * Math.min(1, dt * 4);
+    cam.lookAt(S.x * 0.7, 1.6, -13);
+
+    G.hud(G.pill('通过', S.score) + G.pill('速度', S.speed.toFixed(0)) +
+      G.pill('操作', '左右移动穿门'));
+  };
+});
+</script>
+</body>
+</html>

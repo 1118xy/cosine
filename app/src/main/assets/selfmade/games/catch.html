@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:,">
+<title>接金币</title>
+</head>
+<body>
+<div id="app"><div id="hud"></div><div id="ov"></div></div>
+<script src="../engine/three.min.js"></script>
+<script src="../engine/core.js"></script>
+<script>
+G.setup({ bg: 0x1e293b, shadow: false, button: false, fog: [0x1e293b, 40, 100] });
+const cam = G.camera;
+G.portraitFit([0, 6, 12], [0, 3, -2]);
+
+const RW = 9;
+let S, basket;
+
+G.start(function (world) {
+  world.add(G.ground(200, 0x0f172a, -0.05));
+  world.add(G.box(RW * 2 + 2, 0.3, 6, 0x334155, 0, 0.15, 0));
+  // 背景装饰
+  for (let i = 0; i < 14; i++) {
+    world.add(G.box(0.4, G.rnd(2, 6), 0.4, 0x1e293b, G.rnd(-20, 20), G.rnd(1, 3), -14));
+  }
+
+  basket = new THREE.Group();
+  const b1 = G.box(2.2, 0.3, 1.2, 0x92400e, 0, 0.15, 0);
+  const s1 = G.box(0.2, 0.9, 1.2, 0xb45309, -1.05, 0.6, 0);
+  const s2 = G.box(0.2, 0.9, 1.2, 0xb45309, 1.05, 0.6, 0);
+  const s3 = G.box(2.2, 0.9, 0.2, 0xb45309, 0, 0.6, -0.55);
+  basket.add(b1, s1, s2, s3);
+  basket.scale.setScalar(1.3);
+  basket.position.set(0, 0.3, 0);
+  world.add(basket);
+
+  S = { x: 0, items: [], score: 0, lives: 3, spawn: 0.5, t: 0, over: false };
+  G.hud(G.pill('金币', 0) + G.pill('生命', '❤❤❤'));
+
+  G.update = function (dt) {
+    if (S.over) return;
+    S.t += dt;
+    const inp = G.in1();
+    S.x = G.clamp(S.x + inp.x * 12 * dt, -RW + 1.2, RW - 1.2);
+    basket.position.x = S.x;
+
+    // 生成
+    S.spawn -= dt;
+    if (S.spawn <= 0) {
+      S.spawn = Math.max(0.28, 0.85 - S.t * 0.01) * G.rnd(0.7, 1.3);
+      const isBomb = Math.random() < 0.28;
+      const x = G.rnd(-RW + 1, RW - 1);
+      let m;
+      if (isBomb) {
+        m = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 10),
+          new THREE.MeshLambertMaterial({ color: 0x111827 }));
+        const fuse = G.box(0.08, 0.35, 0.08, 0xf97316, 0, 0.55, 0);
+        m.add(fuse);
+      } else {
+        m = G.cyl(0.45, 0.45, 0.14, 0xffd54a, 0, 0, 0, 16);
+        m.rotation.x = Math.PI / 2;
+      }
+      m.position.set(x, 15, 0);
+      world.add(m);
+      S.items.push({ m: m, x: x, y: 15, isBomb: isBomb, vy: -G.rnd(5, 8) });
+    }
+
+    // 下落
+    for (let i = S.items.length - 1; i >= 0; i--) {
+      const it = S.items[i];
+      it.vy -= 6 * dt;
+      it.y += it.vy * dt;
+      it.m.position.y = it.y;
+      it.m.rotation.y += dt * 3;
+
+      // 接到
+      if (it.y < 1.3 && it.y > 0.2 && Math.abs(it.x - S.x) < 1.25) {
+        if (it.isBomb) {
+          S.lives--;
+          if (S.lives <= 0) {
+            S.over = true;
+            G.screen('被炸到了 💣', '接到 ' + S.score + ' 枚金币',
+              [{ text: '再来一局', fn: G.restart },
+               { text: '返回目录', ghost: true, fn: function () { location.href = '../index.html'; } }]);
+          }
+        } else {
+          S.score += 10;
+        }
+        world.remove(it.m); G.dispose(it.m); S.items.splice(i, 1);
+        continue;
+      }
+      if (it.y < -1) {
+        world.remove(it.m); G.dispose(it.m); S.items.splice(i, 1);
+      }
+    }
+
+    let hearts = '';
+    for (let i = 0; i < 3; i++) hearts += i < S.lives ? '❤' : '🖤';
+    G.hud(G.pill('金币', S.score) + G.pill('生命', hearts) + G.pill('难度', (1 + S.t / 20).toFixed(1)));
+  };
+});
+</script>
+</body>
+</html>

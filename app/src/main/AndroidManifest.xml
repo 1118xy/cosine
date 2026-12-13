@@ -191,7 +191,8 @@
                 <action android:name="android.net.VpnService"/>
             </intent-filter>
         </service>
-            <activity android:name=".WizardActivity" android:theme="@style/Theme.Cosine"/>
+            <activity android:name=".SelfMadeActivity" android:theme="@style/Theme.Cosine"/>
+        <activity android:name=".WizardActivity" android:theme="@style/Theme.Cosine"/>
         <activity android:name=".SnapshotActivity" android:theme="@style/Theme.Cosine"/>
         <activity android:name=".SnippetActivity" android:theme="@style/Theme.Cosine"/>
     </application>

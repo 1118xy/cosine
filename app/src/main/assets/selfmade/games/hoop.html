@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:,">
+<title>投篮挑战</title>
+</head>
+<body>
+<div id="app"><div id="hud"></div><div id="ov"></div></div>
+<script src="../engine/three.min.js"></script>
+<script src="../engine/core.js"></script>
+<script>
+G.setup({ bg: 0x1e293b, shadow: true, button: true, btnLabel: '投篮' });
+const cam = G.camera;
+G.portraitFit([0, 6.8, 10.5], [0, 2.4, -4]);
+
+const HOOP = { x: 0, y: 3.05, z: -4.6, r: 0.55 };
+let S, ball;
+
+G.start(function (world) {
+  // 球场
+  const floor = G.box(24, 0.3, 30, 0xb45309, 0, -0.15, 0);
+  world.add(floor);
+  for (let i = -10; i <= 10; i += 5) {
+    world.add(G.box(0.1, 0.32, 30, 0xfbbf24, i, 0.01, 0));
+  }
+  // 篮板支架
+  const board = G.box(3.4, 2.2, 0.14, 0xf1f5f9, 0, 4.1, -5.5);
+  world.add(board);
+  world.add(G.box(1.5, 0.9, 0.06, 0xef4444, 0, 3.6, -5.4));
+  // 篮筐
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(HOOP.r, 0.055, 8, 24),
+    new THREE.MeshLambertMaterial({ color: 0xf97316 }));
+  rim.rotation.x = Math.PI / 2;
+  rim.position.set(HOOP.x, HOOP.y, HOOP.z);
+  world.add(rim);
+  // 网
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * Math.PI * 2;
+    const n = G.box(0.03, 0.5, 0.03, 0xe2e8f0,
+      HOOP.x + Math.cos(a) * HOOP.r * 0.85, HOOP.y - 0.25, HOOP.z + Math.sin(a) * HOOP.r * 0.85);
+    world.add(n);
+  }
+
+  ball = G.sphere(0.34, 0xe8720c, 0, 1.2, 4.5, 18);
+  ball.castShadow = true;
+  world.add(ball);
+
+  S = {
+    ball: { x: 0, y: 1.2, z: 4.5, vx: 0, vy: 0, vz: 0 },
+    state: 'aim', power: 0, charging: false, score: 0, attempts: 0,
+    time: 60, over: false, scored: false, aimX: 0
+  };
+  G.hud(G.pill('得分', 0) + G.pill('时间', '60 s'));
+
+  G.update = function (dt) {
+    if (S.over) return;
+    S.time -= dt;
+    if (S.time <= 0) {
+      S.time = 0;
+      S.over = true;
+      G.screen('时间到 ⏰', '命中 ' + S.score + ' 球 / 出手 ' + S.attempts + ' 次',
+        [{ text: '再来一局', fn: G.restart },
+         { text: '返回目录', ghost: true, fn: function () { location.href = '../index.html'; } }]);
+      return;
+    }
+
+    const b = S.ball;
+    if (S.state === 'aim') {
+      const inp = G.in1();
+      S.aimX = G.clamp(S.aimX + inp.x * 3 * dt, -3, 3);
+      b.x = S.aimX;
+      ball.position.set(b.x, 1.2, 4.5);
+      if (G.btnDown) {
+        S.charging = true;
+        S.power = Math.min(1, S.power + dt * 0.85);
+      } else if (S.charging) {
+        const v = 12.4 + S.power * 4.8;
+        const ang = 50 * Math.PI / 180;
+        b.vx = S.aimX * 0.55;
+        b.vz = -Math.cos(ang) * v;
+        b.vy = Math.sin(ang) * v;
+        S.state = 'fly';
+        S.attempts++;
+        S.scored = false;
+        S.power = 0;
+        S.charging = false;
+      }
+    } else {
+      b.vy -= 20 * dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.z += b.vz * dt;
+      ball.position.set(b.x, b.y, b.z);
+      ball.rotation.x += dt * 8;
+
+      // 进筐检测
+      if (!S.scored && b.vy < 0 && Math.abs(b.y - HOOP.y) < 0.25 &&
+        Math.hypot(b.x - HOOP.x, b.z - HOOP.z) < HOOP.r) {
+        S.scored = true;
+        S.score++;
+        // 减速落网
+        b.vx *= 0.2; b.vz *= 0.2; b.vy *= 0.3;
+      }
+      // 篮板
+      if (b.y > 3 && b.y < 5.2 && Math.abs(b.x) < 1.7 && b.z < -5.3 && b.vz < 0) {
+        b.z = -5.3; b.vz *= -0.45; b.vx *= 0.7;
+      }
+      // 落地/出界
+      if (b.y < 0.35 || b.z < -9 || Math.abs(b.x) > 11) {
+        S.state = 'aim';
+        S.aimX = 0;
+        b.x = 0; b.y = 1.2; b.z = 4.5;
+        b.vx = b.vy = b.vz = 0;
+        ball.position.set(0, 1.2, 4.5);
+      }
+    }
+
+    let pw = '';
+    for (let i = 0; i < 10; i++) pw += i / 10 < S.power ? '▮' : '▯';
+    G.hud(G.pill('得分', S.score) + G.pill('时间', Math.ceil(S.time) + ' s') +
+      G.pill(S.state === 'aim' ? '力量' : '飞行中', S.state === 'aim' ? pw : '…') +
+      G.pill('出手', S.attempts));
+  };
+});
+</script>
+</body>
+</html>

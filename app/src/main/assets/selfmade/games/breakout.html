@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:,">
+<title>3D 打砖块</title>
+</head>
+<body>
+<div id="app"><div id="hud"></div><div id="ov"></div></div>
+<script src="../engine/three.min.js"></script>
+<script src="../engine/core.js"></script>
+<script>
+G.setup({ bg: 0x0b1221, shadow: false, button: false });
+const cam = G.camera;
+G.portraitFit([0, 9, 14], [0, 0, -5]);
+
+const BX = 7.5;      // 左右边界
+const BZ_TOP = -12;  // 后方
+const PADDLE_Z = 7;
+let S, paddle, ball;
+
+G.start(function (world) {
+  world.add(G.ground(120, 0x060b16, -0.1));
+  // 地板
+  world.add(G.box(BX * 2, 0.2, 26, 0x111c2f, 0, -0.05, -2));
+  // 边墙
+  world.add(G.box(0.4, 1.2, 26, 0x1e3a8a, -BX - 0.2, 0.5, -2));
+  world.add(G.box(0.4, 1.2, 26, 0x1e3a8a, BX + 0.2, 0.5, -2));
+  world.add(G.box(BX * 2 + 0.8, 1.2, 0.4, 0x1e3a8a, 0, 0.5, BZ_TOP - 0.2));
+
+  // 砖块
+  const cols = 7, rows = 4, w = 1.85, h = 0.8, d = 0.9;
+  const colors = [0xef4444, 0xf59e0b, 0x22c55e, 0x38bdf8];
+  S = { bricks: [], score: 0, lives: 3, over: false, launched: false, paddleX: 0 };
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x = (c - (cols - 1) / 2) * (w + 0.12);
+      const z = BZ_TOP + 1 + r * 1.0;
+      const m = G.box(w, h, d, colors[r], x, 0.6, z);
+      world.add(m);
+      S.bricks.push({ m: m, x: x, z: z, w: w, d: d, hp: rows - r });
+    }
+  }
+
+  paddle = G.box(2.6, 0.5, 0.7, 0x5eead4, 0, 0.3, PADDLE_Z);
+  world.add(paddle);
+
+  ball = G.sphere(0.34, 0xffffff, 0, 0.6, 3, 16);
+  world.add(ball);
+
+  S.ball = { x: 0, z: 3, vx: 5, vz: -9 };
+  S.ballSpeed = 10;
+  G.setButton('发球');
+  G.hud(G.pill('得分', 0) + G.pill('生命', '❤❤❤'));
+
+  G.update = function (dt) {
+    if (S.over) return;
+    // 挡板
+    const inp = G.in1();
+    S.paddleX = G.clamp(S.paddleX + inp.x * 13 * dt, -BX + 1.5, BX - 1.5);
+    paddle.position.x = S.paddleX;
+
+    if (!S.launched) {
+      ball.position.set(S.paddleX, 0.6, PADDLE_Z - 1);
+      S.ball.x = S.paddleX; S.ball.z = PADDLE_Z - 1;
+      if (G.btnDown) { S.launched = true; S.ball.vz = -S.ballSpeed; S.ball.vx = G.rnd(-4, 4); }
+      G.hud(G.pill('得分', S.score) + G.pill('提示', '点击画面发球'));
+      return;
+    }
+
+    const b = S.ball;
+    b.x += b.vx * dt;
+    b.z += b.vz * dt;
+
+    // 墙
+    if (b.x > BX - 0.4) { b.x = BX - 0.4; b.vx *= -1; }
+    if (b.x < -BX + 0.4) { b.x = -BX + 0.4; b.vx *= -1; }
+    if (b.z < BZ_TOP + 0.4) { b.z = BZ_TOP + 0.4; b.vz *= -1; }
+
+    // 挡板
+    if (b.z > PADDLE_Z - 0.6 && b.z < PADDLE_Z + 0.4 && Math.abs(b.x - S.paddleX) < 1.7) {
+      b.z = PADDLE_Z - 0.6;
+      b.vz = Math.abs(b.vz) * 1.02;
+      b.vx += (b.x - S.paddleX) * 3.4;
+      const sp = Math.hypot(b.vx, b.vz);
+      const max = 19;
+      if (sp > max) { b.vx *= max / sp; b.vz *= max / sp; }
+    }
+
+    // 砖块
+    for (let i = S.bricks.length - 1; i >= 0; i--) {
+      const br = S.bricks[i];
+      if (Math.abs(b.x - br.x) < br.w / 2 + 0.3 && Math.abs(b.z - br.z) < br.d / 2 + 0.3) {
+        br.hp--;
+        S.score += 10;
+        // 反弹方向
+        const ox = Math.abs(b.x - br.x) / (br.w / 2);
+        const oz = Math.abs(b.z - br.z) / (br.d / 2);
+        if (ox > oz) b.vx *= -1; else b.vz *= -1;
+        if (br.hp <= 0) {
+          world.remove(br.m);
+          G.dispose(br.m);
+          S.bricks.splice(i, 1);
+        } else {
+          br.m.material.color.offsetHSL(0, 0, -0.08);
+        }
+        if (S.bricks.length === 0) {
+          S.over = true;
+          G.screen('通关！🎉', '得分 ' + S.score,
+            [{ text: '再来一局', fn: G.restart },
+             { text: '返回目录', ghost: true, fn: function () { location.href = '../index.html'; } }]);
+          return;
+        }
+        break;
+      }
+    }
+
+    // 掉落
+    if (b.z > 11) {
+      S.lives--;
+      S.launched = false;
+      b.x = 0; b.z = 3; b.vx = 0; b.vz = 0;
+      if (S.lives <= 0) {
+        S.over = true;
+        G.screen('游戏结束', '得分 ' + S.score,
+          [{ text: '再来一局', fn: G.restart },
+           { text: '返回目录', ghost: true, fn: function () { location.href = '../index.html'; } }]);
+      }
+    }
+
+    ball.position.set(b.x, 0.6, b.z);
+    ball.rotation.z -= dt * 6;
+
+    let hearts = '';
+    for (let i = 0; i < 3; i++) hearts += i < S.lives ? '❤' : '🖤';
+    G.hud(G.pill('得分', S.score) + G.pill('生命', hearts) + G.pill('砖块', S.bricks.length));
+  };
+});
+</script>
+</body>
+</html>

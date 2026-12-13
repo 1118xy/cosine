@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:,">
+<title>靶场射击</title>
+</head>
+<body>
+<div id="app"><div id="hud"></div><div id="ov"></div></div>
+<script src="../engine/three.min.js"></script>
+<script src="../engine/core.js"></script>
+<script>
+G.setup({ bg: 0x87ceeb, shadow: false, button: false, tapAction: false, fog: [0x9fd8ff, 50, 130] });
+const cam = G.camera;
+G.portraitFit([0, 4.5, 12], [0, 4, -16]);
+
+const ray = new THREE.Raycaster();
+const ptr = new THREE.Vector2();
+let S;
+
+function makeTarget(world) {
+  const g = new THREE.Group();
+  const r = G.rnd(1.0, 1.9);
+  const colors = [0xf8fafc, 0x111827, 0x38bdf8, 0xef4444, 0xfbbf24];
+  for (let i = 0; i < 5; i++) {
+    const rr = r * (1 - i * 0.2);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(rr, 24),
+      new THREE.MeshLambertMaterial({ color: colors[i], side: THREE.DoubleSide }));
+    disc.position.z = 0.01 * i;
+    g.add(disc);
+  }
+  g.position.set(G.rnd(-9, 9), G.rnd(1.8, 9), G.rnd(-24, -11));
+  g.userData.r = r;
+  g.userData.dir = Math.random() < 0.5 ? 1 : -1;
+  g.userData.speed = G.rnd(1.5, 4);
+  g.userData.baseX = g.position.x;
+  world.add(g);
+  return g;
+}
+
+G.start(function (world) {
+  world.add(G.ground(160, 0x7fc26a, -0.05));
+  // 靶场背景墙
+  world.add(G.box(46, 20, 0.6, 0x94a3b8, 0, 9.5, -27));
+  for (let i = 0; i < 10; i++) {
+    world.add(G.box(44, 0.1, 0.7, 0x64748b, 0, i * 2, -26.6));
+  }
+  // 射击位
+  world.add(G.box(6, 0.4, 3, 0x8b5a2b, 0, 0.2, 9));
+  world.add(G.box(0.3, 1.6, 0.3, 0x9ca3af, -0.8, 1.1, 9.6));
+  world.add(G.box(0.3, 1.6, 0.3, 0x9ca3af, 0.8, 1.1, 9.6));
+
+  S = { targets: [], score: 0, time: 40, hits: 0, shots: 0, over: false };
+
+  for (let i = 0; i < 6; i++) S.targets.push(makeTarget(world));
+  G.hud(G.pill('得分', 0) + G.pill('时间', '40 s'));
+
+  function onDown(e) {
+    if (S.over) return;
+    const rect = G.renderer.domElement.getBoundingClientRect();
+    ptr.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    ptr.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    ray.setFromCamera(ptr, cam);
+    S.shots++;
+    const lists = S.targets;
+    const hits = ray.intersectObjects(lists, true);
+    if (hits.length) {
+      S.hits++;
+      let obj = hits[0].object;
+      while (obj.parent && S.targets.indexOf(obj) === -1) obj = obj.parent;
+      const idx = S.targets.indexOf(obj);
+      if (idx >= 0) {
+        const t = S.targets[idx];
+        const pts = Math.round(45 / t.userData.r);
+        S.score += pts;
+        // 命中特效
+        for (let k = 0; k < 8; k++) {
+          const p = G.sphere(0.1, 0xfbbf24, t.position.x + G.rnd(-0.5, 0.5),
+            t.position.y + G.rnd(-0.5, 0.5), t.position.z, 6);
+          world.add(p);
+          const vx = G.rnd(-4, 4), vy = G.rnd(1, 6), vz = G.rnd(-1, 2);
+          let life = 0.5;
+          (function (pp, vx, vy, vz) {
+            const start = performance.now();
+            const anim = function () {
+              const el = (performance.now() - start) / 1000;
+              pp.position.x += vx * 0.016;
+              pp.position.y += (vy - 9.8 * el) * 0.016;
+              pp.position.z += vz * 0.016;
+              pp.scale.multiplyScalar(0.96);
+              if (el < 0.5) requestAnimationFrame(anim);
+              else { world.remove(pp); G.dispose(pp); }
+            };
+            anim();
+          })(p, vx, vy, vz);
+        }
+        world.remove(t);
+        G.dispose(t);
+        S.targets.splice(idx, 1);
+        S.targets.push(makeTarget(world));
+      }
+    }
+  }
+  G.renderer.domElement.addEventListener('pointerdown', onDown, { passive: true });
+  G._cleanupDown = function () { G.renderer.domElement.removeEventListener('pointerdown', onDown); };
+
+  G.update = function (dt) {
+    if (S.over) return;
+    S.time -= dt;
+    if (S.time <= 0) {
+      S.time = 0;
+      S.over = true;
+      const acc = S.shots ? Math.round(S.hits / S.shots * 100) : 0;
+      G.screen('时间到 🔥', '得分 ' + S.score + '\n命中 ' + S.hits + ' / ' + S.shots + ' · 命中率 ' + acc + '%',
+        [{ text: '再来一局', fn: G.restart },
+         { text: '返回目录', ghost: true, fn: function () { location.href = '../index.html'; } }]);
+      return;
+    }
+
+    S.targets.forEach(function (t) {
+      const d = t.userData;
+      t.position.x = d.baseX + Math.sin(performance.now() / 1000 * d.speed) * 4.5;
+      t.position.y += Math.sin(performance.now() / 900 + d.baseX) * 0.006;
+      t.lookAt(cam.position);
+    });
+
+    // 准星（画面中心用小点提示）
+    G.hud(G.pill('得分', S.score) + G.pill('时间', Math.ceil(S.time) + ' s') +
+      G.pill('命中率', (S.shots ? Math.round(S.hits / S.shots * 100) : 100) + '%'));
+  };
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:,">
+<title>平台跳跃</title>
+</head>
+<body>
+<div id="app"><div id="hud"></div><div id="ov"></div></div>
+<script src="../engine/three.min.js"></script>
+<script src="../engine/core.js"></script>
+<script>
+G.setup({ bg: 0x1a2b4a, shadow: true, button: true, btnLabel: '跳跃', fog: [0x1a2b4a, 40, 120] });
+const cam = G.camera;
+
+let S, player;
+
+G.start(function (world) {
+  world.add(G.ground(200, 0x0d1626, -14));
+
+  S = {
+    x: 0, y: 1.6, z: 0, vx: 0, vy: 0, vz: 0,
+    onGround: false, plats: [], coins: [], score: 0, goal: null, over: false, t: 0,
+    face: 0, win: false
+  };
+
+  // 平台序列
+  let px = 0, py = 0, pz = 0;
+  const colors = [0x38bdf8, 0x22c55e, 0xf59e0b, 0xa855f7, 0xef4444];
+  for (let i = 0; i < 12; i++) {
+    const size = i === 0 ? 5 : G.rnd(2.4, 3.6);
+    const m = G.box(size, 0.7, size, colors[i % colors.length], px, py, pz);
+    m.receiveShadow = true;
+    world.add(m);
+    S.plats.push({ x: px, y: py + 0.35, z: pz, s: size, m: m });
+
+    // 金币
+    if (i > 0) {
+      for (let k = 0; k < 2; k++) {
+        const c = G.cyl(0.34, 0.34, 0.1, 0xffd54a, px + G.rnd(-0.9, 0.9), py + 1.5, pz + G.rnd(-0.9, 0.9), 14);
+        c.rotation.x = Math.PI / 2;
+        world.add(c);
+        S.coins.push({ m: c, got: false });
+      }
+    }
+
+    // 下一个平台
+    const ang = G.rnd(-0.9, 0.9);
+    const dist = G.rnd(3.6, 5.6);
+    px += Math.sin(ang) * dist;
+    pz -= Math.cos(ang) * dist;
+    py += G.rnd(0.6, 1.8);
+  }
+  // 终点
+  const last = S.plats[S.plats.length - 1];
+  const flag = new THREE.Group();
+  const pole = G.cyl(0.08, 0.08, 3.2, 0xe2e8f0, 0, 1.6, 0, 8);
+  const cloth = G.box(1.4, 0.9, 0.06, 0x22c55e, 0.7, 2.7, 0);
+  flag.add(pole, cloth);
+  flag.position.set(last.x + 1, last.y + 0.3, last.z);
+  world.add(flag);
+  S.goal = { x: last.x + 1, y: last.y, z: last.z };
+
+  player = new THREE.Group();
+  const body = G.box(0.8, 0.9, 0.8, 0xf472b6, 0, 0.45, 0);
+  const head = G.sphere(0.28, 0xfcd5b0, 0, 1.15, 0, 12);
+  const eye1 = G.box(0.08, 0.12, 0.06, 0x111827, -0.1, 1.2, 0.24);
+  const eye2 = G.box(0.08, 0.12, 0.06, 0x111827, 0.1, 1.2, 0.24);
+  player.add(body, head, eye1, eye2);
+  player.position.set(0, 1.0, 0);
+  world.add(player);
+
+  G.hud(G.pill('金币', 0) + G.pill('目标', '登顶旗子'));
+
+  G.update = function (dt) {
+    if (S.over) return;
+    S.t += dt;
+    const inp = G.in1();
+    const speed = 7.5;
+    S.vx = inp.x * speed;
+    S.vz = -inp.y * speed;
+    S.x += S.vx * dt;
+    S.z += S.vz * dt;
+
+    // 跳跃
+    if ((G.actTapped() || G.tapped('Space')) && S.onGround) {
+      S.vy = 11;
+      S.onGround = false;
+    }
+    S.vy -= 26 * dt;
+    S.y += S.vy * dt;
+
+    // 平台碰撞（只从上方落地）
+    S.onGround = false;
+    for (let i = 0; i < S.plats.length; i++) {
+      const p = S.plats[i];
+      const half = p.s / 2;
+      if (Math.abs(S.x - p.x) < half && Math.abs(S.z - p.z) < half) {
+        const top = p.y + 0.35;
+        if (S.y <= top && S.y > top - 1.2 && S.vy <= 0) {
+          S.y = top;
+          S.vy = 0;
+          S.onGround = true;
+        }
+      }
+    }
+
+    if (S.y < -12) { // 掉下去重生
+      S.x = 0; S.y = 1.6; S.z = 0; S.vx = S.vy = S.vz = 0;
+      S.onGround = false;
+    }
+
+    player.position.set(S.x, S.y, S.z);
+    if (S.vx || S.vz) S.face = Math.atan2(S.vx, S.vz);
+    player.rotation.y = S.face;
+
+    // 金币
+    S.coins.forEach(function (c) {
+      if (c.got) return;
+      c.m.rotation.z += dt * 4;
+      c.m.position.y += Math.sin(performance.now() / 400) * 0.004;
+      if (Math.hypot(c.m.position.x - S.x, c.m.position.z - S.z) < 1.1 &&
+        Math.abs(c.m.position.y - (S.y + 1)) < 1.8) {
+        c.got = true;
+        world.remove(c.m);
+        G.dispose(c.m);
+        S.score++;
+      }
+    });
+
+    // 到达终点
+    if (!S.win && Math.hypot(S.x - S.goal.x, S.z - S.goal.z) < 1.6 && Math.abs(S.y - S.goal.y) < 3) {
+      S.win = true;
+      S.over = true;
+      G.screen('登顶成功！🏁', '金币 ' + S.score + ' / ' + S.coins.length + ' · 用时 ' + S.t.toFixed(1) + ' 秒',
+        [{ text: '再玩一次', fn: G.restart },
+         { text: '返回目录', ghost: true, fn: function () { location.href = '../index.html'; } }]);
+    }
+
+    // 相机
+    const cx = S.x + Math.sin(S.face + Math.PI) * 11;
+    const cz = S.z + Math.cos(S.face + Math.PI) * 11;
+    cam.position.x += (cx - cam.position.x) * Math.min(1, dt * 3);
+    cam.position.z += (cz - cam.position.z) * Math.min(1, dt * 3);
+    cam.position.y += (S.y + 9.5 - cam.position.y) * Math.min(1, dt * 3);
+    cam.lookAt(S.x, S.y + 1.2, S.z - 2);
+
+    G.hud(G.pill('金币', S.score + ' / ' + S.coins.length) + G.pill('高度', S.y.toFixed(1)) +
+      G.pill('时间', S.t.toFixed(0) + ' s'));
+  };
+});
+</script>
+</body>
+</html>

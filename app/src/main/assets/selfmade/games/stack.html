@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:,">
+<title>叠叠塔</title>
+</head>
+<body>
+<div id="app"><div id="hud"></div><div id="ov"></div></div>
+<script src="../engine/three.min.js"></script>
+<script src="../engine/core.js"></script>
+<script>
+G.setup({ bg: 0x0f172a, shadow: false, button: true, btnLabel: '放置' });
+const cam = G.camera;
+cam.position.set(9, 7.5, 12);
+cam.lookAt(0, 1.5, 0);
+
+const BH = 0.6;
+let S;
+
+function colorFor(n) {
+  const c = new THREE.Color();
+  c.setHSL((n * 0.09) % 1, 0.7, 0.58);
+  return c.getHex();
+}
+
+G.start(function (world) {
+  world.add(G.ground(300, 0x0b1221, -0.1));
+  // 地面装饰
+  for (let i = -10; i <= 10; i += 4) {
+    world.add(G.box(0.1, 0.02, 60, 0x1e293b, i, 0.01, 0));
+    world.add(G.box(60, 0.02, 0.1, 0x1e293b, 0, 0.01, i));
+  }
+
+  S = { blocks: [], cur: null, over: false, perfect: 0, combo: 0 };
+  addBlock(0, 0, 4.4, 4.4, 0, colorFor(0));
+  spawn();
+  G.setButton('放置');
+  G.hud(G.pill('高度', 1) + G.pill('连击', 0));
+
+  function addBlock(x, z, wx, wz, y, color) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1, BH, 1),
+      new THREE.MeshLambertMaterial({ color: color }));
+    m.scale.set(wx, 1, wz);
+    m.position.set(x, y + BH / 2, z);
+    world.add(m);
+    const b = { x: x, z: z, wx: wx, wz: wz, y: y, m: m };
+    S.blocks.push(b);
+    return b;
+  }
+
+  function spawn() {
+    const top = S.blocks[S.blocks.length - 1];
+    const axis = S.blocks.length % 2 === 1 ? 'x' : 'z';
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const b = addBlock(
+      axis === 'x' ? -dir * 9 : top.x,
+      axis === 'z' ? -dir * 9 : top.z,
+      top.wx, top.wz, top.y + BH, colorFor(S.blocks.length)
+    );
+    S.cur = { b: b, axis: axis, dir: dir, speed: 5.2 + S.blocks.length * 0.16 };
+    // 高亮
+    b.m.material.emissive = new THREE.Color(0x333333);
+  }
+
+  function drop() {
+    const cur = S.cur;
+    if (!cur) return;
+    const top = S.blocks[S.blocks.length - 1];
+    // top 是当前块的前一个？blocks 已经包含 cur，取倒数第二
+    const prev = S.blocks[S.blocks.length - 2];
+    const b = cur.b;
+    const axis = cur.axis;
+    const delta = (axis === 'x' ? b.x - prev.x : b.z - prev.z);
+    const prevW = axis === 'x' ? prev.wx : prev.wz;
+    const size = axis === 'x' ? b.wx : b.wz;
+    const overlap = size - Math.abs(delta);
+
+    b.m.material.emissive = new THREE.Color(0x000000);
+    S.cur = null;
+
+    if (overlap < 0.2) {
+      S.over = true;
+      // 掉落动画
+      b.m.material.emissive = new THREE.Color(0x000000);
+      setTimeout(function () {
+        G.screen('塔倒了 🌪️', '共叠了 ' + (S.blocks.length - 1) + ' 层',
+          [{ text: '再来一局', fn: G.restart },
+           { text: '返回目录', ghost: true, fn: function () { location.href = '../index.html'; } }]);
+      }, 350);
+      return;
+    }
+
+    const newSize = Math.max(0.4, overlap);
+    if (Math.abs(delta) < 0.22) {
+      S.combo++;
+      S.perfect++;
+    } else {
+      S.combo = 0;
+    }
+    if (axis === 'x') {
+      b.wx = newSize;
+      b.x = prev.x + delta / 2;
+    } else {
+      b.wz = newSize;
+      b.z = prev.z + delta / 2;
+    }
+    b.m.scale.set(b.wx, 1, b.wz);
+    b.m.position.set(b.x, b.y + BH / 2, b.z);
+
+    // 掉落的边角
+    spawn();
+
+    // 相机跟随
+    const h = S.blocks.length * BH;
+    G.hud(G.pill('高度', S.blocks.length) + G.pill('连击', S.combo));
+  }
+
+  G.update = function (dt) {
+    if (S.over) return;
+    const cur = S.cur;
+    if (!cur) return;
+    const b = cur.b;
+    const lim = 9;
+    if (cur.axis === 'x') {
+      b.x += cur.dir * cur.speed * dt;
+      if (b.x > lim) { b.x = lim; cur.dir = -1; }
+      if (b.x < -lim) { b.x = -lim; cur.dir = 1; }
+    } else {
+      b.z += cur.dir * cur.speed * dt;
+      if (b.z > lim) { b.z = lim; cur.dir = -1; }
+      if (b.z < -lim) { b.z = -lim; cur.dir = 1; }
+    }
+    b.m.position.set(b.x, b.y + BH / 2, b.z);
+
+    if (G.actTapped()) drop();
+
+    const h = S.blocks.length * BH;
+    const targetY = Math.max(7.5, h + 5.2);
+    cam.position.y += (targetY - cam.position.y) * Math.min(1, dt * 2.2);
+    cam.lookAt(0, Math.max(1, h - 2), 0);
+
+    G.hud(G.pill('高度', S.blocks.length) + G.pill('连击', S.combo) + G.pill('完美', S.perfect));
+  };
+});
+</script>
+</body>
+</html>

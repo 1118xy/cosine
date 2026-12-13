@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:,">
+<title>3D 迷宫探险</title>
+</head>
+<body>
+<div id="app"><div id="hud"></div><div id="ov"></div></div>
+<script src="../engine/three.min.js"></script>
+<script src="../engine/core.js"></script>
+<script>
+G.setup({ bg: 0x101a2e, shadow: false, button: false });
+const cam = G.camera;
+
+const N = 10;          // 房间数
+const G2 = N * 2 + 1;  // 网格数
+const CS = 2.2;        // 单元格尺寸
+
+let S, grid;
+
+function idx(i, j) { return j * G2 + i; }
+function wx(i) { return (i - (G2 - 1) / 2) * CS; }
+
+function genMaze() {
+  const g = new Uint8Array(G2 * G2).fill(1);
+  const stack = [[1, 1]];
+  g[idx(1, 1)] = 0;
+  while (stack.length) {
+    const cur = stack[stack.length - 1];
+    const dirs = [[2, 0], [-2, 0], [0, 2], [0, -2]].sort(() => Math.random() - 0.5);
+    let moved = false;
+    for (let k = 0; k < 4; k++) {
+      const nx = cur[0] + dirs[k][0], nz = cur[1] + dirs[k][1];
+      if (nx > 0 && nx < G2 - 1 && nz > 0 && nz < G2 - 1 && g[idx(nx, nz)] === 1 &&
+        (nx % 2 === 1) && (nz % 2 === 1)) {
+        g[idx(nx, nz)] = 0;
+        g[idx(cur[0] + dirs[k][0] / 2, cur[1] + dirs[k][1] / 2)] = 0;
+        stack.push([nx, nz]);
+        moved = true;
+        break;
+      }
+    }
+    if (!moved) stack.pop();
+  }
+  // 出口
+  g[idx(G2 - 2, G2 - 2)] = 0;
+  g[idx(G2 - 2, G2 - 3)] = 0;
+  return g;
+}
+
+function solidAt(px, pz, r) {
+  const ci = (px / CS) + (G2 - 1) / 2;
+  const cj = (pz / CS) + (G2 - 1) / 2;
+  const i0 = Math.floor(ci - r / CS), i1 = Math.floor(ci + r / CS);
+  const j0 = Math.floor(cj - r / CS), j1 = Math.floor(cj + r / CS);
+  for (let j = j0; j <= j1; j++) {
+    for (let i = i0; i <= i1; i++) {
+      if (i < 0 || j < 0 || i >= G2 || j >= G2) return true;
+      if (grid[idx(i, j)]) {
+        const cx = wx(i), cz = wx(j);
+        const dx = Math.max(Math.abs(px - cx) - CS / 2, 0);
+        const dz = Math.max(Math.abs(pz - cz) - CS / 2, 0);
+        if (dx * dx + dz * dz < r * r) return true;
+      }
+    }
+  }
+  return false;
+}
+
+let player;
+
+G.start(function (world) {
+  grid = genMaze();
+
+  const wallMat = new THREE.MeshLambertMaterial({ color: 0x2b3f63 });
+  const geo = new THREE.BoxGeometry(CS, 2.2, CS);
+  const count = grid.reduce(function (a, b) { return a + b; }, 0);
+  const inst = new THREE.InstancedMesh(geo, wallMat, count);
+  const dummy = new THREE.Object3D();
+  let n = 0;
+  for (let j = 0; j < G2; j++) {
+    for (let i = 0; i < G2; i++) {
+      if (grid[idx(i, j)]) {
+        dummy.position.set(wx(i), 1.1, wx(j));
+        dummy.updateMatrix();
+        inst.setMatrixAt(n++, dummy.matrix);
+      }
+    }
+  }
+  inst.instanceMatrix.needsUpdate = true;
+  world.add(inst);
+
+  world.add(G.ground(G2 * CS + 30, 0x0d1526, -0.05));
+  // 地面格子
+  for (let j = 0; j < G2; j++) {
+    for (let i = 0; i < G2; i++) {
+      if (!grid[idx(i, j)]) {
+        world.add(G.box(CS * 0.96, 0.08, CS * 0.96, (i + j) % 2 ? 0x1a2942 : 0x16233a, wx(i), 0.04, wx(j)));
+      }
+    }
+  }
+  // 出口
+  const exit = G.box(CS * 0.9, 0.12, CS * 0.9, 0x22c55e, wx(G2 - 2), 0.1, wx(G2 - 2));
+  world.add(exit);
+  const beacon = G.cyl(0.15, 0.15, 4, 0x4ade80, wx(G2 - 2), 2, wx(G2 - 2), 8);
+  world.add(beacon);
+
+  player = new THREE.Group();
+  const body = G.sphere(0.45, 0x38bdf8, 0, 0.55, 0, 16);
+  const eye1 = G.sphere(0.1, 0xffffff, 0.22, 0.7, 0.36, 8);
+  const eye2 = G.sphere(0.1, 0xffffff, -0.22, 0.7, 0.36, 8);
+  player.add(body, eye1, eye2);
+  player.position.set(wx(1), 0, wx(1));
+  world.add(player);
+
+  S = { x: wx(1), z: wx(1), time: 0, won: false, r: 0.6 };
+
+  G.portraitFit([0, G2 * CS * 0.95, G2 * CS * 0.42], [0, 0, 0]);
+
+  G.hud(G.pill('时间', '0.0 s') + G.pill('目标', '走到绿色出口'));
+
+  G.update = function (dt) {
+    if (S.won) return;
+    S.time += dt;
+    const inp = G.in1();
+    let vx = inp.x * 5.4 * dt;
+    let vz = -inp.y * 5.4 * dt;
+    if (vx && !solidAt(S.x + vx, S.z, S.r)) S.x += vx;
+    if (vz && !solidAt(S.x, S.z + vz, S.r)) S.z += vz;
+    player.position.set(S.x, 0, S.z);
+    player.rotation.y += (vx !== 0 || vz !== 0) ? dt * 3 : 0;
+
+    if (Math.hypot(S.x - wx(G2 - 2), S.z - wx(G2 - 2)) < 1.1) {
+      S.won = true;
+      G.screen('逃出迷宫！🎉', '用时 ' + S.time.toFixed(1) + ' 秒',
+        [{ text: '换一张迷宫', fn: G.restart },
+         { text: '返回目录', ghost: true, fn: function () { location.href = '../index.html'; } }]);
+    }
+    G.hud(G.pill('时间', S.time.toFixed(1) + ' s') + G.pill('目标', '走到绿色出口'));
+  };
+});
+</script>
+</body>
+</html>
