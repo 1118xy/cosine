@@ -529,6 +529,56 @@ public class Store {
         }
     }
 
+    /** 由一段现成代码新建工程：写入给定代码，并生成一张和应用默认图标不同的独立图标。 */
+    public static Project createFromCode(Context c, String name, String pkg, String framework, String html) {
+        File dir = new File(activeProjectsDir(c), safeName(name));
+        ensure(dir);
+        Project p = new Project();
+        p.name = name.trim();
+        p.pkg = normalizePackage(pkg);
+        p.created = System.currentTimeMillis();
+        bumpSeq(c, p.pkg);
+        p.framework = framework == null ? "" : framework;
+        p.dir = dir;
+        p.save();
+        try {
+            writeText(p.mainFile(), html == null ? "" : html);
+        } catch (Exception ignored) { }
+        generateIcon(p.iconFile(), p.name);
+        return p;
+    }
+
+    /** 按名字哈希出底色和首字母，生成独立方形图标，不套应用自带图标。 */
+    public static void generateIcon(File out, String seed) {
+        int size = 512;
+        android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(
+                size, size, android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(bm);
+        android.graphics.Paint paint = new android.graphics.Paint(
+                android.graphics.Paint.ANTI_ALIAS_FLAG);
+        int h = seed == null ? 0 : seed.hashCode();
+        int[] palette = {0xFF2F6BFF, 0xFF1F9D63, 0xFF7B5CFF, 0xFFE07B12, 0xFFD64545, 0xFF0EA5A5};
+        paint.setColor(palette[Math.abs(h) % palette.length]);
+        canvas.drawRoundRect(new android.graphics.RectF(0, 0, size, size),
+                size * 0.22f, size * 0.22f, paint);
+
+        String ch = (seed == null || seed.trim().isEmpty()) ? "?" : seed.trim().substring(0, 1);
+        android.graphics.Paint tp = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        tp.setColor(0xFFFFFFFF);
+        tp.setTextSize(size * 0.42f);
+        tp.setTextAlign(android.graphics.Paint.Align.CENTER);
+        android.graphics.Paint.FontMetrics fm = tp.getFontMetrics();
+        float y = size / 2f - (fm.ascent + fm.descent) / 2f;
+        canvas.drawText(ch, size / 2f, y, tp);
+
+        try {
+            ensure(out.getParentFile());
+            java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
+            bm.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, fos);
+            fos.close();
+        } catch (Exception ignored) { }
+    }
+
     public static void rename(Context c, Project p, String newName) {
         String old = p.name;
         p.name = newName.trim();

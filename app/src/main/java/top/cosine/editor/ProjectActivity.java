@@ -692,7 +692,7 @@ public class ProjectActivity extends Activity {
         box.addView(Ui.space(this, 0, Ui.dp(this, 12)));
 
         String[] items = {"撤销", "重做", "查找替换", "切换文件", "字号增大", "字号减小",
-                "切换主题", "语法高亮", "自动缩进", "括号补全", "预览", "新手测试", "立即保存", "退出编辑"};
+                "切换主题", "语法高亮", "自动缩进", "括号补全", "预览", "新手测试", "新手教程", "立即保存", "退出编辑"};
         final Dialog d = Ui.sheet(this, box);
         for (final String label : items) {
             TextView t = Ui.text(this, label, 14,
@@ -726,6 +726,8 @@ public class ProjectActivity extends Activity {
                     }
                     else if ("预览".equals(label)) { saveEditor(); preview(editingFile); }
                     else if ("新手测试".equals(label)) showTestDialog();
+                    else if ("新手教程".equals(label))
+                        startActivity(new Intent(ProjectActivity.this, TutorialActivity.class));
                     else if ("立即保存".equals(label)) {
                         autoSaveHandler.removeCallbacks(autoSave_run);
                         autoSave_run.run();
@@ -2403,19 +2405,78 @@ public class ProjectActivity extends Activity {
                         }
                     });
                 } catch (final Throwable e) {
+                    final String trace = packTrace(e);
+                    // 落一份到 Cosine/log/pack-error.txt，方便回头照日志定位
+                    try {
+                        File logDir = new File(Store.root(), "log");
+                        Store.ensure(logDir);
+                        Store.writeText(new File(logDir, "pack-error.txt"), trace);
+                    } catch (Throwable ignored) { }
                     runOnUiThread(new Runnable() {
                         @Override public void run() {
                             d.dismiss();
-                            String msg = e.getMessage();
-                            if (msg == null || msg.isEmpty()) {
-                                msg = "这台手机的 Android 版本可能不支持 APK 签名，请升级系统，或改打包 ZIP";
-                            }
-                            toast("打包失败：" + msg);
+                            showPackError(e, trace);
                         }
                     });
                 }
             }
         }).start();
+    }
+
+    private String packTrace(Throwable e) {
+        java.io.StringWriter sw = new java.io.StringWriter();
+        java.io.PrintWriter pw = new java.io.PrintWriter(sw);
+        pw.println("时间：" + new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.CHINA)
+                .format(new java.util.Date()));
+        pw.println("系统：" + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
+        pw.println("版本：" + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")");
+        pw.println();
+        e.printStackTrace(pw);
+        pw.flush();
+        return sw.toString();
+    }
+
+    private void showPackError(Throwable e, String trace) {
+        String shortMsg = e.getMessage();
+        if (shortMsg == null || shortMsg.isEmpty()) shortMsg = e.getClass().getSimpleName();
+        if (e instanceof OutOfMemoryError) {
+            shortMsg = "内存不够（OutOfMemoryError）：关掉别的应用再试，或先改打 ZIP 包";
+        }
+
+        LinearLayout box = Ui.column(this);
+        box.addView(Ui.text(this, "打包失败", 17, Ui.DANGER, true));
+        box.addView(Ui.space(this, 0, Ui.dp(this, 8)));
+        TextView msg = Ui.text(this, shortMsg, 13, Ui.TEXT2, false);
+        msg.setLineSpacing(Ui.dp(this, 3), 1f);
+        box.addView(msg);
+        box.addView(Ui.space(this, 0, Ui.dp(this, 10)));
+
+        ScrollView sv = new ScrollView(this);
+        TextView body = Ui.text(this, trace, 10, Ui.TEXT3, false);
+        body.setTextIsSelectable(true);
+        sv.addView(body);
+        box.addView(sv, Ui.lp(-1, Ui.dp(this, 180)));
+
+        LinearLayout actions = Ui.row(this);
+        TextView close = Ui.action(this, "关闭", Ui.TEXT2);
+        TextView copy = Ui.action(this, "复制错误", Ui.ACCENT);
+        actions.addView(close, Ui.lp(0, -2, 1));
+        actions.addView(copy);
+        box.addView(Ui.space(this, 0, Ui.dp(this, 12)));
+        box.addView(actions);
+
+        final Dialog d = Ui.sheet(this, box);
+        close.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { d.dismiss(); }
+        });
+        copy.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                cm.setPrimaryClip(ClipData.newPlainText("pack-error", trace));
+                toast("错误信息已复制");
+            }
+        });
+        d.show();
     }
 
     private Pack.Progress progress(final ProgressBar bar, final TextView message) {

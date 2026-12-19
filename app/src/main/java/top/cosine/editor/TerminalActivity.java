@@ -215,6 +215,7 @@ public class TerminalActivity extends Activity {
 
     private void exec(final String cmd, final boolean asScript) {
         if (running) { append("· 上一条还在跑，先点「停止」\n"); return; }
+        if (builtin(cmd)) return;
         running = true;
         append("$ " + (cmd.length() > 200 ? cmd.substring(0, 200) + " …" : cmd) + "\n");
         new Thread(new Runnable() {
@@ -274,6 +275,56 @@ public class TerminalActivity extends Activity {
         } catch (Throwable t) {
             append("· 停不掉：" + t.getMessage() + "\n");
         }
+    }
+
+    private FileShareServer server;
+
+    /** 内置命令：不依赖手机上有没有装 python/node，应用自己就能跑。 */
+    private boolean builtin(String cmd) {
+        String c = cmd.trim();
+        String lower = c.toLowerCase(java.util.Locale.ROOT);
+        if ("help".equals(lower) || "?".equals(lower)) {
+            append("cosine 终端内置命令：\n"
+                    + "· help        查看这份列表\n"
+                    + "· pwd         查看工作目录\n"
+                    + "· ls / ls -l  列出目录文件（走手机 sh）\n"
+                    + "· serve       起本机局域网文件服务（http）\n"
+                    + "· stop serve  停止服务\n"
+                    + "· 其它命令交给手机 sh 执行；切到 root 后走 su\n");
+            return true;
+        }
+        if ("pwd".equals(lower)) {
+            append(Store.root().getAbsolutePath() + "\n");
+            return true;
+        }
+        if ("clear".equals(lower)) {
+            log.setLength(0);
+            out.setText("");
+            return true;
+        }
+        if ("serve".equals(lower) || "http.server".equals(lower)) {
+            try {
+                if (server != null && server.isRunning()) {
+                    append("· 服务已在跑：端口 " + server.port() + "\n");
+                    return true;
+                }
+                server = new FileShareServer(Store.root());
+                server.start();
+                String ip = NetCore.localIp(this);
+                append("· 本地服务已启动\n"
+                        + "  本机：http://127.0.0.1:" + server.port() + "\n"
+                        + "  局域网：http://" + ip + ":" + server.port() + "\n");
+            } catch (Throwable t) {
+                append("· 服务起不来：" + t.getMessage() + "\n");
+            }
+            return true;
+        }
+        if ("stop serve".equals(lower) || "stop server".equals(lower)) {
+            if (server != null) { server.stop(); append("· 服务已停止\n"); }
+            else append("· 没有在跑的服务\n");
+            return true;
+        }
+        return false;
     }
 
     private void append(final String s) {

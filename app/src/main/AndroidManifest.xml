@@ -203,5 +203,13 @@
         <activity android:name=".WizardActivity" android:theme="@style/Theme.Cosine"/>
         <activity android:name=".SnapshotActivity" android:theme="@style/Theme.Cosine"/>
         <activity android:name=".SnippetActivity" android:theme="@style/Theme.Cosine"/>
+        <activity android:name=".SkillPickerActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"/>
+        <activity android:name=".TutorialActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"/>
+        <activity android:name=".TutorialPreviewActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"/>
+        <activity android:name=".TutorialCodeActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"/>
     </application>
 </manifest>

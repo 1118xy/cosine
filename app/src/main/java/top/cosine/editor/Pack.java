@@ -366,16 +366,15 @@ public final class Pack {
 
         // 签名方案逐级降级：不同 ROM 上 apksig 的表现不一样，
         // 任何一套方案成功就算成功，全部失败才把每一步的错误一起抛出来。
-        // 顺序有讲究：安卓 5/6/7 只认 v1，安卓 7 起才认 v2，
-        // 所以 v1+v2 放第一位（一次命中绝大多数机器），v3 放最后。
+        // 顺序有讲究：安卓 5/6 只认 v1，安卓 7 起才认 v2，所以每一套都必须带 v1，
+        // 绝不允许出现 v2-only 的包——那种包在安卓 6.0 上会直接「应用未安装」。
         boolean[][] plans = {
                 {true, true, false},
                 {true, false, false},
                 {true, true, true},
-                {false, true, false},
-                {false, true, true}
+                {true, false, true}
         };
-        String[] names = {"v1+v2", "v1", "v1+v2+v3", "v2", "v2+v3"};
+        String[] names = {"v1+v2", "v1", "v1+v2+v3", "v1+v3"};
         StringBuilder err = new StringBuilder();
         for (int i = 0; i < plans.length; i++) {
             try {
@@ -572,6 +571,40 @@ public final class Pack {
         } catch (Throwable t) {
             return original;
         }
+    }
+
+    /** 从二进制清单读 minSdk / targetSdk，读不到返回 -1。 */
+    private static int[] sdkVersions(byte[] data) {
+        int offset = 8;
+        int[] resMap = null;
+        int min = -1, target = -1;
+        while (offset + 8 <= data.length) {
+            int type = u16(data, offset);
+            int headerSize = u16(data, offset + 2);
+            int size = u32(data, offset + 4);
+            if (size <= 0 || offset + size > data.length) break;
+            if (type == 0x0180) {
+                int count = (size - 8) / 4;
+                resMap = new int[count];
+                for (int i = 0; i < count; i++) resMap[i] = u32(data, offset + 8 + i * 4);
+            } else if (type == 0x0102 && resMap != null && headerSize >= 16) {
+                int attrStart = u16(data, offset + headerSize + 8);
+                int attrSize = u16(data, offset + headerSize + 10);
+                int attrCount = u16(data, offset + headerSize + 12);
+                int base = offset + headerSize + attrStart;
+                for (int i = 0; i < attrCount; i++) {
+                    int a = base + i * attrSize;
+                    if (a + 20 > data.length) break;
+                    int nameIdx = u32(data, a + 4);
+                    int resId = (nameIdx >= 0 && nameIdx < resMap.length) ? resMap[nameIdx] : 0;
+                    int v = u32(data, a + 16);
+                    if (resId == 0x0101020c) min = v;
+                    else if (resId == 0x01010270) target = v;
+                }
+            }
+            offset += size;
+        }
+        return new int[]{min, target};
     }
 
     private static boolean xmlContains(byte[] data, String target) throws Exception {
@@ -823,6 +856,17 @@ public final class Pack {
             if (dataOff % 4 != 0) return "自检失败：resources.arsc 未 4 字节对齐";
             sb.append("结构正常：资源表未压缩、4 字节对齐（偏移 ").append(dataOff).append("）");
             sb.append("\n").append(signatureReport(apk));
+            try {
+                ZipFile zf = new ZipFile(apk);
+                byte[] man = readAll(zf.getInputStream(zf.getEntry("AndroidManifest.xml")));
+                zf.close();
+                int[] sd = sdkVersions(man);
+                sb.append("\nminSdk=").append(sd[0] < 0 ? "?" : sd[0])
+                  .append(" / targetSdk=").append(sd[1] < 0 ? "?" : sd[1]);
+                if (sd[0] > 23) {
+                    sb.append("\n⚠ 安卓 6.0 及以下装不上：打包时勾选「兼容安卓 5/6 老机型」");
+                }
+            } catch (Throwable ignored) { }
             android.content.pm.PackageInfo pi = c.getPackageManager()
                     .getPackageArchiveInfo(apk.getAbsolutePath(), 0);
             if (pi == null) {
@@ -843,9 +887,13 @@ public final class Pack {
             com.android.apksig.ApkVerifier.Result r =
                     new com.android.apksig.ApkVerifier.Builder(apk).build().verify();
             if (r.isVerified()) {
-                return "签名有效：v1=" + r.isVerifiedUsingV1Scheme()
+                String s = "签名有效：v1=" + r.isVerifiedUsingV1Scheme()
                         + " v2=" + r.isVerifiedUsingV2Scheme()
                         + " v3=" + r.isVerifiedUsingV3Scheme();
+                if (!r.isVerifiedUsingV1Scheme()) {
+                    s += "\n⚠ 缺少 v1 签名：安卓 5/6 不认 v2/v3，老机型会装不上";
+                }
+                return s;
             }
             java.util.List<com.android.apksig.ApkVerifier.IssueWithParams> errs = r.getErrors();
             String first = (errs == null || errs.isEmpty()) ? "未知原因" : errs.get(0).toString();

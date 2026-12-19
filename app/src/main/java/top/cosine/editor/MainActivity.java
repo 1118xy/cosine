@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
         try {
             Ui.scale = getSharedPreferences("cosine", MODE_PRIVATE).getFloat("uiScale", 1f);
             Ui.loadAccent(this);
+            Skill.get(this);
             Ui.fullScreen(this);
             if (!Guard.unlocked && !Guard.intact(this)) {
                 // 之前这里直接 return，Dialog 一旦弹不出来就是白屏。
@@ -59,6 +60,11 @@ public class MainActivity extends Activity {
             setContentView(buildUi());
             Privacy.showIfNeeded(this, new Runnable() {
                 @Override public void run() {
+                    // 第一次启动：先选新手/老手，选完再进主界面
+                    if (!Skill.chosen(MainActivity.this)) {
+                        startActivity(new Intent(MainActivity.this, SkillPickerActivity.class));
+                        return;
+                    }
                     try {
                         ensurePermission();
                     } catch (Throwable ignored) { }
@@ -246,6 +252,13 @@ public class MainActivity extends Activity {
         });
         header.addView(moreBtn, moreLp);
 
+        // 新手模式：先把创作、浏览器、更多这些高级入口收起来，只留设置和常用功能
+        if (Skill.newbie()) {
+            studioBtn.setVisibility(View.GONE);
+            webBtn.setVisibility(View.GONE);
+            moreBtn.setVisibility(View.GONE);
+        }
+
         // 隐形盒子：按住标题 3 秒，输密码才开。界面上没有任何「隐私空间」字样。
         View.OnLongClickListener hidden = new View.OnLongClickListener() {
             @Override public boolean onLongClick(View v) {
@@ -261,6 +274,32 @@ public class MainActivity extends Activity {
         titles.setOnLongClickListener(hidden);
         logo.setOnLongClickListener(hidden);
         page.addView(header, Ui.lp(-1, -2));
+
+        // 新手模式首页：新手教程入口卡片
+        if (Skill.newbie()) {
+            LinearLayout tut = Ui.column(this);
+            tut.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 14));
+            tut.setBackground(Ui.roundRect(Ui.SURFACE2, 14, Ui.ACCENT, this));
+            TextView tt = Ui.text(this, "新手教程", 16, Ui.TEXT, true);
+            TextView td = Ui.text(this, "认识界面、新建工程、写页面、预览调试、打包安装，一步步带你做。",
+                    12, Ui.TEXT2, false);
+            td.setLineSpacing(Ui.dp(this, 3), 1f);
+            td.setPadding(0, Ui.dp(this, 6), 0, 0);
+            tut.addView(tt);
+            tut.addView(td);
+            tut.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    try {
+                        startActivity(new Intent(MainActivity.this, TutorialActivity.class));
+                    } catch (Throwable t) {
+                        toast("教程打不开：" + t.getMessage());
+                    }
+                }
+            });
+            LinearLayout.LayoutParams tlp = Ui.lp(-1, -2);
+            tlp.setMargins(Ui.dp(this, 16), Ui.dp(this, 6), Ui.dp(this, 16), 0);
+            page.addView(tut, tlp);
+        }
 
         noticeBox = Ui.column(this);
         LinearLayout.LayoutParams nlp = Ui.lp(-1, -2);
@@ -1416,6 +1455,29 @@ public class MainActivity extends Activity {
                 box.addView(orbRow);
                 box.addView(Ui.space(this, 0, Ui.dp(this, 10)));
             }
+
+            // 界面模式：新手简化首页 / 老手完整编辑器
+            LinearLayout sk = Ui.row(this);
+            sk.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
+            LinearLayout skText = Ui.column(this);
+            skText.addView(Ui.text(this, "界面模式：" + Skill.name(Skill.get(this)), 14, Ui.TEXT, true));
+            skText.addView(Ui.text(this, "新手用简化首页，老手用完整编辑器；点这里切换", 11, Ui.TEXT3, false));
+            sk.addView(skText, Ui.lp(0, -2, 1));
+            sk.addView(Ui.text(this, "›", 20, Ui.TEXT3, false));
+            sk.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    Ui.choice(MainActivity.this, "选择界面模式", new String[]{"新手", "老手"},
+                            Skill.name(Skill.get(MainActivity.this)), new Ui.OnPick() {
+                        @Override public void onPick(String item) {
+                            Skill.set(MainActivity.this, "老手".equals(item) ? Skill.VETERAN : Skill.NEWBIE);
+                            recreate();
+                        }
+                    });
+                }
+            });
+            box.addView(sk);
+            box.addView(Ui.space(this, 0, Ui.dp(this, 10)));
+
             box.addView(Ui.space(this, 0, Ui.dp(this, 10)));
             Ui.divider(box, this);
             box.addView(Ui.space(this, 0, Ui.dp(this, 12)));

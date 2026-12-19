@@ -5,8 +5,8 @@ android {
     compileSdk 34
     defaultConfig {
         applicationId "top.cosine.shellplaceholder0000000000000000"
-        minSdk 24
-        targetSdk 34
+        minSdk 21
+        targetSdk 28
         versionCode 1
         versionName "COSINE_VERSION"
     }

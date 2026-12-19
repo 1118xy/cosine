@@ -139,9 +139,9 @@ public class ModePickerActivity extends Activity {
 
         h.postDelayed(new Runnable() {
             @Override public void run() {
-                Intent i = new Intent(ModePickerActivity.this, MainActivity.class);
+                // 选完版本，接着选新手/老手
+                Intent i = new Intent(ModePickerActivity.this, SkillPickerActivity.class);
                 i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
-                i.putExtra("mode_just_set", true);
                 startActivity(i);
                 finish();
             }

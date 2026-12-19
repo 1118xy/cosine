@@ -1,23 +1,30 @@
 package top.cosine.editor;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.io.File;
 
 /**
- * 代码片段库：点一下复制，粘到工程里就能跑。
+ * 代码片段库：
+ *  - 点一条：直接生成一个新工程（带独立图标），跳进工程里改；
+ *  - 长按：复制代码 / 下载为文件 / 打包成 ZIP 工程包。
  * 全是手写的、不联网也能用的片段，没有一个依赖 CDN。
  */
 public class SnippetActivity extends Activity {
 
     private static final String[][] HTML = {
-            {"页面骨架", "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n"
-                    + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>标题</title>\n"
+            {"页面骨架", "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head><meta charset=\"utf-8\">\n"
+                    + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>标题</title>\n"
                     + "<style>\n*{box-sizing:border-box}\nbody{margin:0;font-family:system-ui;padding:16px}\n</style>\n"
                     + "</head>\n<body>\n<h1>你好</h1>\n</body>\n</html>"},
             {"居中的卡片", "<div class=\"card\">内容</div>\n<style>\n.card{max-width:320px;margin:60px auto;padding:20px;\n"
@@ -51,35 +58,6 @@ public class SnippetActivity extends Activity {
                     + "padding:14px;text-align:center;background:#fff;border-top:1px solid #e4e8ef}\nbody{padding-bottom:64px}\n</style>"}
     };
 
-    @Override protected void onCreate(Bundle b) {
-        super.onCreate(b);
-        LinearLayout col = Ui.column(this);
-        col.setBackgroundColor(Ui.BG);
-        col.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), 0);
-
-        LinearLayout head = Ui.row(this);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(Ui.text(this, "代码片段", 20, Ui.TEXT, true), Ui.lp(0, -2, 1));
-        View close = Ui.action(this, "关闭", Ui.TEXT2);
-        close.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { finish(); }
-        });
-        head.addView(close);
-        col.addView(head);
-        col.addView(Ui.label(this, "点一条就复制到剪贴板，粘进工程就能跑；条数 " + (HTML.length + 4) + " 条，全部离线。"));
-
-        android.widget.ScrollView sv = new android.widget.ScrollView(this);
-        LinearLayout box = Ui.column(this);
-        sv.addView(box);
-        col.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
-
-        for (final String[] it : HTML) box.addView(row(it[0], it[1], "HTML"));
-        for (final String[] it : CSS) box.addView(row(it[0], it[1], "CSS"));
-        for (final String[] it : JS) box.addView(row(it[0], it[1], "JS"));
-
-        setContentView(col);
-    }
-
     private static final String[][] CSS = {
             {"居中三件套", ".center{display:flex;align-items:center;justify-content:center;min-height:100vh}"},
             {"一行省略号", ".ell{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}"},
@@ -99,7 +77,37 @@ public class SnippetActivity extends Activity {
                     + "catch(e){return false}}"}
     };
 
-    private View row(String title, final String code, String tag) {
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        Ui.loadAccent(this);
+        LinearLayout col = Ui.column(this);
+        col.setBackgroundColor(Ui.BG);
+        col.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), 0);
+
+        LinearLayout head = Ui.row(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(Ui.text(this, "代码片段", 20, Ui.TEXT, true), Ui.lp(0, -2, 1));
+        View close = Ui.action(this, "关闭", Ui.TEXT2);
+        close.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { finish(); }
+        });
+        head.addView(close);
+        col.addView(head);
+        col.addView(Ui.label(this, "点一条直接生成新工程（带独立图标）；长按可复制、下载或打包 ZIP。"));
+
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        LinearLayout box = Ui.column(this);
+        sv.addView(box);
+        col.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
+
+        for (final String[] it : HTML) box.addView(row(it[0], it[1], "HTML"));
+        for (final String[] it : CSS) box.addView(row(it[0], it[1], "CSS"));
+        for (final String[] it : JS) box.addView(row(it[0], it[1], "JS"));
+
+        setContentView(col);
+    }
+
+    private View row(String title, final String code, final String tag) {
         LinearLayout row = Ui.row(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
@@ -118,10 +126,12 @@ public class SnippetActivity extends Activity {
         row.addView(badge);
 
         row.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                cm.setPrimaryClip(ClipData.newPlainText("snippet", code));
-                Ui.toast(SnippetActivity.this, "已复制，去工程里粘贴");
+            @Override public void onClick(View v) { createProject(title, code, tag); }
+        });
+        row.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override public boolean onLongClick(View v) {
+                showActions(title, code, tag);
+                return true;
             }
         });
 
@@ -129,5 +139,102 @@ public class SnippetActivity extends Activity {
         wrap.addView(row);
         wrap.addView(Ui.space(this, 0, Ui.dp(this, 8)));
         return wrap;
+    }
+
+    // ---------------- 动作 ----------------
+
+    private void showActions(final String title, final String code, final String tag) {
+        LinearLayout box = Ui.column(this);
+        box.addView(Ui.text(this, title, 16, Ui.TEXT, true));
+        box.addView(Ui.space(this, 0, Ui.dp(this, 12)));
+
+        String[] items = {"复制代码", "下载为文件", "打包工程 ZIP"};
+        final Dialog[] d = new Dialog[1];
+        for (int i = 0; i < items.length; i++) {
+            final int which = i;
+            TextView t = Ui.text(this, items[i], 14, Ui.TEXT, false);
+            t.setPadding(0, Ui.dp(this, 13), 0, Ui.dp(this, 13));
+            t.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    if (d[0] != null) d[0].dismiss();
+                    if (which == 0) copy(code);
+                    else if (which == 1) download(title, code, tag);
+                    else packZip(title, code, tag);
+                }
+            });
+            box.addView(t);
+        }
+        d[0] = Ui.sheet(this, box);
+        d[0].show();
+    }
+
+    private void copy(String code) {
+        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("snippet", code));
+        Ui.toast(this, "已复制，去工程里粘贴");
+    }
+
+    private String ext(String tag) {
+        return "JS".equals(tag) ? ".js" : "CSS".equals(tag) ? ".css" : ".html";
+    }
+
+    private String wrap(String tag, String code) {
+        if (code.contains("<html") || code.contains("<body")) return code;
+        if ("CSS".equals(tag)) {
+            return "<!DOCTYPE html>\n<html lang=\"zh-CN\"><head><meta charset=\"utf-8\">\n"
+                    + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<style>\n" + code + "\n</style>\n</head><body></body></html>";
+        }
+        if ("JS".equals(tag)) {
+            return "<!DOCTYPE html>\n<html lang=\"zh-CN\"><head><meta charset=\"utf-8\"></head>\n<body>\n"
+                    + "<script>\n" + code + "\n</script>\n</body></html>";
+        }
+        return code;
+    }
+
+    private String uniqueName(String title) {
+        String n = title.trim();
+        if (!Store.nameExists(this, n, null)) return n;
+        for (int i = 1; i < 99; i++) {
+            String candidate = n + "." + i;
+            if (!Store.nameExists(this, candidate, null)) return candidate;
+        }
+        return n + "." + System.currentTimeMillis();
+    }
+
+    private void createProject(String title, String code, String tag) {
+        try {
+            String name = uniqueName(title);
+            String pkg = Store.nextPackage(this);
+            Store.Project p = Store.createFromCode(this, name, pkg, "HTML", wrap(tag, code));
+            Ui.toast(this, "已生成工程：" + name);
+            Intent i = new Intent(this, ProjectActivity.class);
+            i.putExtra("project", p.name);
+            startActivity(i);
+        } catch (Throwable t) {
+            Ui.toast(this, "生成失败：" + t.getMessage());
+        }
+    }
+
+    private void download(String title, String code, String tag) {
+        try {
+            File dir = Store.ensure(Store.activeOutputDir(this));
+            File f = new File(dir, Store.safeName(title) + ext(tag));
+            Store.writeText(f, code);
+            Ui.toast(this, "已下载到 output：" + f.getName());
+        } catch (Throwable t) {
+            Ui.toast(this, "下载失败：" + t.getMessage());
+        }
+    }
+
+    private void packZip(String title, String code, String tag) {
+        try {
+            String name = uniqueName(title);
+            String pkg = Store.nextPackage(this);
+            Store.Project p = Store.createFromCode(this, name, pkg, "HTML", wrap(tag, code));
+            File out = Pack.zip(this, p, name, null);
+            Ui.toast(this, "已打包：" + out.getName());
+        } catch (Throwable t) {
+            Ui.toast(this, "打包失败：" + t.getMessage());
+        }
     }
 }
