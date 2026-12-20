@@ -1263,7 +1263,8 @@ public class MainActivity extends Activity {
         final android.app.Dialog d = Ui.sheet(this, box);
 
         String[] names = {"工具台", "小游戏", "应用管理", "广告拦截", "隐私空间", "权限体检",
-                "代码片段", "作者自创", "工程快照", "建站向导", "HTML Windows 10", "终端命令符"};
+                "代码片段", "作者自创", "工程快照", "建站向导", "HTML Windows 10", "终端命令符",
+                "竖屏视频流", "短剧架"};
         String[] descs = {
                 "装包体检 / 哈希 / 进制颜色 / JSON",
                 "13 个自研小游戏，含 3 个 3D，离线能玩",
@@ -1276,12 +1277,15 @@ public class MainActivity extends Activity {
                 "改之前存一份，改坏了整目录退回去",
                 "五步真建目录、选主色、建第一个工程",
                 "网页画出来的 Win10 桌面，桌面上就是电脑版编辑器",
-                "跑 .sh 脚本、管文件、起小服务；可以 root 执行"
+                "跑 .sh 脚本、管文件、起小服务；可以 root 执行",
+                "本地视频上下滑连播，赞 / 藏 / 备注 / 倍速 / 静音，离线续播",
+                "按文件夹分集，续播 + 自动下一集，只播本机已存视频"
         };
         final Class<?>[] targets = {ToolsActivity.class, GamesActivity.class,
                 AppManagerActivity.class, AdBlockActivity.class, VaultActivity.class, PermActivity.class,
                 SnippetActivity.class, SelfMadeActivity.class, SnapshotActivity.class, WizardActivity.class,
-                Win10Activity.class, TerminalActivity.class};
+                Win10Activity.class, TerminalActivity.class,
+                FeedActivity.class, DramaActivity.class};
 
         for (int i = 0; i < names.length; i++) {
             LinearLayout row = Ui.row(this);

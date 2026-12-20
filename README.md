@@ -2,7 +2,7 @@
 
 一个在手机上写 HTML、就能打包成安卓安装包的编辑器。纯 Android framework Java 编写，不依赖 AndroidX。
 
-当前版本 **1.40.0**（versionCode 55），最低支持安卓 5.0（API 21）。
+当前版本 **1.41.0**（versionCode 56），最低支持安卓 5.0（API 21）。
 
 五个版本共用同一套源码，用 Gradle flavor 出包：
 
@@ -29,6 +29,8 @@
 - 终端隐藏彩蛋：matrix / party / cosine 等指令
 - 打包前安全体检：本地规则扫描，结构/内容/分工/安全/体积五维共十星打分，工程与源码分别评
 - 操作记录本：新建/导入/模板/编辑/网页/预览/打包/体检/下载/分享/快照全动作时间线，含时间、路径与评分关联
+- 离线竖屏视频流：只播手机已存视频，上下滑切条、赞藏备注、倍速静音、进度记忆，全程不联网
+- 本地短剧架：按文件夹分集整理本机短剧，集数排序、分集连播、顶部「继续看」定位上次剧集
 
 ## 目录结构
 
@@ -50,6 +52,8 @@ app/src/main/java/top/cosine/editor/
   MediaViewActivity.java 视频预览与投屏
   StudioActivity.java    创作台（音频 / 图片 / 视频 / 文字）
   Journal.java           操作记录本数据模型与本地存储
+  FeedActivity.java      离线竖屏视频流（本地视频、赞藏备注、倍速续播）
+  DramaActivity.java     本地短剧架（文件夹分集、连播、继续看）
   JournalActivity.java   记录本时间线页面
   Scan.java              打包前安全体检与十星评分
   Achieve.java           成就徽章与连续打卡

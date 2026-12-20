@@ -30,6 +30,10 @@ public final class Journal {
     public static final String ACT_DOWNLOAD = "下载";
     public static final String ACT_SHARE    = "分享";
     public static final String ACT_SNAPSHOT = "快照";
+    public static final String ACT_VIDEO    = "浏览视频";
+    public static final String ACT_LIKE     = "点赞";
+    public static final String ACT_FAV      = "收藏";
+    public static final String ACT_DRAMA    = "看短剧";
 
     private Journal() {}
 
