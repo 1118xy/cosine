@@ -2,15 +2,17 @@
 
 一个在手机上写 HTML、就能打包成安卓安装包的编辑器。纯 Android framework Java 编写，不依赖 AndroidX。
 
-当前版本 **1.22.0**，最低支持安卓 8.0（API 26）。
+当前版本 **1.39.0**（versionCode 54），最低支持安卓 5.0（API 21）。
 
-三个版本共用同一套源码，用 Gradle flavor 出包：
+五个版本共用同一套源码，用 Gradle flavor 出包，包名互不相同可同装：
 
 | flavor | 包名 | 桌面名字 | 差异 |
 |---|---|---|---|
 | normal | top.cosine.editor | cosine | 功能全开 |
 | opt | top.cosine.editor.opt | cosine 优化版 | 只留编辑、预览、保存、打包 |
 | hard | top.cosine.editor.hard | cosine 高难版 | 全开 + 创作台手写 ffmpeg 参数 |
+| wifi | top.cosine.editor.wifi | cosine WIFI 版 | 编程功能 + 网络 / 蓝牙 / 局域网互传 |
+| full | top.cosine.editor.full | cosine 全面版 | 一个包装五种模式，随时切换 |
 
 ## 能做什么
 
@@ -60,6 +62,13 @@ gradle :app:assembleRelease --offline
 签名见仓库外的文档，证书不进仓库。
 
 ## 下载
+
+## 在线更新数据库
+
+版本中心（在线，含 1.0.0–1.39.0 全部更新说明、最新安装包与完整包下载、版本比对）：
+
+https://1118xy.github.io/cosine/
+
 
 最新发布：[GitHub Releases](https://github.com/1118xy/cosine/releases) ｜ [Gitee Releases](https://gitee.com/xyxhtjdghsioks/cosine/releases)
 
