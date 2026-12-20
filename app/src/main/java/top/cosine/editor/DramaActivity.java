@@ -165,15 +165,21 @@ public class DramaActivity extends Activity {
         for (final File dir : series) {
             final List<File> eps = episodes(dir);
             int watched = 0;
-            for (File e : eps) if (savedPos(e.getAbsolutePath()) > 0) watched++;
+            int lastEp = -1;
+            long lastPos = 0;
+            for (int i = 0; i < eps.size(); i++) {
+                long pos = savedPos(eps.get(i).getAbsolutePath());
+                if (pos > 0) { watched++; if (pos > lastPos) { lastPos = pos; lastEp = i; } }
+            }
             LinearLayout row = Ui.row(this);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
             row.setBackground(Ui.roundRect(Ui.SURFACE2, 12, Ui.STROKE, this));
             LinearLayout col = Ui.column(this);
             col.addView(Ui.text(this, dir.getName(), 14, Ui.TEXT, true));
-            TextView ds = Ui.text(this, "共 " + eps.size() + " 集 · 已看 " + watched + " 集",
-                    11, Ui.TEXT3, false);
+            String dsText = "共 " + eps.size() + " 集 · 已看 " + watched + " 集";
+            if (lastEp >= 0) dsText += " · 看到第 " + (lastEp + 1) + " 集";
+            TextView ds = Ui.text(this, dsText, 11, Ui.TEXT3, false);
             ds.setPadding(0, Ui.dp(this, 3), 0, 0);
             col.addView(ds);
             row.addView(col, Ui.lp(0, -2, 1f));

@@ -18,6 +18,7 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -31,6 +32,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -42,7 +44,7 @@ import java.util.Set;
  *  - 上下滑动切上一条 / 下一条，自动连播；点一下暂停 / 继续
  *  - 点赞、收藏、本地备注、系统分享（本机文件）
  *  - 倍速（0.75 / 1 / 1.25 / 1.5 / 2）、静音切换、进度拖动、续播位置记忆
- *  - 赞 / 藏 / 备注 / 进度 / 历史全部存在本机 feed.json，不上传
+ *  - 按来源文件夹分类筛选；赞 / 藏 / 备注 / 进度 / 历史全部存在本机 feed.json，不上传
  *
  * 额外传一个文件夹（EXTRA_DIR）时，列表就只放这个文件夹里的视频，用作短剧分集播放。
  */
@@ -55,11 +57,13 @@ public class FeedActivity extends Activity {
     private int speedIdx = 1;
 
     private final Handler h = new Handler(Looper.getMainLooper());
-    private final List<File> videos = new ArrayList<File>();
+    private final List<File> all = new ArrayList<File>();      // 扫描到的全部本地视频
+    private final List<File> list = new ArrayList<File>();     // 当前分类下的列表
+    private String category = "全部";
     private int index = 0;
     private boolean prepared = false;
     private boolean muted = false;
-    private boolean overlayVisible = true;
+    private int errStreak = 0;
     private MediaPlayer preparedMp;
 
     private VideoView vv;
@@ -67,12 +71,13 @@ public class FeedActivity extends Activity {
     private SeekBar bar;
     private TextView[] railIcon = new TextView[6];
     private LinearLayout[] railWrap = new LinearLayout[6];
-    private LinearLayout rail, bottomPanel, topBar;
+    private LinearLayout rail, bottomPanel, topBar, chipRow;
     private GestureDetector gesture;
 
     private JSONObject state;
     private File stateFile;
     private String dirMode;
+    private long lastSaveTick = 0;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -136,6 +141,10 @@ public class FeedActivity extends Activity {
         } catch (Throwable ignored) { }
     }
 
+    private void clearPos(String path) {
+        try { bag("pos").remove(path); saveState(); } catch (Throwable ignored) { }
+    }
+
     private String getNote(String path) {
         try { return bag("notes").optString(path, ""); } catch (Throwable t) { return ""; }
     }
@@ -159,7 +168,7 @@ public class FeedActivity extends Activity {
         } catch (Throwable ignored) { }
     }
 
-    // ---------------- 扫描 ----------------
+    // ---------------- 扫描与分类 ----------------
 
     private void ensurePermissionAndScan() {
         if (Build.VERSION.SDK_INT >= 23) {
@@ -205,7 +214,8 @@ public class FeedActivity extends Activity {
         Cursor c = null;
         try {
             c = getContentResolver().query(MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-                    new String[]{"_data"}, null, null, null);
+                    new String[]{"_data"}, null, null,
+                    MediaStore.Video.Media.DATE_ADDED + " DESC");
             if (c != null) {
                 int col = c.getColumnIndex("_data");
                 while (c.moveToNext()) {
@@ -250,19 +260,86 @@ public class FeedActivity extends Activity {
                 || s.endsWith(".mov") || s.endsWith(".ts") || s.endsWith(".flv");
     }
 
+    /** 来源分类：取上一级文件夹名，常见目录给中文名；短剧分集模式固定为「短剧」。 */
+    private String categoryOf(File f) {
+        if (dirMode != null && dirMode.trim().length() > 0) return "短剧";
+        File parent = f.getParentFile();
+        String dir = parent == null ? "" : parent.getName().toLowerCase(Locale.ROOT);
+        if (dir.contains("dcim")) return "相机";
+        if (dir.contains("movies") || dir.contains("movie")) return "影片";
+        if (dir.contains("download")) return "下载";
+        if (dir.contains("cosine")) return "我的";
+        return parent == null ? "其他" : parent.getName();
+    }
+
     private void applyList(List<File> found) {
-        videos.clear();
-        videos.addAll(found);
-        int start = getIntent().getIntExtra(EXTRA_INDEX, 0);
-        if (start < 0 || start >= videos.size()) start = 0;
-        index = videos.isEmpty() ? -1 : start;
+        all.clear();
+        all.addAll(found);
+        buildChips();
+        applyFilter(category);
+    }
+
+    private void applyFilter(String cat) {
+        category = cat;
+        list.clear();
+        for (File f : all) if ("全部".equals(cat) || categoryOf(f).equals(cat)) list.add(f);
+
+        int start = getIntent().getIntExtra(EXTRA_INDEX, -1);
+        if (start < 0 || start >= list.size()) start = resumeIndex();
+        index = list.isEmpty() ? -1 : start;
         refreshEmpty();
-        if (!videos.isEmpty()) playAt(index);
+        refreshChips();
+        if (!list.isEmpty()) playAt(index);
+    }
+
+    /** 全局模式下，优先续播历史里最近看过、且当前列表还存在的那一条。 */
+    private int resumeIndex() {
+        try {
+            JSONArray hist = state.optJSONArray("history");
+            if (hist != null) {
+                for (int i = 0; i < hist.length(); i++) {
+                    String p = hist.optString(i);
+                    for (int j = 0; j < list.size(); j++) {
+                        if (list.get(j).getAbsolutePath().equals(p)) return j;
+                    }
+                }
+            }
+        } catch (Throwable ignored) { }
+        return 0;
+    }
+
+    private void buildChips() {
+        chipRow.removeAllViews();
+        if (dirMode != null && dirMode.trim().length() > 0) { chipRow.setVisibility(View.GONE); return; }
+        Set<String> cats = new LinkedHashSet<String>();
+        cats.add("全部");
+        for (File f : all) cats.add(categoryOf(f));
+        chipRow.setVisibility(cats.size() <= 1 ? View.GONE : View.VISIBLE);
+        for (final String c : cats) {
+            TextView chip = Ui.text(this, c, 12, Ui.TEXT, false);
+            chip.setPadding(Ui.dp(this, 12), Ui.dp(this, 7), Ui.dp(this, 12), Ui.dp(this, 7));
+            chip.setGravity(Gravity.CENTER);
+            chip.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { applyFilter(c); }
+            });
+            chipRow.addView(chip);
+            LinearLayout.LayoutParams clp = (LinearLayout.LayoutParams) chip.getLayoutParams();
+            clp.rightMargin = Ui.dp(this, 8);
+        }
+    }
+
+    private void refreshChips() {
+        for (int i = 0; i < chipRow.getChildCount(); i++) {
+            TextView chip = (TextView) chipRow.getChildAt(i);
+            boolean on = chip.getText().toString().equals(category);
+            chip.setBackground(Ui.roundRect(on ? Ui.ACCENT : Ui.SURFACE2, 16, Ui.STROKE, this));
+            chip.setTextColor(on ? 0xFFFFFFFF : Ui.TEXT);
+        }
     }
 
     private void refreshEmpty() {
         if (emptyHint == null) return;
-        if (videos.isEmpty()) {
+        if (list.isEmpty()) {
             emptyHint.setVisibility(View.VISIBLE);
             vv.setVisibility(View.GONE);
             rail.setVisibility(View.GONE);
@@ -299,6 +376,17 @@ public class FeedActivity extends Activity {
         tc.addView(sub);
         topBar.addView(back);
         topBar.addView(tc, Ui.lp(0, -2, 1));
+
+        // 分类 chips（横向可滑）
+        HorizontalScrollView hs = new HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        LinearLayout inner = Ui.row(this);
+        hs.addView(inner);
+        chipRow = inner;
+        FrameLayout.LayoutParams chipLp = new FrameLayout.LayoutParams(-1, -2);
+        chipLp.gravity = Gravity.TOP;
+        chipLp.topMargin = Ui.dp(this, 56);
+        root.addView(hs, chipLp);
 
         // 底部面板
         bottomPanel = Ui.column(this);
@@ -394,17 +482,19 @@ public class FeedActivity extends Activity {
 
     // ---------------- 播放 ----------------
 
-    private File current() { return index >= 0 && index < videos.size() ? videos.get(index) : null; }
+    private File current() { return index >= 0 && index < list.size() ? list.get(index) : null; }
 
     private void playAt(int i) {
-        if (videos.isEmpty()) return;
-        index = (i + videos.size()) % videos.size();
+        if (list.isEmpty()) return;
+        index = (i + list.size()) % list.size();
         File f = current();
         stopAll();
         prepared = false;
         preparedMp = null;
+        errStreak = 0;
+        lastSaveTick = 0;
         title.setText(f.getName());
-        sub.setText((index + 1) + " / " + videos.size() + "　" + Dl.size(f.length()));
+        sub.setText((index + 1) + " / " + list.size() + "　" + Dl.size(f.length()) + "　" + categoryOf(f));
         refreshRail();
         pushHistory(f.getAbsolutePath());
         Journal.log(this, dirMode != null ? Journal.ACT_DRAMA : Journal.ACT_VIDEO,
@@ -415,6 +505,7 @@ public class FeedActivity extends Activity {
                 @Override public void onPrepared(MediaPlayer m) {
                     prepared = true;
                     preparedMp = m;
+                    errStreak = 0;
                     m.setLooping(false);
                     applySpeed(m);
                     applyVolume(m);
@@ -429,7 +520,11 @@ public class FeedActivity extends Activity {
             });
             vv.setOnErrorListener(new MediaPlayer.OnErrorListener() {
                 @Override public boolean onError(MediaPlayer m, int w, int e2) {
+                    errStreak++;
                     Ui.toast(FeedActivity.this, "这条视频放不了（编码不支持）");
+                    if (errStreak < 3 && list.size() > 1) h.postDelayed(new Runnable() {
+                        @Override public void run() { step(1); }
+                    }, 350);
                     return true;
                 }
             });
@@ -568,18 +663,20 @@ public class FeedActivity extends Activity {
     }
 
     private void step(int d) {
-        if (videos.isEmpty()) return;
+        if (list.isEmpty()) return;
         playAt(index + d);
     }
 
     private void onEnded() {
-        if (index + 1 < videos.size()) playAt(index + 1);
+        File f = current();
+        if (f != null) clearPos(f.getAbsolutePath());
+        if (index + 1 < list.size()) playAt(index + 1);
         else playAt(0);
     }
 
     private void tick() {
         h.removeCallbacks(tk);
-        h.postDelayed(tk, 150);
+        h.postDelayed(tk, 300);
     }
 
     private final Runnable tk = new Runnable() {
@@ -592,7 +689,13 @@ public class FeedActivity extends Activity {
                     total.setText(fmt(d));
                 }
                 cur.setText(fmt(p));
-                if (playing()) h.postDelayed(this, 250);
+                // 每约 3 秒落一次进度，避免被杀进程后从头再来
+                if (p - lastSaveTick > 3000) {
+                    lastSaveTick = p;
+                    File f = current();
+                    if (f != null) putPos(f.getAbsolutePath(), p);
+                }
+                if (playing()) h.postDelayed(this, 300);
             } catch (Throwable ignored) { }
         }
     };
@@ -613,7 +716,8 @@ public class FeedActivity extends Activity {
         super.onPause();
         try {
             File f = current();
-            if (f != null) putPos(f.getAbsolutePath(), playing() ? position() : 0);
+            // 无论正在播放还是已暂停，都保存当前位置，避免退出时把续播点清掉
+            if (f != null) putPos(f.getAbsolutePath(), position());
             if (playing()) vv.pause();
         } catch (Throwable ignored) { }
     }
