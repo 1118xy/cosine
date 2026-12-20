@@ -99,10 +99,120 @@ public final class Pack {
         }
     }
 
+    // ---------------- 电脑版（给 Windows 用的文件夹） ----------------
+
+    /**
+     * 输出「电脑版」：一个文件夹，双击 启动.bat 就能在电脑浏览器里跑这个应用，
+     * 双击 安装.cmd 会把整个文件夹装到 %LOCALAPPDATA%，并在桌面生成快捷方式。
+     *
+     * 为什么不直接给 .exe：那需要 Windows 编译器（mingw/NSIS），这台机器上没有，
+     * 硬造出来的 exe 双击很可能被系统拦或者干脆跑不起来。所以给的是
+     * 「浏览器套壳 + 安装脚本」这一套，Windows 上真的能用，也不会误报。
+     */
+    public static File desktop(Context c, Store.Project p, String appName, Progress cb) throws Exception {
+        File outDir = Store.ensure(Store.activeOutputDir(c));
+        String label = appName == null || appName.trim().isEmpty() ? p.name : appName.trim();
+        File dir = new File(outDir, Store.safeName(label) + "-电脑版");
+        Store.deleteRec(dir);
+        Store.ensure(dir);
+
+        List<File> files = new ArrayList<File>();
+        collect(p.dir, files);
+        int total = Math.max(1, files.size());
+        int done = 0;
+        for (File f : files) {
+            String rel = p.dir.toURI().relativize(f.toURI()).getPath();
+            done++;
+            if (rel.equals("project.json") || rel.equals("cosine01.png")) continue;
+            File dst = new File(dir, rel);
+            File parent = dst.getParentFile();
+            if (parent != null) Store.ensure(parent);
+            Store.copy(f, dst);
+            if (cb != null) cb.onProgress(8 + done * 70 / total, "正在写入 " + rel);
+        }
+
+        if (cb != null) cb.onProgress(82, "正在生成启动脚本");
+        try {
+            String main = Store.readText(p.entryFile());
+            if (main != null) Store.writeText(new File(dir, "index.html"), main);
+        } catch (Exception ignored) { }
+
+        // 启动.bat：双击直接用默认浏览器打开 index.html
+        String bat = "@echo off\r\n"
+                + "cd /d \"%~dp0\"\r\n"
+                + "start \"\" \"%~dp0index.html\"\r\n";
+        writeBytes(new File(dir, "启动.bat"), bat.getBytes("GBK"));
+
+        // 安装.cmd：拷到 %LOCALAPPDATA%，桌面建快捷方式
+        String cmd = "@echo off\r\ntitle 安装 " + label + "\r\n"
+                + "setlocal\r\n"
+                + "for %%I in (\"%~dp0.\") do set \"APP=%%~nxI\"\r\n"
+                + "set \"DEST=%LOCALAPPDATA%\\%APP%\"\r\n"
+                + "echo 正在安装到 \"%DEST%\" ...\r\n"
+                + "if not exist \"%DEST%\" mkdir \"%DEST%\"\r\n"
+                + "xcopy \"%~dp0*.*\" \"%DEST%\\\" /E /I /Y >nul\r\n"
+                + "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$ws=New-Object -ComObject WScript.Shell;"
+                + "$lnk=$ws.CreateShortcut([Environment]::GetFolderPath('Desktop')+'\\'+'%APP%'+'.lnk');"
+                + "$lnk.TargetPath='%DEST%\\index.html';$lnk.Save()\"\r\n"
+                + "echo.\r\necho 装好了：桌面上已经有一个「%APP%」的快捷方式，双击就能打开。\r\n"
+                + "echo 想卸载：把 \"%DEST%\" 这个文件夹删掉，再把桌面的快捷方式删掉就行。\r\n"
+                + "pause\r\n";
+        writeBytes(new File(dir, "安装.cmd"), cmd.getBytes("GBK"));
+
+        String readme = "cosine 电脑版 · " + label + "\r\n"
+                + "================================\r\n\r\n"
+                + "1. 双击「启动.bat」：用电脑浏览器打开这个应用，什么都不用装。\r\n"
+                + "2. 双击「安装.cmd」：装到本机（%LOCALAPPDATA%），桌面自动生成快捷方式。\r\n"
+                + "3. index.html 是入口页，其它文件都是它要用到的，别单独删。\r\n\r\n"
+                + "说明：这一版是「网页应用 + 启动脚本」的形式，不是原生 exe。\r\n"
+                + "为什么不做 exe：做出原生 exe 需要 Windows 编译器，手机上没有；\r\n"
+                + "强行塞一个不知道能不能跑的 exe 反而更坑。这个形式在 Windows 上\r\n"
+                + "双击就能用，Win7 / Win10 / Win11 都支持。\r\n";
+        writeBytes(new File(dir, "说明.txt"), ("\ufeff" + readme).getBytes("UTF-8"));
+
+        if (cb != null) cb.onProgress(100, "电脑版已生成");
+        return dir;
+    }
+
+    /** 输出一个 .sh：在终端命令符里打开工程目录，方便自己敲命令。 */
+    public static File script(Context c, Store.Project p, String appName, Progress cb) throws Exception {
+        File outDir = Store.ensure(Store.activeOutputDir(c));
+        String label = appName == null || appName.trim().isEmpty() ? p.name : appName.trim();
+        File out = new File(outDir, Store.safeName(label) + "-启动.sh");
+        String body = "#!/system/bin/sh\n"
+                + "# cosine 生成：这个脚本只做两件事——进到工程目录、把文件列出来\n"
+                + "# 想跑什么都行，但删东西之前想清楚，手机上的终端没有回收站\n"
+                + "cd \"" + p.dir.getAbsolutePath() + "\" || exit 1\n"
+                + "echo 当前目录：$(pwd)\n"
+                + "echo ---------- 文件 ----------\n"
+                + "ls -l\n"
+                + "echo ----------------------------\n"
+                + "echo 入口文件：" + (p.mainFile() == null ? "无" : p.mainFile().getName()) + "\n";
+        Store.writeText(out, body);
+        if (cb != null) cb.onProgress(100, "脚本已生成");
+        return out;
+    }
+
+    private static void writeBytes(File f, byte[] b) throws Exception {
+        FileOutputStream o = new FileOutputStream(f);
+        try { o.write(b); } finally { o.close(); }
+    }
+
     // ---------------- APK ----------------
 
     public static File apk(Context c, Store.Project p, String appName, File iconFile, File keyFile,
                           String versionName, int versionCode, Progress cb) throws Exception {
+        return apk(c, p, appName, iconFile, keyFile, versionName, versionCode, null, false, cb);
+    }
+
+    /**
+     * @param perms  要写进清单的权限（勾了哪些写哪些）；null 表示不动
+     * @param legacy 兼容老机型：把壳里的 minSdk 改成 21、targetSdk 改成 28
+     *               （壳原本是 minSdk 24，安卓 5/6 的机器根本装不上）
+     */
+    public static File apk(Context c, Store.Project p, String appName, File iconFile, File keyFile,
+                          String versionName, int versionCode, List<String> perms, boolean legacy,
+                          Progress cb) throws Exception {
         File template = new File(c.getCacheDir(), "shell-template.apk");
         copyAsset(c, "shell.apk", template);
 
@@ -150,6 +260,15 @@ public final class Pack {
                     bytes = patchXml(bytes, TPL_LABEL_PREFIX, label);
                     bytes = patchXml(bytes, "COSINE_VERSION", versionName == null ? "1.0.0" : versionName);
                     patchVersionCode(bytes, versionCode);
+                    if (legacy) patchSdk(bytes, 21, 28);
+                    // 勾选的权限真正写进清单；写不进去（清单结构不认识）就明说，别假装成功
+                    if (perms != null && !perms.isEmpty()) {
+                        try {
+                            bytes = Axm.addPermissions(bytes, perms);
+                        } catch (Throwable t) {
+                            throw new Exception("权限写入失败：" + t.getMessage());
+                        }
+                    }
                     manifestOut = bytes;
                 } else if (name.equals("resources.arsc")) {
                     bytes = patchArsc(bytes, pkg);
@@ -247,14 +366,15 @@ public final class Pack {
 
         // 签名方案逐级降级：不同 ROM 上 apksig 的表现不一样，
         // 任何一套方案成功就算成功，全部失败才把每一步的错误一起抛出来。
+        // 顺序有讲究：安卓 5/6 只认 v1，安卓 7 起才认 v2，所以每一套都必须带 v1，
+        // 绝不允许出现 v2-only 的包——那种包在安卓 6.0 上会直接「应用未安装」。
         boolean[][] plans = {
-                {false, true, true},
-                {true, false, false},
                 {true, true, false},
-                {false, true, false},
-                {true, true, true}
+                {true, false, false},
+                {true, true, true},
+                {true, false, true}
         };
-        String[] names = {"v2+v3", "v1", "v1+v2", "v2", "v1+v2+v3"};
+        String[] names = {"v1+v2", "v1", "v1+v2+v3", "v1+v3"};
         StringBuilder err = new StringBuilder();
         for (int i = 0; i < plans.length; i++) {
             try {
@@ -453,6 +573,40 @@ public final class Pack {
         }
     }
 
+    /** 从二进制清单读 minSdk / targetSdk，读不到返回 -1。 */
+    private static int[] sdkVersions(byte[] data) {
+        int offset = 8;
+        int[] resMap = null;
+        int min = -1, target = -1;
+        while (offset + 8 <= data.length) {
+            int type = u16(data, offset);
+            int headerSize = u16(data, offset + 2);
+            int size = u32(data, offset + 4);
+            if (size <= 0 || offset + size > data.length) break;
+            if (type == 0x0180) {
+                int count = (size - 8) / 4;
+                resMap = new int[count];
+                for (int i = 0; i < count; i++) resMap[i] = u32(data, offset + 8 + i * 4);
+            } else if (type == 0x0102 && resMap != null && headerSize >= 16) {
+                int attrStart = u16(data, offset + headerSize + 8);
+                int attrSize = u16(data, offset + headerSize + 10);
+                int attrCount = u16(data, offset + headerSize + 12);
+                int base = offset + headerSize + attrStart;
+                for (int i = 0; i < attrCount; i++) {
+                    int a = base + i * attrSize;
+                    if (a + 20 > data.length) break;
+                    int nameIdx = u32(data, a + 4);
+                    int resId = (nameIdx >= 0 && nameIdx < resMap.length) ? resMap[nameIdx] : 0;
+                    int v = u32(data, a + 16);
+                    if (resId == 0x0101020c) min = v;
+                    else if (resId == 0x01010270) target = v;
+                }
+            }
+            offset += size;
+        }
+        return new int[]{min, target};
+    }
+
     private static boolean xmlContains(byte[] data, String target) throws Exception {
         int offset = 8;
         while (offset + 8 <= data.length) {
@@ -499,6 +653,48 @@ public final class Pack {
     }
 
     // ---------------- 二进制清单改写 ----------------
+
+    /**
+     * 改清单里的 minSdk / targetSdk。
+     *
+     * 内置壳原本写的是 minSdk 24，等于安卓 5/6/7.0 的机器一律「应用未安装」，
+     * 这是老机型装不上最硬的一条原因。这里把下限降到 21（安卓 5.0），
+     * targetSdk 降到 28：29 以后的分区存储、通知权限那些限制会让老 ROM 更别扭。
+     */
+    private static void patchSdk(byte[] data, int minSdk, int targetSdk) {
+        int offset = 8;
+        int[] resMap = null;
+        while (offset + 8 <= data.length) {
+            int type = u16(data, offset);
+            int headerSize = u16(data, offset + 2);
+            int size = u32(data, offset + 4);
+            if (size <= 0 || offset + size > data.length) break;
+            if (type == 0x0180) {
+                int count = (size - 8) / 4;
+                resMap = new int[count];
+                for (int i = 0; i < count; i++) resMap[i] = u32(data, offset + 8 + i * 4);
+            } else if (type == 0x0102 && resMap != null && headerSize >= 16) {
+                int attrStart = u16(data, offset + headerSize + 8);
+                int attrSize = u16(data, offset + headerSize + 10);
+                int attrCount = u16(data, offset + headerSize + 12);
+                int base = offset + headerSize + attrStart;
+                for (int i = 0; i < attrCount; i++) {
+                    int a = base + i * attrSize;
+                    if (a + 20 > data.length) break;
+                    int nameIdx = u32(data, a + 4);
+                    int resId = (nameIdx >= 0 && nameIdx < resMap.length) ? resMap[nameIdx] : 0;
+                    int v = resId == 0x0101020c ? minSdk : (resId == 0x01010270 ? targetSdk : 0);
+                    if (v > 0) {
+                        data[a + 16] = (byte) (v & 0xFF);
+                        data[a + 17] = (byte) ((v >> 8) & 0xFF);
+                        data[a + 18] = (byte) ((v >> 16) & 0xFF);
+                        data[a + 19] = (byte) ((v >> 24) & 0xFF);
+                    }
+                }
+            }
+            offset += size;
+        }
+    }
 
     private static byte[] patchXml(byte[] data, String prefix, String value) throws Exception {
         int offset = 8;
@@ -660,6 +856,17 @@ public final class Pack {
             if (dataOff % 4 != 0) return "自检失败：resources.arsc 未 4 字节对齐";
             sb.append("结构正常：资源表未压缩、4 字节对齐（偏移 ").append(dataOff).append("）");
             sb.append("\n").append(signatureReport(apk));
+            try {
+                ZipFile zf = new ZipFile(apk);
+                byte[] man = readAll(zf.getInputStream(zf.getEntry("AndroidManifest.xml")));
+                zf.close();
+                int[] sd = sdkVersions(man);
+                sb.append("\nminSdk=").append(sd[0] < 0 ? "?" : sd[0])
+                  .append(" / targetSdk=").append(sd[1] < 0 ? "?" : sd[1]);
+                if (sd[0] > 23) {
+                    sb.append("\n⚠ 安卓 6.0 及以下装不上：打包时勾选「兼容安卓 5/6 老机型」");
+                }
+            } catch (Throwable ignored) { }
             android.content.pm.PackageInfo pi = c.getPackageManager()
                     .getPackageArchiveInfo(apk.getAbsolutePath(), 0);
             if (pi == null) {
@@ -680,9 +887,13 @@ public final class Pack {
             com.android.apksig.ApkVerifier.Result r =
                     new com.android.apksig.ApkVerifier.Builder(apk).build().verify();
             if (r.isVerified()) {
-                return "签名有效：v1=" + r.isVerifiedUsingV1Scheme()
+                String s = "签名有效：v1=" + r.isVerifiedUsingV1Scheme()
                         + " v2=" + r.isVerifiedUsingV2Scheme()
                         + " v3=" + r.isVerifiedUsingV3Scheme();
+                if (!r.isVerifiedUsingV1Scheme()) {
+                    s += "\n⚠ 缺少 v1 签名：安卓 5/6 不认 v2/v3，老机型会装不上";
+                }
+                return s;
             }
             java.util.List<com.android.apksig.ApkVerifier.IssueWithParams> errs = r.getErrors();
             String first = (errs == null || errs.isEmpty()) ? "未知原因" : errs.get(0).toString();

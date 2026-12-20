@@ -126,6 +126,18 @@ public class StudioActivity extends Activity implements MediaCore.UiCb {
             tabRow.addView(t, lp);
         }
         root.addView(tabRow);
+
+        // 安卓 5 / 6 没有 ffmpeg 引擎，一进来就把话说明白，别让用户以为是自己的文件坏了
+        String note = Compat.featureNote();
+        if (note != null) {
+            TextView warn = Ui.text(this, note, 11, 0xFF8A6D1F, false);
+            warn.setLineSpacing(Ui.dp(this, 2), 1f);
+            warn.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8));
+            warn.setBackground(Ui.roundRect(0xFFFFF6DC, 8, 0xFFF0DFAE, this));
+            LinearLayout.LayoutParams wlp = Ui.lp(-1, -2);
+            wlp.setMargins(Ui.dp(this, 12), 0, Ui.dp(this, 12), Ui.dp(this, 6));
+            root.addView(warn, wlp);
+        }
         Ui.divider(root, this);
 
         // 内容
@@ -1216,6 +1228,8 @@ public class StudioActivity extends Activity implements MediaCore.UiCb {
                 sb.append("上次报错：").append(last.isEmpty() ? "无" : last).append("\n\n");
                 String ver = "未知";
                 try {
+                    if (!Compat.FFMPEG) throw new Throwable("本机 " + android.os.Build.VERSION.SDK_INT
+                            + " 低于 24，引擎不支持");
                     com.arthenica.ffmpegkit.FFmpegSession se =
                             com.arthenica.ffmpegkit.FFmpegKit.execute("-version");
                     String logText = se.getOutput() == null ? "" : se.getOutput();

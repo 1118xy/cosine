@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:,">
+<title>3D 井字棋</title>
+</head>
+<body>
+<div id="app"><div id="hud"></div><div id="ov"></div></div>
+<script src="../engine/three.min.js"></script>
+<script src="../engine/core.js"></script>
+<script>
+G.setup({ bg: 0x111827, shadow: false, button: false, tapAction: false, touch: 'none' });
+const cam = G.camera;
+G.portraitFit([0, 11, 9.5], [0, 0, 0]);
+
+const CS = 2.4;
+const ray = new THREE.Raycaster();
+const ptr = new THREE.Vector2();
+const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const hitPt = new THREE.Vector3();
+
+let S;
+let statX = 0, statO = 0, statD = 0;
+
+function cellPos(i) {
+  return { x: (i % 3 - 1) * CS, z: (Math.floor(i / 3) - 1) * CS };
+}
+
+function addPiece(world, i, who) {
+  const p = cellPos(i);
+  const g = new THREE.Group();
+  if (who === 'X') {
+    const c = 0xf87171;
+    const b1 = G.box(0.26, 0.26, 1.55, c, 0, 0.3, 0);
+    b1.rotation.y = Math.PI / 4;
+    const b2 = G.box(0.26, 0.26, 1.55, c, 0, 0.3, 0);
+    b2.rotation.y = -Math.PI / 4;
+    g.add(b1, b2);
+  } else {
+    const t = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.13, 8, 22),
+      new THREE.MeshLambertMaterial({ color: 0x60a5fa }));
+    t.rotation.x = -Math.PI / 2;
+    t.position.y = 0.3;
+    g.add(t);
+  }
+  g.position.set(p.x, 0, p.z);
+  g.scale.setScalar(0.01);
+  g.userData.grow = 0;
+  world.add(g);
+  S.pieces.push(g);
+}
+
+const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+
+function winner(b) {
+  for (let i = 0; i < LINES.length; i++) {
+    const l = LINES[i];
+    if (b[l[0]] && b[l[0]] === b[l[1]] && b[l[1]] === b[l[2]]) return { who: b[l[0]], line: l };
+  }
+  return b.indexOf('') === -1 ? { who: 'draw' } : null;
+}
+
+function bestMove(b, me) {
+  function mm(board, player) {
+    const w = winner(board);
+    if (w) return w.who === me ? 10 : w.who === 'draw' ? 0 : -10;
+    let best = player === me ? -Infinity : Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (board[i]) continue;
+      board[i] = player;
+      const v = mm(board, player === 'X' ? 'O' : 'X');
+      board[i] = '';
+      best = player === me ? Math.max(best, v) : Math.min(best, v);
+    }
+    return best;
+  }
+  let bestV = -Infinity, move = -1;
+  for (let i = 0; i < 9; i++) {
+    if (b[i]) continue;
+    b[i] = me;
+    const v = mm(b, me === 'X' ? 'O' : 'X');
+    b[i] = '';
+    if (v > bestV) { bestV = v; move = i; }
+  }
+  return move;
+}
+
+G.start(function (world) {
+  // 底板
+  const base = G.box(CS * 3 + 1, 0.5, CS * 3 + 1, 0x1e293b, 0, -0.26, 0);
+  world.add(base);
+  for (let i = 0; i < 9; i++) {
+    const p = cellPos(i);
+    world.add(G.box(CS - 0.16, 0.12, CS - 0.16, (i + Math.floor(i / 3)) % 2 ? 0x22314e : 0x1a2740, p.x, 0.06, p.z));
+  }
+  // 网格发光线
+  for (let i = -1; i <= 1; i++) {
+    world.add(G.box(0.07, 0.05, CS * 3 + 0.6, 0x38bdf8, i * CS + CS / 2, 0.14, 0));
+    world.add(G.box(CS * 3 + 0.6, 0.05, 0.07, 0x38bdf8, 0, 0.14, i * CS + CS / 2));
+  }
+
+  S = { board: ['', '', '', '', '', '', '', '', ''], turn: 'X', mode: 2, active: false, pieces: [], animT: 0 };
+  showMenu();
+
+  function showMenu() {
+    S.active = false;
+    G.screen('3D 井字棋 ⭕', 'X 先手 · 三子连线获胜\nX: ' + statX + ' 胜 / O: ' + statO + ' 胜 / 平 ' + statD,
+      [{ text: '双人对战', fn: function () { S.mode = 2; startGame(); } },
+       { text: '挑战 AI', fn: function () { S.mode = 1; startGame(); } }]);
+  }
+
+  function startGame() {
+    G.hideScreen();
+    S.active = true;
+    S.board = ['', '', '', '', '', '', '', '', ''];
+    S.turn = 'X';
+    S.pieces.forEach(function (p) { world.remove(p); G.dispose(p); });
+    S.pieces = [];
+    updateHud();
+  }
+
+  function updateHud() {
+    G.hud(G.pill('轮到', S.turn === 'X' ? '❌ X' : '⭕ O') +
+      G.pill('战绩', 'X ' + statX + ' : ' + statO + ' O') +
+      G.pill('模式', S.mode === 1 ? '人机' : '双人'));
+  }
+
+  function place(i) {
+    if (!S.active || S.board[i]) return;
+    S.board[i] = S.turn;
+    addPiece(world, i, S.turn);
+    const w = winner(S.board);
+    if (w) {
+      S.active = false;
+      setTimeout(function () {
+        if (w.who === 'draw') { statD++; }
+        else if (w.who === 'X') { statX++; }
+        else { statO++; }
+        G.screen(w.who === 'draw' ? '平局 🤝' : (w.who === 'X' ? 'X 获胜！❌' : 'O 获胜！⭕'),
+          '比分   X ' + statX + ' : ' + statO + ' O',
+          [{ text: '再来一局', fn: startGame },
+           { text: '换模式', fn: showMenu, ghost: true },
+           { text: '返回目录', ghost: true, fn: function () { location.href = '../index.html'; } }]);
+      }, 320);
+      return;
+    }
+    S.turn = S.turn === 'X' ? 'O' : 'X';
+    updateHud();
+    if (S.mode === 1 && S.turn === 'O') {
+      S.active = false;
+      setTimeout(function () {
+        S.active = true;
+        const mv = bestMove(S.board.slice(), 'O');
+        if (mv >= 0) place(mv);
+      }, 380);
+    }
+  }
+
+  function onDown(e) {
+    if (!S.active) return;
+    const rect = G.renderer.domElement.getBoundingClientRect();
+    ptr.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    ptr.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    ray.setFromCamera(ptr, cam);
+    if (ray.ray.intersectPlane(plane, hitPt)) {
+      const i = Math.round(hitPt.x / CS + 1);
+      const j = Math.round(hitPt.z / CS + 1);
+      if (i >= 0 && i < 3 && j >= 0 && j < 3) place(j * 3 + i);
+    }
+  }
+  G.renderer.domElement.addEventListener('pointerdown', onDown);
+  G._cleanupDown = function () { G.renderer.domElement.removeEventListener('pointerdown', onDown); };
+
+  G.update = function (dt) {
+    // 落子动画
+    S.pieces.forEach(function (p) {
+      if (p.userData.grow < 1) {
+        p.userData.grow = Math.min(1, p.userData.grow + dt * 4);
+        const t = p.userData.grow;
+        p.scale.setScalar(t * (1 + Math.sin(t * Math.PI) * 0.25));
+      }
+    });
+  };
+});
+</script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
@@ -8,6 +9,13 @@
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
+    <!-- 权限体检要列全部应用，安卓 11 起必须声明这条；Google Play 上架会被审，自己装着用没问题 -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission"/>
 
     <queries>
         <intent>
@@ -18,15 +26,65 @@
             <action android:name="android.intent.action.SEND" />
             <data android:mimeType="*/*" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
     </queries>
 
+    <!--
+        ffmpeg-kit 6.0 的 AAR 自己声明 minSdk 24，直接用会让 21 的合并失败。
+        这里 override 掉，运行期由 Compat.FFMPEG 拦住，安卓 5/6 不加载它的 .so。
+    -->
+    <uses-sdk tools:overrideLibrary="com.arthenica.ffmpegkit,rikka.shizuku.api,rikka.shizuku.provider" />
+
+    <!-- Shizuku 授权用；WRITE_SECURE_SETTINGS 拿到后才能替你把无障碍开关打开 -->
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23"/>
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions"/>
+
     <application
+        android:name=".App"
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/Theme.Cosine"
         android:usesCleartextTraffic="true"
         android:hardwareAccelerated="true">
+
+        <activity
+            android:name=".CrashActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"/>
+
+        <activity
+            android:name=".VaultActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize"/>
+
+        <activity
+            android:name=".ToolsActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize"/>
+
+        <activity
+            android:name=".PermActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"/>
+
+        <activity
+            android:name=".WaterActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize"/>
+
+        <activity
+            android:name=".GamesActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"/>
 
         <activity
             android:name=".MainActivity"
@@ -50,6 +108,11 @@
             android:configChanges="orientation|screenSize|keyboardHidden"/>
 
         <activity
+            android:name=".BrowserActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"/>
+
+        <activity
             android:name=".StudioActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden"
@@ -62,15 +125,94 @@
             android:theme="@android:style/Theme.Black.NoTitleBar"/>
 
         <activity
-            android:name=".MusicDemoActivity"
+            android:name=".DevActivity"
             android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden"/>
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize"/>
+
+        <activity
+            android:name=".TplActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize"/>
+
+        <service
+            android:name=".AutoService"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/auto_service"/>
+        </service>
+
+        <!-- 必须排在 ShizukuProvider 前面：抢在它自动初始化 Sui 之前关掉，
+             否则部分手机会在点开的一瞬间闪退（provider 比 Application.onCreate 还早） -->
+        <provider
+            android:name=".EarlyInit"
+            android:authorities="${applicationId}.early"
+            android:exported="false"
+            android:multiprocess="false" />
+
+        <!-- Shizuku 的桥：它通过这个 provider 把 binder 递给我们 -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:enabled="@bool/shizuku_available"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
         <provider
             android:name=".FileProviderX"
-            android:authorities="top.cosine.editor.files"
+            android:authorities="${applicationId}.files"
             android:exported="false"
             android:grantUriPermissions="true"/>
 
+        <activity android:name=".MediaPlayerActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"/>
+        <activity android:name=".AppManagerActivity"/>
+        <activity android:name=".AdBlockActivity"/>
+        <activity android:name=".SourceCenterActivity"/>
+        <activity android:name=".GameWindowActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"/>
+        <activity android:name=".RepairActivity"
+            android:screenOrientation="portrait"/>
+        <service android:name=".AdBlockService"
+            android:exported="false"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService"/>
+            </intent-filter>
+        </service>
+            <activity android:name=".SelfMadeActivity" android:theme="@style/Theme.Cosine"/>
+        <activity android:name=".Win10Activity"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"/>
+        <activity android:name=".TerminalActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@style/Theme.Cosine"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".WizardActivity" android:theme="@style/Theme.Cosine"/>
+        <activity android:name=".SnapshotActivity" android:theme="@style/Theme.Cosine"/>
+        <activity android:name=".SnippetActivity" android:theme="@style/Theme.Cosine"/>
+        <activity android:name=".JournalActivity" android:theme="@style/Theme.Cosine"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".SkillPickerActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"/>
+        <activity android:name=".TutorialActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"/>
+        <activity android:name=".TutorialPreviewActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"/>
+        <activity android:name=".TutorialCodeActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"/>
     </application>
 </manifest>

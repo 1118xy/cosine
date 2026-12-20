@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:,">
+<title>坦克对战</title>
+</head>
+<body>
+<div id="app"><div id="hud"></div><div id="ov"></div></div>
+<script src="../engine/three.min.js"></script>
+<script src="../engine/core.js"></script>
+<script>
+G.setup({ bg: 0x111827, shadow: false, dual: true, button: false });
+const cam = G.camera;
+G.portraitFit([0, 34, 24], [0, 0, 0]);
+
+const ARENA = 15;
+const walls = [
+  { x: 0, z: 0, w: 3, d: 8 },
+  { x: -7, z: -6, w: 6, d: 2 },
+  { x: 7, z: 6, w: 6, d: 2 },
+  { x: -7, z: 7, w: 2, d: 5 },
+  { x: 7, z: -7, w: 2, d: 5 }
+];
+
+let S;
+
+function buildTank(world, color, dark) {
+  const g = new THREE.Group();
+  const body = G.box(0.9, 0.9, 1.7, color, 0, 0.55, 0);
+  const trackL = G.box(0.35, 0.55, 1.9, dark, -0.6, 0.3, 0);
+  const trackR = G.box(0.35, 0.55, 1.9, dark, 0.6, 0.3, 0);
+  const turret = G.cyl(0.55, 0.55, 0.55, color, 0, 1.15, 0, 16);
+  const barrel = G.box(0.2, 0.2, 1.3, dark, 0, 1.2, -1.05);
+  g.add(body, trackL, trackR, turret, barrel);
+  world.add(g);
+  return g;
+}
+
+function blocked(x, z, r) {
+  if (Math.abs(x) > ARENA - r || Math.abs(z) > ARENA - r) return true;
+  for (let i = 0; i < walls.length; i++) {
+    const w = walls[i];
+    if (Math.abs(x - w.x) < w.w / 2 + r && Math.abs(z - w.z) < w.d / 2 + r) return true;
+  }
+  return false;
+}
+
+G.start(function (world) {
+  // 场地
+  world.add(G.ground(ARENA * 2 + 12, 0x0b1120, -0.05));
+  const floor = G.box(ARENA * 2, 0.2, ARENA * 2, 0x334155, 0, -0.05, 0);
+  world.add(floor);
+  // 网格线
+  for (let i = -ARENA; i <= ARENA; i += 3) {
+    world.add(G.box(0.06, 0.24, ARENA * 2, 0x475569, i, 0.02, 0));
+    world.add(G.box(ARENA * 2, 0.24, 0.06, 0x475569, 0, 0.02, i));
+  }
+  // 围墙
+  const wallCol = 0x1e293b, h = 2.2;
+  world.add(G.box(ARENA * 2 + 1, h, 1, wallCol, 0, h / 2, -ARENA - 0.5));
+  world.add(G.box(ARENA * 2 + 1, h, 1, wallCol, 0, h / 2, ARENA + 0.5));
+  world.add(G.box(1, h, ARENA * 2 + 1, wallCol, -ARENA - 0.5, h / 2, 0));
+  world.add(G.box(1, h, ARENA * 2 + 1, wallCol, ARENA + 0.5, h / 2, 0));
+  // 掩体
+  walls.forEach(function (w) {
+    const m = G.box(w.w, 2.4, w.d, 0x475569, w.x, 1.2, w.z);
+    world.add(m);
+  });
+
+  const g1 = buildTank(world, 0xef4444, 0x7f1d1d);
+  const g2 = buildTank(world, 0x3b82f6, 0x1e3a8a);
+
+  S = {
+    world: world,
+    tanks: [
+      { g: g1, x: -10, z: 10, a: 0, hp: 5, cool: 1, color: 0xef4444, alive: true },
+      { g: g2, x: 10, z: -10, a: 0, hp: 5, cool: 1.5, color: 0x3b82f6, alive: true }
+    ],
+    bullets: [],
+    mode: 2,
+    running: false
+  };
+  showMode();
+
+  G.update = function (dt) {
+    if (!S.running) return;
+    const inputs = [G.inA(), G.inB()];
+    if (S.mode === 1) inputs[1] = aiInput();
+
+    for (let i = 0; i < 2; i++) {
+      const t = S.tanks[i], inp = inputs[i];
+      if (!t.alive) continue;
+      t.a += inp.x * 2.3 * dt;
+      const speed = (inp.y > 0.2 ? 7.5 : inp.y < -0.2 ? -5 : 0) * dt;
+      const nx = t.x + Math.cos(t.a) * speed;
+      const nz = t.z + Math.sin(t.a) * speed;
+      if (!blocked(nx, t.z, 1)) t.x = nx;
+      if (!blocked(t.x, nz, 1)) t.z = nz;
+      // 互相碰撞
+      const o = S.tanks[1 - i];
+      if (o.alive && Math.hypot(t.x - o.x, t.z - o.z) < 1.8) {
+        const ang = Math.atan2(t.z - o.z, t.x - o.x);
+        const px = t.x + Math.cos(ang) * 0.1, pz = t.z + Math.sin(ang) * 0.1;
+        if (!blocked(px, pz, 1)) { t.x = px; t.z = pz; }
+      }
+      t.g.position.set(t.x, 0, t.z);
+      t.g.rotation.y = -t.a - Math.PI / 2;
+
+      // 自动开火
+      t.cool -= dt;
+      if (t.cool <= 0) {
+        t.cool = S.mode === 1 && i === 1 ? 1.9 : 1.35;
+        fire(t, i);
+      }
+    }
+
+    // 子弹
+    for (let i = S.bullets.length - 1; i >= 0; i--) {
+      const b = S.bullets[i];
+      b.x += b.vx * dt;
+      b.z += b.vz * dt;
+      b.life -= dt;
+      b.m.position.set(b.x, 0.9, b.z);
+      let dead = b.life <= 0;
+      if (blocked(b.x, b.z, 0.2)) dead = true;
+      for (let k = 0; k < 2; k++) {
+        const t = S.tanks[k];
+        if (k === b.owner || !t.alive) continue;
+        if (Math.hypot(b.x - t.x, b.z - t.z) < 1.1) {
+          t.hp--;
+          dead = true;
+          t.flash = 0.25;
+          if (t.hp <= 0) {
+            t.alive = false;
+            t.g.visible = false;
+            endRound(1 - k);
+          }
+          break;
+        }
+      }
+      if (dead) {
+        world.remove(b.m);
+        G.dispose(b.m);
+        S.bullets.splice(i, 1);
+      }
+    }
+
+    // 受击闪白
+    S.tanks.forEach(function (t) {
+      if (t.flash > 0) {
+        t.flash -= dt;
+        t.g.visible = t.alive;
+        t.g.scale.setScalar(1 + t.flash * 0.4);
+      } else {
+        t.g.scale.setScalar(1);
+      }
+    });
+
+    const t0 = S.tanks[0], t1 = S.tanks[1];
+    G.hud(G.pill('🔴 P1', '❤ ' + t0.hp) + G.pill((S.mode === 1 ? '🤖 电脑' : '🔵 P2'), '❤ ' + t1.hp));
+  };
+});
+
+function fire(t, owner) {
+  const geo = G.sphere(0.28, 0xffe066, 0, 0.9, 0, 8);
+  S.world.add(geo);
+  S.bullets.push({
+    m: geo, x: t.x, z: t.z,
+    vx: Math.cos(t.a) * 26, vz: Math.sin(t.a) * 26,
+    life: 2.4, owner: owner
+  });
+}
+
+function aiInput() {
+  const me = S.tanks[1], you = S.tanks[0];
+  const dx = you.x - me.x, dz = you.z - me.z;
+  const want = Math.atan2(dz, dx);
+  let d = want - me.a;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  const dist = Math.hypot(dx, dz);
+  return {
+    x: G.clamp(d * 1.6, -1, 1),
+    y: dist > 9 ? 1 : dist < 5 ? -0.6 : 0
+  };
+}
+
+function showMode() {
+  S.running = false;
+  G.screen('坦克对战 🛡️', '自动开火 · 命中 5 次获胜\nWASD 控制 P1，方向键控制 P2',
+    [{ text: '双人对战', fn: function () { S.mode = 2; startRound(); } },
+     { text: '人机对战', fn: function () { S.mode = 1; startRound(); } }]);
+}
+
+function startRound() {
+  G.hideScreen();
+  S.running = true;
+  S.bullets.forEach(function (b) { S.world.remove(b.m); G.dispose(b.m); });
+  S.bullets = [];
+  const p = [[-10, 10, 0], [10, -10, Math.PI]];
+  S.tanks.forEach(function (t, i) {
+    t.hp = 5; t.alive = true; t.cool = 1.5 + i * 0.5; t.flash = 0;
+    t.x = p[i][0]; t.z = p[i][1]; t.a = p[i][2];
+    t.g.visible = true;
+    t.g.position.set(t.x, 0, t.z);
+    t.g.rotation.y = -t.a - Math.PI / 2;
+    t.g.scale.setScalar(1);
+  });
+}
+
+function endRound(winner) {
+  S.running = false;
+  const name = winner === 0 ? '红方 P1' : (S.mode === 1 ? '电脑' : '蓝方 P2');
+  setTimeout(function () {
+    G.screen(name + ' 获胜！🏆', '再来一局换个对手？',
+      [{ text: '再来一局', fn: startRound },
+       { text: '换模式', fn: showMode, ghost: true },
+       { text: '返回目录', ghost: true, fn: function () { location.href = '../index.html'; } }]);
+  }, 350);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:,">
+<title>3D 冰球</title>
+</head>
+<body>
+<div id="app"><div id="hud"></div><div id="ov"></div></div>
+<script src="../engine/three.min.js"></script>
+<script src="../engine/core.js"></script>
+<script>
+G.setup({ bg: 0x0b1221, shadow: false, dual: true, button: false });
+const cam = G.camera;
+G.portraitFit([0, 20.5, 11.5], [0, 0, 0]);
+
+const TW = 8, TH = 5.2, GOAL = 2.2, PR = 0.75, PUCK_R = 0.42;
+let S;
+
+G.start(function (world) {
+  // 台面
+  world.add(G.ground(80, 0x060b16, -0.2));
+  world.add(G.box(TW * 2, 0.3, TH * 2, 0xdbeafe, 0, 0, 0));
+  // 中线
+  world.add(G.box(TW * 2, 0.32, 0.08, 0xef4444, 0, 0.01, 0));
+  const cc = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.07, 6, 40), new THREE.MeshLambertMaterial({ color: 0xef4444 }));
+  cc.rotation.x = -Math.PI / 2;
+  cc.position.y = 0.17;
+  world.add(cc);
+  // 边框
+  const rail = 0x1e3a8a;
+  world.add(G.box(TW * 2 + 1, 0.9, 0.5, rail, 0, 0.3, -TH - 0.2));
+  world.add(G.box(0.5, 0.9, TH * 2 + 1, rail, -TW - 0.2, 0.3, 0));
+  world.add(G.box(0.5, 0.9, TH * 2 + 1, rail, TW + 0.2, 0.3, 0));
+  // 球门（两端缺口）
+  world.add(G.box((TW - GOAL) , 1.0, 0.3, rail, -(TW + GOAL) / 2, 0.4, -TH - 0.2));
+  world.add(G.box((TW - GOAL) , 1.0, 0.3, rail, (TW + GOAL) / 2, 0.4, -TH - 0.2));
+  // 球门区
+  world.add(G.box(GOAL * 2, 0.02, 1.2, 0x93c5fd, 0, 0.17, -TH + 0.5));
+
+  const p1 = G.cyl(PR, PR, 0.5, 0xef4444, 0, 0.3, 3.2, 20);
+  const p2 = G.cyl(PR, PR, 0.5, 0x3b82f6, 0, 0.3, -3.2, 20);
+  world.add(p1, p2);
+
+  const puck = G.cyl(PUCK_R, PUCK_R, 0.28, 0x111827, 0, 0.2, 0, 20);
+  world.add(puck);
+
+  S = {
+    p1: { m: p1, x: 0, z: 3.2, px: 0, pz: 3.2 },
+    p2: { m: p2, x: 0, z: -3.2, px: 0, pz: -3.2 },
+    puck: { m: puck, x: 0, z: 0, vx: 0, vz: 0 },
+    s1: 0, s2: 0, over: false, cool: 0
+  };
+  G.hud(G.pill('🔴 P1', 0) + G.pill('🔵 P2', 0));
+
+  G.update = function (dt) {
+    if (S.over) return;
+    const i1 = G.inA(), i2 = G.inB();
+    [S.p1, S.p2].forEach(function (p, idx) {
+      const inp = idx === 0 ? i1 : i2;
+      p.px = p.x; p.pz = p.z;
+      const sp = 13;
+      p.x = G.clamp(p.x + inp.x * sp * dt, -TW + 0.7, TW - 0.7);
+      p.z = G.clamp(p.z - inp.y * sp * dt, idx === 0 ? 0.6 : -TH + 0.7, idx === 0 ? TH - 0.7 : -0.6);
+      p.m.position.set(p.x, 0.3, p.z);
+    });
+
+    const pk = S.puck;
+    if (S.cool > 0) S.cool -= dt;
+
+    pk.x += pk.vx * dt;
+    pk.z += pk.vz * dt;
+    pk.vx *= Math.exp(-0.45 * dt);
+    pk.vz *= Math.exp(-0.45 * dt);
+
+    // 侧墙
+    if (pk.x > TW - PUCK_R) { pk.x = TW - PUCK_R; pk.vx *= -0.92; }
+    if (pk.x < -TW + PUCK_R) { pk.x = -TW + PUCK_R; pk.vx *= -0.92; }
+
+    // 球门线检测
+    if (Math.abs(pk.x) < GOAL) {
+      if (pk.z > TH) { S.s2++; reset(); }
+      else if (pk.z < -TH) { S.s1++; reset(); }
+    } else {
+      if (pk.z > TH - PUCK_R) { pk.z = TH - PUCK_R; pk.vz *= -0.92; }
+      if (pk.z < -TH + PUCK_R) { pk.z = -TH + PUCK_R; pk.vz *= -0.92; }
+    }
+
+    // 拍击
+    [S.p1, S.p2].forEach(function (p) {
+      const dx = pk.x - p.x, dz = pk.z - p.z;
+      const d = Math.hypot(dx, dz);
+      if (d < PR + PUCK_R && d > 0.001) {
+        const nx = dx / d, nz = dz / d;
+        pk.x = p.x + nx * (PR + PUCK_R);
+        pk.z = p.z + nz * (PR + PUCK_R);
+        const pvx = (p.x - p.px) / Math.max(dt, 0.001);
+        const pvz = (p.z - p.pz) / Math.max(dt, 0.001);
+        const speed = Math.max(6, Math.hypot(pvx, pvz) * 1.15);
+        pk.vx = nx * speed + pvx * 0.35;
+        pk.vz = nz * speed + pvz * 0.35;
+      }
+    });
+    pk.m.position.set(pk.x, 0.2, pk.z);
+    pk.m.rotation.y += dt * 3;
+
+    if (S.s1 >= 5 || S.s2 >= 5) {
+      S.over = true;
+      const win = S.s1 >= 5 ? '红方 P1 获胜！🔴' : '蓝方 P2 获胜！🔵';
+      G.screen(win, S.s1 + ' : ' + S.s2,
+        [{ text: '再来一局', fn: G.restart },
+         { text: '返回目录', ghost: true, fn: function () { location.href = '../index.html'; } }]);
+    }
+
+    G.hud(G.pill('🔴 P1', S.s1) + G.pill('🔵 P2', S.s2) + G.pill('规则', '先得 5 分'));
+  };
+
+  function reset() {
+    S.puck.x = 0; S.puck.z = 0; S.puck.vx = 0; S.puck.vz = 0;
+    S.puck.m.position.set(0, 0.2, 0);
+    S.p1.x = 0; S.p1.z = 3.2;
+    S.p2.x = 0; S.p2.z = -3.2;
+    S.cool = 0.6;
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:,">
+<title>3D 贪吃蛇</title>
+</head>
+<body>
+<div id="app"><div id="hud"></div><div id="ov"></div></div>
+<script src="../engine/three.min.js"></script>
+<script src="../engine/core.js"></script>
+<script>
+G.setup({ bg: 0x0b1221, shadow: false, dual: true, button: false });
+const cam = G.camera;
+G.portraitFit([0, 16.5, 12.5], [0, 0, 0]);
+
+const N = 13, CELL = 1.15, HALF = (N - 1) / 2;
+const w = (g) => (g - HALF) * CELL;
+
+let S;
+
+function newSnake(world, color, gx, gz, dir) {
+  const s = { body: [], dir: dir, next: dir, alive: true, score: 0, meshes: [], color: color };
+  for (let i = 0; i < 3; i++) s.body.push({ x: gx - dir.x * i, z: gz - dir.z * i });
+  for (let i = 0; i < 90; i++) {
+    const m = G.box(CELL * 0.86, 0.7, CELL * 0.86, color, 0, 0, 0);
+    m.visible = false;
+    world.add(m);
+    s.meshes.push(m);
+  }
+  return s;
+}
+
+function drawSnake(s) {
+  for (let i = 0; i < s.meshes.length; i++) {
+    const m = s.meshes[i];
+    if (i < s.body.length) {
+      const b = s.body[i];
+      m.visible = true;
+      m.position.set(w(b.x), 0.42, w(b.z));
+      const sc = i === 0 ? 1.12 : 1;
+      m.scale.setScalar(sc);
+      m.material.color.setHex(i === 0 ? 0xffffff : s.color);
+    } else {
+      m.visible = false;
+    }
+  }
+}
+
+function freeCell(snakes, foods) {
+  for (let t = 0; t < 300; t++) {
+    const x = Math.floor(Math.random() * N), z = Math.floor(Math.random() * N);
+    let ok = true;
+    snakes.forEach(function (s) {
+      s.body.forEach(function (b) { if (b.x === x && b.z === z) ok = false; });
+    });
+    foods.forEach(function (f) { if (f.x === x && f.z === z) ok = false; });
+    if (ok) return { x: x, z: z };
+  }
+  return { x: 0, z: 0 };
+}
+
+G.start(function (world) {
+  // 棋盘
+  world.add(G.ground(N * CELL + 4, 0x111a2e, -0.02));
+  for (let i = 0; i < N; i++) {
+    for (let j = 0; j < N; j++) {
+      const t = G.box(CELL, 0.12, CELL, (i + j) % 2 ? 0x1b2a45 : 0x16233a, w(i), 0, w(j));
+      world.add(t);
+    }
+  }
+  // 边框
+  const bw = N * CELL / 2 + 0.4;
+  const eg = 0x38bdf8;
+  world.add(G.box(N * CELL + 0.8, 0.7, 0.3, eg, 0, 0.3, -bw));
+  world.add(G.box(N * CELL + 0.8, 0.7, 0.3, eg, 0, 0.3, bw));
+  world.add(G.box(0.3, 0.7, N * CELL + 0.8, eg, -bw, 0.3, 0));
+  world.add(G.box(0.3, 0.7, N * CELL + 0.8, eg, bw, 0.3, 0));
+
+  S = {
+    snakes: [],
+    foods: [],
+    foodMesh: [],
+    tick: 0,
+    step: 0.185,
+    over: false
+  };
+  S.snakes.push(newSnake(world, 0x22c55e, 3, 3, { x: 0, z: 1 }));
+  S.snakes.push(newSnake(world, 0xf472b6, N - 4, N - 4, { x: 0, z: -1 }));
+
+  for (let i = 0; i < 2; i++) {
+    const f = freeCell(S.snakes, S.foods);
+    S.foods.push(f);
+    const m = G.sphere(0.4, 0xef4444, w(f.x), 0.5, w(f.z), 16);
+    world.add(m);
+    S.foodMesh.push(m);
+  }
+  S.snakes.forEach(drawSnake);
+  G.hud(G.pill('🟢 绿蛇', 3) + G.pill('🩷 粉蛇', 3));
+
+  G.update = function (dt) {
+    if (S.over) return;
+    // 方向
+    const a = G.inA(), b = G.inB();
+    const s0 = S.snakes[0], s1 = S.snakes[1];
+    if (a.x > 0.5 && s0.dir.x === 0) s0.next = { x: 1, z: 0 };
+    else if (a.x < -0.5 && s0.dir.x === 0) s0.next = { x: -1, z: 0 };
+    else if (a.y > 0.5 && s0.dir.z === 0) s0.next = { x: 0, z: -1 };
+    else if (a.y < -0.5 && s0.dir.z === 0) s0.next = { x: 0, z: 1 };
+    if (b.x > 0.5 && s1.dir.x === 0) s1.next = { x: 1, z: 0 };
+    else if (b.x < -0.5 && s1.dir.x === 0) s1.next = { x: -1, z: 0 };
+    else if (b.y > 0.5 && s1.dir.z === 0) s1.next = { x: 0, z: -1 };
+    else if (b.y < -0.5 && s1.dir.z === 0) s1.next = { x: 0, z: 1 };
+
+    S.tick += dt;
+    while (S.tick >= S.step) {
+      S.tick -= S.step;
+      stepGame();
+      if (S.over) break;
+    }
+
+    // 食物旋转
+    S.foodMesh.forEach(function (m, i) {
+      m.rotation.y += dt * 2;
+      m.position.y = 0.5 + Math.sin(performance.now() / 300 + i) * 0.12;
+    });
+
+    G.hud(G.pill('🟢 绿蛇长度', S.snakes[0].body.length) +
+      G.pill('🩷 粉蛇长度', S.snakes[1].body.length) +
+      G.pill('速度', (1 / S.step).toFixed(1) + ' 格/秒'));
+  };
+});
+
+function stepGame() {
+  const snakes = S.snakes;
+  const heads = [];
+  snakes.forEach(function (s) {
+    if (!s.alive) return;
+    s.dir = s.next;
+    const head = { x: s.body[0].x + s.dir.x, z: s.body[0].z + s.dir.z };
+    // 撞墙
+    if (head.x < 0 || head.x >= N || head.z < 0 || head.z >= N) { s.alive = false; return; }
+    // 撞自己
+    for (let i = 1; i < s.body.length; i++) {
+      if (s.body[i].x === head.x && s.body[i].z === head.z) { s.alive = false; return; }
+    }
+    // 撞对方
+    for (let k = 0; k < snakes.length; k++) {
+      const o = snakes[k];
+      if (o === s) continue;
+      for (let i = 0; i < o.body.length; i++) {
+        if (o.body[i].x === head.x && o.body[i].z === head.z) { s.alive = false; return; }
+      }
+    }
+    heads.push({ s: s, head: head });
+  });
+
+  heads.forEach(function (h) {
+    const s = h.s, head = h.head;
+    s.body.unshift(head);
+    let ate = false;
+    for (let i = 0; i < S.foods.length; i++) {
+      if (S.foods[i].x === head.x && S.foods[i].z === head.z) {
+        ate = true;
+        // 换位置
+        S.foodMesh[i].visible = false;
+        const nf = freeCell(snakes, S.foods);
+        S.foods[i] = nf;
+        S.foodMesh[i].position.set((nf.x - HALF) * CELL, 0.5, (nf.z - HALF) * CELL);
+        S.foodMesh[i].visible = true;
+        s.score++;
+      }
+    }
+    if (!ate) s.body.pop();
+  });
+
+  // 加快
+  if (S.snakes[0].body.length + S.snakes[1].body.length > 10) S.step = Math.max(0.09, S.step - 0.0015);
+
+  S.snakes.forEach(drawSnake);
+
+  const alive = S.snakes.filter(function (s) { return s.alive; });
+  if (alive.length <= 1) {
+    S.over = true;
+    const s0 = S.snakes[0], s1 = S.snakes[1];
+    let title = '游戏结束';
+    if (s0.alive && !s1.alive) title = '绿蛇获胜 🟢';
+    else if (s1.alive && !s0.alive) title = '粉蛇获胜 🩷';
+    else if (!s0.alive && !s1.alive) title = '同归于尽 🤝';
+    G.screen(title, '绿蛇长度 ' + s0.body.length + ' · 粉蛇长度 ' + s1.body.length,
+      [{ text: '再来一局', fn: G.restart },
+       { text: '返回目录', ghost: true, fn: function () { location.href = '../index.html'; } }]);
+  }
+}
+</script>
+</body>
+</html>

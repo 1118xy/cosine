@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:,">
+<title>太空射击</title>
+</head>
+<body>
+<div id="app"><div id="hud"></div><div id="ov"></div></div>
+<script src="../engine/three.min.js"></script>
+<script src="../engine/core.js"></script>
+<script>
+G.setup({ bg: 0x05070f, shadow: false, button: true, btnLabel: '开火', fog: [0x05070f, 40, 110] });
+const cam = G.camera;
+G.portraitFit([0, 10, 15.5], [0, 1.2, -7]);
+
+let S, ship;
+
+G.start(function (world) {
+  // 星空
+  S = {
+    x: 0, z: 8, bullets: [], enemies: [], score: 0, lives: 3, over: false,
+    cool: 0, spawn: 0.8, stars: [], t: 0
+  };
+  for (let i = 0; i < 160; i++) {
+    const s = G.sphere(G.rnd(0.06, 0.16), 0xffffff, G.rnd(-40, 40), G.rnd(0, 30), G.rnd(-120, 20), 6);
+    world.add(s);
+    S.stars.push(s);
+  }
+  // 飞船
+  ship = new THREE.Group();
+  const body = G.box(1.1, 0.35, 1.8, 0x38bdf8, 0, 0, 0);
+  const nose = G.cone(0.5, 1.2, 0xe2e8f0, 0, 0, -1.4);
+  nose.rotation.x = -Math.PI / 2;
+  const wingL = G.box(1.4, 0.16, 0.8, 0x0ea5e9, -1.1, 0, 0.4);
+  const wingR = G.box(1.4, 0.16, 0.8, 0x0ea5e9, 1.1, 0, 0.4);
+  const cock = G.sphere(0.3, 0x1e293b, 0, 0.24, -0.15, 10);
+  ship.add(body, nose, wingL, wingR, cock);
+  world.add(ship);
+
+  G.hud(G.pill('得分', 0) + G.pill('生命', '❤❤❤'));
+
+  function boom(x, y, z, color) {
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.6, 10, 8),
+      new THREE.MeshBasicMaterial({ color: color, transparent: true }));
+    p.position.set(x, y, z);
+    world.add(p);
+    let t = 0.35;
+    const tick = function () {
+      t -= 0.016;
+      p.scale.setScalar(1 + (0.35 - t) * 5);
+      p.material.opacity = Math.max(0, t / 0.35);
+      if (t > 0) requestAnimationFrame(tick);
+      else { world.remove(p); G.dispose(p); }
+    };
+    tick();
+  }
+
+  G.update = function (dt) {
+    if (S.over) return;
+    S.t += dt;
+    const inp = G.in1();
+    S.x = G.clamp(S.x + inp.x * 14 * dt, -14, 14);
+    S.z = G.clamp(S.z + inp.y * 9 * dt, 0, 10);
+    ship.position.set(S.x, 0.6, S.z);
+    ship.rotation.z += ((inp.x * 0.5) - ship.rotation.z) * Math.min(1, dt * 6);
+    ship.position.y = 0.6 + Math.sin(S.t * 3) * 0.08;
+
+    // 星空滚动
+    S.stars.forEach(function (s) {
+      s.position.z += dt * 18;
+      if (s.position.z > 24) {
+        s.position.z = -120;
+        s.position.x = G.rnd(-40, 40);
+        s.position.y = G.rnd(0, 30);
+      }
+    });
+
+    // 射击
+    S.cool -= dt;
+    if (G.btnDown && S.cool <= 0) {
+      S.cool = 0.16;
+      const b = G.box(0.16, 0.16, 0.9, 0x4ade80, S.x, 0.6, S.z - 1.6);
+      world.add(b);
+      S.bullets.push({ m: b, x: S.x, z: S.z - 1.6 });
+    }
+
+    // 子弹
+    for (let i = S.bullets.length - 1; i >= 0; i--) {
+      const b = S.bullets[i];
+      b.z -= 46 * dt;
+      b.m.position.z = b.z;
+      if (b.z < -60) {
+        world.remove(b.m); G.dispose(b.m); S.bullets.splice(i, 1);
+      }
+    }
+
+    // 敌人
+    S.spawn -= dt;
+    if (S.spawn <= 0) {
+      S.spawn = Math.max(0.28, 0.9 - S.t * 0.012);
+      const e = new THREE.Group();
+      const body = G.box(1.4, 1.2, 1.4, 0xef4444, 0, 0, 0);
+      const eye = G.box(0.5, 0.3, 0.1, 0xffe066, 0, 0.1, 0.72);
+      e.add(body, eye);
+      const ex = G.rnd(-14, 14);
+      e.position.set(ex, G.rnd(0.8, 8), -55);
+      world.add(e);
+      S.enemies.push({ m: e, x: ex, y: e.position.y, z: -55, vx: G.rnd(-3, 3), vy: G.rnd(-0.4, 0.4) });
+    }
+
+    for (let i = S.enemies.length - 1; i >= 0; i--) {
+      const e = S.enemies[i];
+      e.z += (11 + S.t * 0.12) * dt;
+      e.x += e.vx * dt;
+      if (e.x > 15 || e.x < -15) e.vx *= -1;
+      e.m.position.set(e.x, e.y, e.z);
+      e.m.rotation.y += dt * 1.4;
+
+      let dead = false;
+      // 被子弹击中
+      for (let k = S.bullets.length - 1; k >= 0; k--) {
+        const b = S.bullets[k];
+        if (Math.abs(b.x - e.x) < 1.1 && Math.abs(b.z - e.z) < 1.2) {
+          dead = true;
+          S.score += 10;
+          boom(e.x, e.y, e.z, 0xfbbf24);
+          world.remove(b.m); G.dispose(b.m); S.bullets.splice(k, 1);
+          break;
+        }
+      }
+      // 撞到玩家
+      if (!dead && Math.abs(e.x - S.x) < 1.5 && Math.abs(e.z - S.z) < 1.6) {
+        dead = true;
+        S.lives--;
+        boom(e.x, e.y, e.z, 0xff4d4d);
+        if (S.lives <= 0) {
+          S.over = true;
+          G.screen('飞船被击毁 💥', '得分 ' + S.score,
+            [{ text: '再来一局', fn: G.restart },
+             { text: '返回目录', ghost: true, fn: function () { location.href = '../index.html'; } }]);
+        }
+      }
+      if (dead || e.z > 20) {
+        world.remove(e.m); G.dispose(e.m); S.enemies.splice(i, 1);
+      }
+    }
+
+    let hearts = '';
+    for (let i = 0; i < 3; i++) hearts += i < S.lives ? '❤' : '🖤';
+    G.hud(G.pill('得分', S.score) + G.pill('生命', hearts) + G.pill('敌人', S.enemies.length));
+  };
+});
+</script>
+</body>
+</html>

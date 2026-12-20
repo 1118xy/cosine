@@ -42,6 +42,13 @@ public final class Ui {
     public static final int[] ACCENTS = {0xFF2F6BFF, 0xFF1F9D63, 0xFF7B5CFF, 0xFFE07B12};
     public static final String[] ACCENT_NAMES = {"蓝", "绿", "紫", "橙"};
 
+    /** 一句短提示，给没有 Activity 的静态工具用。 */
+    public static void toast(Context c, String s) {
+        try {
+            android.widget.Toast.makeText(c, s, android.widget.Toast.LENGTH_SHORT).show();
+        } catch (Throwable ignored) { }
+    }
+
     public static void setAccent(int c) {
         ACCENT = c;
         int r = (int) (((c >> 16) & 0xFF) * 0.78f);

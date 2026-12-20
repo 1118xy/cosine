@@ -170,8 +170,9 @@ public final class MediaCore {
 
     // ---------------- 媒体信息 ----------------
 
-    /** 返回秒数，失败返回 0。 */
+    /** 返回秒数，失败返回 0。安卓 7 以下没有 ffprobe，走 MediaMetadataRetriever。 */
     public static double durationOf(String path) {
+        if (!Compat.FFMPEG) return Compat.durationOf(path == null ? null : new File(path));
         try {
             MediaInformation mi = FFprobeKit.getMediaInformation(path).getMediaInformation();
             if (mi == null) return 0;
@@ -192,6 +193,7 @@ public final class MediaCore {
     }
 
     public static void cancel() {
+        if (!Compat.FFMPEG) return;
         FFmpegSession s = running;
         if (s != null) {
             try { FFmpegKit.cancel(s.getSessionId()); } catch (Throwable ignored) { }
@@ -209,6 +211,18 @@ public final class MediaCore {
      */
     private static void runInternal(final String command, final double totalSeconds, final File out,
                                     final Cb cb, final int depth) {
+        // 安卓 5/6 上没有可用的 ffmpeg 引擎，直接给结果，绝不去加载它的 .so
+        if (!Compat.FFMPEG) {
+            cb.onProgress(-1, "兼容模式");
+            if (cb instanceof UiCb) {
+                ((UiCb) cb).post(new Runnable() {
+                    @Override public void run() { cb.onEnd(false, Compat.noFfmpeg(), out); }
+                });
+            } else {
+                cb.onEnd(false, Compat.noFfmpeg(), out);
+            }
+            return;
+        }
         cb.onProgress(-1, depth == 0 ? "准备中" : "硬件编码不可用，改用兼容模式重试");
         final long[] lastEmit = {0};
         final int[] lastPct = {-1};
@@ -433,8 +447,9 @@ public final class MediaCore {
                 + q(out.getAbsolutePath());
     }
 
-    /** 视频宽高，读不到返回 null。 */
+    /** 视频宽高，读不到返回 null。安卓 7 以下走 MediaMetadataRetriever。 */
     public static int[] sizeOf(String path) {
+        if (!Compat.FFMPEG) return Compat.sizeOf(path == null ? null : new File(path));
         try {
             MediaInformation mi = FFprobeKit.getMediaInformation(path).getMediaInformation();
             if (mi == null) return null;

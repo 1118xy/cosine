@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:,">
+<title>迷你高尔夫</title>
+</head>
+<body>
+<div id="app"><div id="hud"></div><div id="ov"></div></div>
+<script src="../engine/three.min.js"></script>
+<script src="../engine/core.js"></script>
+<script>
+G.setup({ bg: 0x8ecdf7, shadow: true, button: true, btnLabel: '蓄力击球' });
+const cam = G.camera;
+
+const W = 14, D = 20; // 球场半宽 / 半长
+let S, ball, aim, holeGroup, cupPos, flag;
+
+function makeHole(world, n) {
+  const g = new THREE.Group();
+  const cup = G.cyl(0.55, 0.55, 0.12, 0x0b1221, 0, 0.06, 0, 20);
+  const ring = G.cyl(0.62, 0.62, 0.06, 0xf8fafc, 0, 0.03, 0, 20);
+  const pole = G.cyl(0.05, 0.05, 4, 0xffffff, 0, 2, 0, 8);
+  const fl = G.box(1.3, 0.75, 0.06, 0xef4444, 0.65, 3.5, 0);
+  g.add(cup, ring, pole, fl);
+  g.position.set(G.rnd(-8, 8), 0, -D + 4 + G.rnd(-1, 1));
+  world.add(g);
+  return g;
+}
+
+G.start(function (world) {
+  world.add(G.ground(200, 0x3f8f4f, -0.05));
+  const course = G.box(W * 2, 0.4, D * 2, 0x54ac63, 0, -0.1, 0);
+  course.receiveShadow = true;
+  world.add(course);
+  // 沙坑 & 装饰
+  for (let i = 0; i < 4; i++) {
+    const sand = G.cyl(G.rnd(1.1, 1.9), G.rnd(1.1, 1.9), 0.08, 0xd9bf7a, G.rnd(-9, 9), 0.12, G.rnd(-6, 6), 18);
+    world.add(sand);
+  }
+  // 树
+  for (let i = 0; i < 14; i++) {
+    const x = (Math.random() < 0.5 ? -1 : 1) * G.rnd(W + 2, W + 10);
+    const z = G.rnd(-D, D);
+    world.add(G.cyl(0.2, 0.25, 1.6, 0x6b4423, x, 0.8, z, 8));
+    world.add(G.cone(1.2, 2.8, 0x2f7d32, x, 3, z));
+  }
+  // 围墙
+  const wc = 0xf1f5f9;
+  world.add(G.box(W * 2 + 1, 0.6, 0.4, wc, 0, 0.3, -D));
+  world.add(G.box(W * 2 + 1, 0.6, 0.4, wc, 0, 0.3, D));
+  world.add(G.box(0.4, 0.6, D * 2 + 1, wc, -W, 0.3, 0));
+  world.add(G.box(0.4, 0.6, D * 2 + 1, wc, W, 0.3, 0));
+
+  ball = G.sphere(0.45, 0xffffff, 0, 0.45, 0, 20);
+  ball.castShadow = true;
+  world.add(ball);
+
+  aim = new THREE.Group();
+  const arrow = G.box(0.3, 0.06, 2.2, 0xfbbf24, 0, 0.03, -1.2);
+  const tip = G.cone(0.42, 0.8, 0xfbbf24, 0, 0.03, -2.5);
+  tip.rotation.x = -Math.PI / 2;
+  aim.add(arrow, tip);
+  aim.position.set(0, 0.1, 0);
+  world.add(aim);
+
+  S = {
+    hole: 1, strokes: 0, total: 0, power: 0, charging: false,
+    ball: { x: 0, z: 6, vx: 0, vz: 0 },
+    dir: { x: 0, z: -1 },
+    holePos: null, sunk: false, cup: null, waitT: 0
+  };
+
+  newHole(1);
+
+  G.hud(G.pill('第 1 洞', '') + G.pill('杆数', 0));
+
+  G.update = function (dt) {
+    if (S.waitT > 0) {
+      S.waitT -= dt;
+      if (S.waitT <= 0) {
+        S.hole++;
+        if (S.hole > 9) {
+          G.screen('完成 9 洞！🏌️', '总杆数 ' + S.total + ' 杆',
+            [{ text: '再打一轮', fn: G.restart },
+             { text: '返回目录', ghost: true, fn: function () { location.href = '../index.html'; } }]);
+        } else {
+          newHole(S.hole);
+        }
+      }
+    }
+
+    const b = S.ball;
+    const moving = Math.hypot(b.vx, b.vz) > 0.08;
+
+    if (!moving && S.waitT <= 0) {
+      const inp = G.in1();
+      if (Math.hypot(inp.x, inp.y) > 0.3) {
+        S.dir.x = inp.x;
+        S.dir.z = -inp.y;
+        const l = Math.hypot(S.dir.x, S.dir.z);
+        S.dir.x /= l; S.dir.z /= l;
+      }
+      aim.visible = true;
+      aim.position.set(b.x, 0.1, b.z);
+      aim.rotation.y = Math.atan2(S.dir.x, S.dir.z) + Math.PI;
+      aim.scale.z = 1 + S.power * 1.4;
+
+      if (G.btnDown) {
+        S.charging = true;
+        S.power = Math.min(1, S.power + dt * 1.15);
+      } else if (S.charging) {
+        S.charging = false;
+        b.vx = S.dir.x * (5 + S.power * 22);
+        b.vz = S.dir.z * (5 + S.power * 22);
+        S.strokes++;
+        S.total++;
+        S.power = 0;
+      }
+    } else {
+      aim.visible = false;
+      S.power = 0;
+    }
+
+    // 物理
+    b.x += b.vx * dt;
+    b.z += b.vz * dt;
+    const damp = Math.exp(-2.0 * dt);
+    b.vx *= damp;
+    b.vz *= damp;
+    if (Math.hypot(b.vx, b.vz) < 0.06) { b.vx = 0; b.vz = 0; }
+    // 墙
+    if (b.x > W - 0.5) { b.x = W - 0.5; b.vx *= -0.7; }
+    if (b.x < -W + 0.5) { b.x = -W + 0.5; b.vx *= -0.7; }
+    if (b.z > D - 0.5) { b.z = D - 0.5; b.vz *= -0.7; }
+    if (b.z < -D + 0.5) { b.z = -D + 0.5; b.vz *= -0.7; }
+    ball.position.set(b.x, 0.45, b.z);
+
+    // 进洞
+    if (S.holePos && S.waitT <= 0) {
+      const d = Math.hypot(b.x - S.holePos.x, b.z - S.holePos.z);
+      if (d < 0.7 && Math.hypot(b.vx, b.vz) < 4.5) {
+        b.vx = 0; b.vz = 0;
+        ball.position.y = 0.1;
+        S.waitT = 1.6;
+        S.holePos = null;
+        G.hud(G.pill('进洞！', '+' + S.strokes + ' 杆'));
+      }
+    }
+
+    cam.position.x += (b.x * 0.3 - cam.position.x) * Math.min(1, dt * 3);
+    const k = cam.aspect < 1 ? 1.55 : 1;
+    cam.position.set(cam.position.x, 30 * k, 22 * k);
+    cam.lookAt(0, 0, -2);
+
+    let pw = '';
+    for (let i = 0; i < 10; i++) pw += i / 10 < S.power ? '▮' : '▯';
+    G.hud(G.pill('第 ' + S.hole + ' 洞', '9 洞') + G.pill('本洞杆数', S.strokes) +
+      G.pill('力量', pw));
+  };
+
+  function newHole(n) {
+    if (holeGroup) { world.remove(holeGroup); G.dispose(holeGroup); }
+    holeGroup = makeHole(world, n);
+    cupPos = new THREE.Vector3(holeGroup.position.x, 0, holeGroup.position.z);
+    S.holePos = { x: cupPos.x, z: cupPos.z };
+    S.strokes = 0;
+    S.ball.x = 0; S.ball.z = D - 3;
+    S.ball.vx = 0; S.ball.vz = 0;
+    S.dir = { x: 0, z: -1 };
+    ball.position.set(0, 0.45, D - 3);
+    // 障碍（随洞数增加）
+    for (let i = 0; i < Math.min(3, n - 1); i++) {
+      const bx = G.rnd(-8, 8), bz = G.rnd(-4, D - 7);
+      if (Math.hypot(bx - S.holePos.x, bz - S.holePos.z) < 3) continue;
+      holeGroup.add(G.box(0.8, 1.2, G.rnd(2, 5), 0x8b5a2b,
+        bx - holeGroup.position.x, 0.6, bz - holeGroup.position.z));
+    }
+  }
+});
+</script>
+</body>
+</html>

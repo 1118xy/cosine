@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:,">
+<title>登山赛车 3D</title>
+</head>
+<body>
+<div id="app"><div id="hud"></div><div id="ov"></div></div>
+<script src="../engine/three.min.js"></script>
+<script src="../engine/core.js"></script>
+<script>
+G.setup({ bg: 0x8ed3ff, shadow: true, fog: [0x8ed3ff, 60, 170], button: false });
+const cam = G.camera;
+
+const LEN = 620, STEP = 2;
+function H(x) {
+  return 2.6 * Math.sin(x * 0.022) + 1.5 * Math.sin(x * 0.055 + 1.2) + 0.8 * Math.sin(x * 0.13);
+}
+
+let S, car, wheelF, wheelG, coins = [], camX = 0;
+
+G.start(function (world) {
+  // 地形：顶面 + 正面
+  const N = Math.floor(LEN / STEP);
+  const top = [], front = [];
+  for (let i = 0; i <= N; i++) {
+    const x = -30 + i * STEP;
+    const y = H(x);
+    top.push(new THREE.Vector3(x, y, -6), new THREE.Vector3(x, y, 6));
+    front.push(new THREE.Vector3(x, y, 6), new THREE.Vector3(x, y - 3, 6));
+  }
+  const geoTop = new THREE.BufferGeometry().setFromPoints(top);
+  const idxTop = [];
+  for (let i = 0; i < N; i++) {
+    const a = i * 2, b = i * 2 + 1, c = i * 2 + 2, d = i * 2 + 3;
+    idxTop.push(a, c, b, b, c, d);
+  }
+  geoTop.setIndex(idxTop);
+  geoTop.computeVertexNormals();
+  const mTop = new THREE.Mesh(geoTop, new THREE.MeshLambertMaterial({ color: 0x74c25c, side: THREE.DoubleSide }));
+  mTop.receiveShadow = true;
+  world.add(mTop);
+
+  const geoFront = new THREE.BufferGeometry().setFromPoints(front);
+  const idxF = [];
+  for (let i = 0; i < N; i++) {
+    const a = i * 2, b = i * 2 + 1, c = i * 2 + 2, d = i * 2 + 3;
+    idxF.push(a, b, c, b, d, c);
+  }
+  geoFront.setIndex(idxF);
+  geoFront.computeVertexNormals();
+  world.add(new THREE.Mesh(geoFront, new THREE.MeshLambertMaterial({ color: 0x8b5a2b, side: THREE.DoubleSide })));
+
+  // 树
+  for (let x = -10; x < LEN; x += 22) {
+    const y = H(x);
+    const trunk = G.cyl(0.18, 0.22, 1.6, 0x7c4a21, x, y + 0.8, -8);
+    const leaf = G.cone(1.3, 3, 0x2f7d32, x, y + 3.2, -8);
+    world.add(trunk, leaf);
+  }
+
+  // 汽车
+  car = new THREE.Group();
+  const body = G.box(3, 0.85, 1.7, 0xef4444, 0, 0.85, 0);
+  body.castShadow = true;
+  const cabin = G.box(1.4, 0.7, 1.5, 0xfca5a5, -0.15, 1.55, 0);
+  const nose = G.box(0.7, 0.4, 1.6, 0xd1d5db, 1.7, 0.7, 0);
+  car.add(body, cabin, nose);
+  function wheel(x) {
+    const g = new THREE.Group();
+    const w = G.cyl(0.55, 0.55, 0.34, 0x111827, 0, 0, 0, 16);
+    w.rotation.x = Math.PI / 2;
+    const hub = G.cyl(0.22, 0.22, 0.36, 0xd1d5db, 0, 0, 0, 12);
+    hub.rotation.x = Math.PI / 2;
+    g.add(w, hub);
+    g.position.set(x, 0.55, 0);
+    car.add(g);
+    return g;
+  }
+  wheelF = wheel(1.05);
+  wheelG = wheel(-1.05);
+  world.add(car);
+
+  // 金币
+  coins = [];
+  for (let x = 30; x < LEN - 10; x += 18) {
+    const y = H(x) + 1.2;
+    const m = G.cyl(0.42, 0.42, 0.12, 0xffd54a, x, y, 0, 16);
+    m.rotation.x = Math.PI / 2;
+    world.add(m);
+    coins.push({ m: m, got: false });
+  }
+
+  S = { x: 0, v: 0, coins: 0, spin: 0, ended: false, time: 0 };
+  G.hud(G.pill('距离', '0 m') + G.pill('金币', '0'));
+  camX = 0;
+
+  G.update = function (dt) {
+    if (S.ended) return;
+    S.time += dt;
+    const inp = G.in1();
+    const slope = Math.atan2(H(S.x + 0.6) - H(S.x - 0.6), 1.2);
+
+    let acc = 0;
+    if (inp.y > 0.25 || G.key('Space')) acc = 8.5;
+    else if (inp.y < -0.25) acc = -7.5;
+    S.v += acc * dt;
+    // 重力沿坡
+    S.v -= Math.sin(slope) * 12 * dt;
+    S.v *= 1 - 0.55 * dt;
+    S.v = G.clamp(S.v, -9, 24);
+    S.x += S.v * dt;
+    if (S.x < -20) { S.x = -20; S.v = 0; }
+    if (S.x > LEN - 20) S.x = LEN - 20;
+
+    const y = H(S.x);
+    car.position.set(S.x, y + 0.1, 0);
+    car.rotation.z = -slope;
+    S.spin += S.v * dt * 1.8;
+    wheelF.rotation.z = -S.spin;
+    wheelG.rotation.z = -S.spin;
+
+    // 金币
+    for (let i = 0; i < coins.length; i++) {
+      const c = coins[i];
+      if (c.got) continue;
+      c.m.rotation.z += dt * 3;
+      if (Math.abs(c.m.position.x - S.x) < 1.9 && Math.abs(c.m.position.y - (y + 1.2)) < 2.2) {
+        c.got = true;
+        world.remove(c.m);
+        G.dispose(c.m);
+        S.coins++;
+      }
+    }
+
+    // 相机跟随
+    camX += (S.x - camX) * Math.min(1, dt * 4.5);
+    cam.position.set(camX + 1.5, H(camX) + 7.5, 20);
+    cam.lookAt(camX + 3, H(camX) + 2.5, 0);
+
+    G.hud(G.pill('距离', Math.max(0, Math.floor(S.x)) + ' m') + G.pill('金币', S.coins) +
+      G.pill('速度', Math.abs(S.v * 3.6).toFixed(0) + ' km/h'));
+
+    if (S.x >= LEN - 21) {
+      S.ended = true;
+      G.screen('登顶成功！', '用时 ' + S.time.toFixed(1) + ' 秒 · 金币 ' + S.coins,
+        [{ text: '再来一次', fn: G.restart },
+         { text: '返回目录', ghost: true, fn: function () { location.href = '../index.html'; } }]);
+    }
+  };
+});
+</script>
+</body>
+</html>

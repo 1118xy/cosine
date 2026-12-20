@@ -81,6 +81,24 @@ public class ProjectActivity extends Activity {
 
     private File packIcon;
     private String packKeyName;
+
+    /** 打包时勾选的权限，默认只给联网 */
+    private final java.util.List<String> packPerms = new java.util.ArrayList<String>();
+    private static final String[][] PERM_TABLE = {
+            {"android.permission.INTERNET", "联网", "打开网页 / 用接口都靠它，几乎都要勾"},
+            {"android.permission.CAMERA", "相机", "扫码、拍照、扫脸"},
+            {"android.permission.RECORD_AUDIO", "录音", "录音、语音输入"},
+            {"android.permission.ACCESS_FINE_LOCATION", "定位", "地图、附近、签到"},
+            {"android.permission.CALL_PHONE", "打电话", "一点就拨号"},
+            {"android.permission.SEND_SMS", "发短信", "自动发验证码之类"},
+            {"android.permission.READ_CONTACTS", "通讯录", "读联系人"},
+            {"android.permission.VIBRATE", "振动", "点一下震一下"},
+            {"android.permission.WAKE_LOCK", "后台不休眠", "长时间跑任务时别被系统掐掉"},
+            {"android.permission.WRITE_EXTERNAL_STORAGE", "读写存储", "存文件到手机（老系统要）"},
+            {"android.permission.READ_MEDIA_IMAGES", "读相册", "选图、上传图"},
+            {"android.permission.POST_NOTIFICATIONS", "发通知", "后台提醒"},
+            {"android.permission.BLUETOOTH", "蓝牙", "连蓝牙设备"}
+    };
     private final android.os.Handler autoSaveHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private boolean autoSaveTask = false;
 
@@ -100,6 +118,8 @@ public class ProjectActivity extends Activity {
         drawerWidth = Ui.dp(this, 232);
         packIcon = p.iconFile();
         packKeyName = Keys.DEFAULT_NAME;
+        packPerms.clear();
+        packPerms.add("android.permission.INTERNET");
 
         root = new FrameLayout(this);
         root.setBackgroundColor(Ui.BG);
@@ -405,7 +425,8 @@ public class ProjectActivity extends Activity {
                 String badge = f.isDirectory() ? "夹" : "文";
                 String sub = f.isDirectory()
                         ? "文件夹 · " + stamp(f) + " · 点开"
-                        : sizeText(f.length()) + " · " + stamp(f) + " · 点开预览 · 双击下载";
+                        : sizeText(f.length()) + " · " + stamp(f)
+                        + (isEditable(f) ? " · 点开编辑 · 长按预览" : " · 点开预览") + " · 双击下载";
                 View row = fileRow(f.getName(), sub, badge, 0xFF8A90A0, null,
                         new View.OnLongClickListener() {
                             @Override public boolean onLongClick(View v) {
@@ -419,7 +440,7 @@ public class ProjectActivity extends Activity {
                     });
                 } else {
                     clickOrDouble(row,
-                            new Runnable() { @Override public void run() { previewAny(f); } },
+                            new Runnable() { @Override public void run() { openByType(f); } },
                             new Runnable() { @Override public void run() { downloadToLocal(f); } });
                 }
                 list.addView(row, rowParams(Ui.dp(this, 8)));
@@ -527,6 +548,7 @@ public class ProjectActivity extends Activity {
         }
         editorMode = true;
         editingFile = f;
+        Journal.log(this, Journal.ACT_EDIT, f.getName(), f.getAbsolutePath(), "打开编辑文件", null);
         content.removeAllViews();
 
         // 顶部不再留工具栏：代码区从屏幕最上方开始，操作全部收进右下悬浮按钮
@@ -671,7 +693,7 @@ public class ProjectActivity extends Activity {
         box.addView(Ui.space(this, 0, Ui.dp(this, 12)));
 
         String[] items = {"撤销", "重做", "查找替换", "切换文件", "字号增大", "字号减小",
-                "切换主题", "语法高亮", "自动缩进", "括号补全", "预览", "新手测试", "立即保存", "退出编辑"};
+                "切换主题", "语法高亮", "自动缩进", "括号补全", "预览", "新手测试", "新手教程", "立即保存", "退出编辑"};
         final Dialog d = Ui.sheet(this, box);
         for (final String label : items) {
             TextView t = Ui.text(this, label, 14,
@@ -705,6 +727,8 @@ public class ProjectActivity extends Activity {
                     }
                     else if ("预览".equals(label)) { saveEditor(); preview(editingFile); }
                     else if ("新手测试".equals(label)) showTestDialog();
+                    else if ("新手教程".equals(label))
+                        startActivity(new Intent(ProjectActivity.this, TutorialActivity.class));
                     else if ("立即保存".equals(label)) {
                         autoSaveHandler.removeCallbacks(autoSave_run);
                         autoSave_run.run();
@@ -1043,11 +1067,61 @@ public class ProjectActivity extends Activity {
                 || n.endsWith(".aac") || n.endsWith(".flac") || n.endsWith(".ogg");
     }
 
+    /** 哪些文件点开直接进代码编辑器（而不是先预览）。 */
+    private boolean isEditable(File f) {
+        if (f == null || f.isDirectory()) return false;
+        String n = f.getName().toLowerCase(java.util.Locale.ROOT);
+        if (n.endsWith(".sh")) return false;
+        return n.endsWith(".html") || n.endsWith(".htm") || n.endsWith(".js") || n.endsWith(".css")
+                || n.endsWith(".json") || n.endsWith(".txt") || n.endsWith(".md") || n.endsWith(".xml")
+                || n.endsWith(".java") || n.endsWith(".kt") || n.endsWith(".sql") || n.endsWith(".yml")
+                || n.endsWith(".yaml") || n.endsWith(".ini") || n.endsWith(".cfg") || n.endsWith(".log")
+                || n.endsWith(".csv") || n.endsWith(".svg") || n.endsWith(".vue") || n.endsWith(".ts")
+                || n.endsWith(".py") || n.endsWith(".c") || n.endsWith(".cpp") || n.endsWith(".h");
+    }
+
+    /**
+     * 点一个文件到底干什么：
+     *  - 音视频 → 工程播放器（横屏、四种模式）
+     *  - 图片 → 直接看大图
+     *  - apk → 问要不要装
+     *  - .sh → 终端命令符（能看内容、能执行）
+     *  - 代码/网页/文本 → 直接进编辑器改代码
+     *  - 其它 → 按原样预览或交给别的应用
+     */
+    private void openByType(File f) {
+        if (f == null || !f.exists()) { toast("文件不存在"); return; }
+        String n = f.getName().toLowerCase(java.util.Locale.ROOT);
+        if (isVideoOrAudio(n)) { MediaPlayerActivity.open(this, f); return; }
+        if (isImage(n)) { openImageDialog(f); return; }
+        if (Opener.isApk(f.getName())) { Opener.askApk(this, f); return; }
+        if (n.endsWith(".sh")) {
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle(f.getName())
+                    .setMessage("这是个 shell 脚本。\n\n「进终端」会把它载进终端命令符，"
+                            + "可以看内容、也可以执行（执行有风险，里面写什么就做什么）。")
+                    .setPositiveButton("进终端", new android.content.DialogInterface.OnClickListener() {
+                        @Override public void onClick(android.content.DialogInterface d, int w) {
+                            TerminalActivity.open(ProjectActivity.this, f.getAbsolutePath());
+                        }
+                    })
+                    .setNeutralButton("看代码", new android.content.DialogInterface.OnClickListener() {
+                        @Override public void onClick(android.content.DialogInterface d, int w) { openEditor(f); }
+                    })
+                    .setNegativeButton("算了", null)
+                    .show();
+            return;
+        }
+        if (isEditable(f)) { openEditor(f); return; }
+        previewAny(f);
+    }
+
     /** 点开预览：视频/音频走原生播放器，图片看图，其它按网页打开。 */
     private void previewAny(File f) {
         if (f == null || !f.exists()) { toast("文件不存在"); return; }
         String n = f.getName().toLowerCase(java.util.Locale.ROOT);
-        if (isVideoOrAudio(n)) { MediaViewActivity.open(this, f); return; }
+        // 音频/视频都进工程播放器：横屏、四种播放模式、带上一曲下一曲和列表
+        if (isVideoOrAudio(n)) { MediaPlayerActivity.open(this, f); return; }
         if (isImage(n)) { openImageDialog(f); return; }
         if (Opener.isApk(f.getName())) { Opener.askApk(this, f); return; }
         // html 单击就是真预览（本机 HTTP 挂出来跑），不是打开源码
@@ -1132,6 +1206,7 @@ public class ProjectActivity extends Activity {
     }
 
     private void preview(File f) {
+        Journal.log(this, Journal.ACT_PREVIEW, p.name, f == null ? p.entryFile().getAbsolutePath() : f.getAbsolutePath(), "预览工程页面", null);
         Intent i = new Intent(this, PreviewActivity.class);
         i.putExtra("project", p.name);
         i.putExtra("file", f == null ? p.entryFile().getAbsolutePath() : f.getAbsolutePath());
@@ -1578,6 +1653,11 @@ public class ProjectActivity extends Activity {
         LinearLayout box = Ui.column(this);
         box.addView(Ui.text(this, f.getName(), 16, Ui.TEXT, true));
         box.addView(Ui.space(this, 0, Ui.dp(this, 12)));
+        TextView previewItem = Ui.text(this, f.isDirectory() ? "打开这个文件夹" : "预览（不改内容，只看）",
+                15, Ui.TEXT, false);
+        previewItem.setPadding(0, Ui.dp(this, 14), 0, Ui.dp(this, 14));
+        box.addView(previewItem);
+        Ui.divider(box, this);
         TextView rename = Ui.text(this, "重新命名此文件", 15, Ui.TEXT, false);
         rename.setPadding(0, Ui.dp(this, 14), 0, Ui.dp(this, 14));
         box.addView(rename);
@@ -1590,6 +1670,12 @@ public class ProjectActivity extends Activity {
         del.setPadding(0, Ui.dp(this, 14), 0, Ui.dp(this, 14));
         box.addView(del);
         final Dialog d = Ui.sheet(this, box);
+        previewItem.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                d.dismiss();
+                if (f.isDirectory()) showMenu(f); else previewAny(f);
+            }
+        });
         rename.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 d.dismiss();
@@ -1634,15 +1720,16 @@ public class ProjectActivity extends Activity {
             @Override public void onClick(View v) {
                 String name = input.getText().toString().trim();
                 if (name.isEmpty()) return;
-                File target = new File(p.dir, name);
-                if (target.exists()) {
+                final File parentDir = f.getParentFile() == null ? p.dir : f.getParentFile();
+                File target = new File(parentDir, name);
+                if (target.exists() && !target.getAbsolutePath().equals(f.getAbsolutePath())) {
                     toast("同名文件已存在");
                     return;
                 }
                 if (f.renameTo(target)) {
                     d.dismiss();
-                    showMenu();
-                    toast("已重命名");
+                    showMenu(parentDir);
+                    toast("已重命名：" + name);
                 } else {
                     toast("重命名失败");
                 }
@@ -1761,8 +1848,11 @@ public class ProjectActivity extends Activity {
         row.addView(Ui.text(this, title, 14, Ui.TEXT, false), Ui.lp(0, -2, 1));
         final android.widget.Switch sw = new android.widget.Switch(this);
         sw.setChecked(checked);
-        sw.setThumbTintList(android.content.res.ColorStateList.valueOf(Ui.ACCENT));
-        sw.setTrackTintList(android.content.res.ColorStateList.valueOf(0xFFCBD2DE));
+        // setThumbTintList / setTrackTintList 是 API 23 才有，安卓 5 上调了直接崩
+        if (Build.VERSION.SDK_INT >= 23) {
+            sw.setThumbTintList(android.content.res.ColorStateList.valueOf(Ui.ACCENT));
+            sw.setTrackTintList(android.content.res.ColorStateList.valueOf(0xFFCBD2DE));
+        }
         sw.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
             @Override public void onCheckedChanged(android.widget.CompoundButton b, boolean v) {
                 cb.onChanged(v);
@@ -1915,21 +2005,34 @@ public class ProjectActivity extends Activity {
         body.addView(Ui.label(this, "输出方式"));
         final String[] mode = {"APK"};
         LinearLayout modes = Ui.row(this);
+        LinearLayout modes2 = Ui.row(this);
         final TextView zipBtn = pill("ZIP 源码包", null);
         final TextView apkBtn = pill("APK 安装包", null);
+        final TextView pcBtn = pill("电脑版", null);
+        final TextView shBtn = pill("终端脚本", null);
         LinearLayout.LayoutParams mp1 = Ui.lp(0, -2, 1);
         mp1.rightMargin = Ui.dp(this, 8);
         modes.addView(zipBtn, mp1);
         modes.addView(apkBtn, Ui.lp(0, -2, 1));
+        LinearLayout.LayoutParams mp2 = Ui.lp(0, -2, 1);
+        mp2.rightMargin = Ui.dp(this, 8);
+        mp2.topMargin = Ui.dp(this, 8);
+        LinearLayout.LayoutParams mp3 = Ui.lp(0, -2, 1);
+        mp3.topMargin = Ui.dp(this, 8);
+        modes2.addView(pcBtn, mp2);
+        modes2.addView(shBtn, mp3);
         body.addView(modes);
+        body.addView(modes2);
         final Runnable paint = new Runnable() {
             @Override public void run() {
-                zipBtn.setTextColor("ZIP".equals(mode[0]) ? 0xFFFFFFFF : Ui.TEXT);
-                zipBtn.setBackground("ZIP".equals(mode[0]) ? Ui.roundRect(Ui.ACCENT, 10, ProjectActivity.this)
-                        : Ui.roundRect(Ui.SURFACE2, 10, Ui.STROKE, ProjectActivity.this));
-                apkBtn.setTextColor("APK".equals(mode[0]) ? 0xFFFFFFFF : Ui.TEXT);
-                apkBtn.setBackground("APK".equals(mode[0]) ? Ui.roundRect(Ui.ACCENT, 10, ProjectActivity.this)
-                        : Ui.roundRect(Ui.SURFACE2, 10, Ui.STROKE, ProjectActivity.this));
+                TextView[] all = {zipBtn, apkBtn, pcBtn, shBtn};
+                String[] keys = {"ZIP", "APK", "PC", "SH"};
+                for (int i = 0; i < all.length; i++) {
+                    boolean on = keys[i].equals(mode[0]);
+                    all[i].setTextColor(on ? 0xFFFFFFFF : Ui.TEXT);
+                    all[i].setBackground(on ? Ui.roundRect(Ui.ACCENT, 10, ProjectActivity.this)
+                            : Ui.roundRect(Ui.SURFACE2, 10, Ui.STROKE, ProjectActivity.this));
+                }
             }
         };
         zipBtn.setOnClickListener(new View.OnClickListener() {
@@ -1938,7 +2041,53 @@ public class ProjectActivity extends Activity {
         apkBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { mode[0] = "APK"; paint.run(); }
         });
+        pcBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { mode[0] = "PC"; paint.run(); }
+        });
+        shBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { mode[0] = "SH"; paint.run(); }
+        });
         paint.run();
+
+        // ---- 权限管理（只有打 APK 用得上，但一直显示，免得找不到）----
+        body.addView(Ui.space(this, 0, Ui.dp(this, 12)));
+        body.addView(Ui.label(this, "权限管理"));
+        final TextView permRow = Ui.text(this, "", 13, Ui.TEXT, false);
+        permRow.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
+        permRow.setBackground(Ui.roundRect(Ui.SURFACE2, 10, Ui.STROKE, this));
+        permRow.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showPerms(permRow); }
+        });
+        body.addView(permRow);
+        refreshPermRow(permRow);
+        TextView permTip = Ui.text(this, "勾了哪些，打包时就真的写进安装包的清单。代码要用相机就勾相机，不然装上会闪退。",
+                11, Ui.TEXT3, false);
+        permTip.setPadding(0, Ui.dp(this, 6), 0, 0);
+        permTip.setLineSpacing(Ui.dp(this, 2), 1f);
+        body.addView(permTip);
+
+        // ---- 老机型兼容 ----
+        body.addView(Ui.space(this, 0, Ui.dp(this, 10)));
+        final boolean[] legacy = {getSharedPreferences("cosine", MODE_PRIVATE).getBoolean("packLegacy", true)};
+        final TextView legacyRow = Ui.text(this, "", 13, Ui.TEXT, false);
+        legacyRow.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
+        legacyRow.setBackground(Ui.roundRect(Ui.SURFACE2, 10, Ui.STROKE, this));
+        final Runnable paintLegacy = new Runnable() {
+            @Override public void run() {
+                legacyRow.setText((legacy[0] ? "☑ " : "☐ ") + "兼容安卓 5/6 老机型（minSdk 21 / targetSdk 28）");
+                legacyRow.setTextColor(legacy[0] ? Ui.ACCENT : Ui.TEXT2);
+            }
+        };
+        legacyRow.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                legacy[0] = !legacy[0];
+                getSharedPreferences("cosine", MODE_PRIVATE).edit()
+                        .putBoolean("packLegacy", legacy[0]).apply();
+                paintLegacy.run();
+            }
+        });
+        paintLegacy.run();
+        body.addView(legacyRow);
 
         // ---- 预检结果 ----
         body.addView(Ui.space(this, 0, Ui.dp(this, 14)));
@@ -2013,7 +2162,8 @@ public class ProjectActivity extends Activity {
                 p.versionCode = verCode;
                 p.save();
                 d.dismiss();
-                runPack(isApk, appName, pkg, verName, verCode);
+                runPack(mode[0], appName, pkg, verName, verCode, legacy[0],
+                        new ArrayList<String>(packPerms));
             }
         });
     }
@@ -2091,6 +2241,82 @@ public class ProjectActivity extends Activity {
         void onKey(String name);
     }
 
+    private void refreshPermRow(TextView row) {
+        int n = packPerms.size();
+        row.setText("已勾选 " + n + " 个权限 · 点这里改  ›");
+        row.setTextColor(n > 0 ? Ui.ACCENT : Ui.TEXT2);
+    }
+
+    /** 权限勾选面板：一列开关，带全选 / 全不选。 */
+    private void showPerms(final TextView row) {
+        LinearLayout box = Ui.column(this);
+        box.addView(Ui.text(this, "权限管理", 16, Ui.TEXT, true));
+        box.addView(Ui.space(this, 0, Ui.dp(this, 4)));
+        TextView desc = Ui.text(this, "勾了哪些，打包时就真的写进安装包的清单文件里。"
+                + "代码里要用相机就勾相机，不勾的话装上一点就闪退。", 11, Ui.TEXT3, false);
+        desc.setLineSpacing(Ui.dp(this, 2), 1f);
+        box.addView(desc);
+        box.addView(Ui.space(this, 0, Ui.dp(this, 10)));
+
+        final java.util.List<android.widget.CheckBox> boxes = new java.util.ArrayList<android.widget.CheckBox>();
+        LinearLayout list = Ui.column(this);
+        for (int i = 0; i < PERM_TABLE.length; i++) {
+            final String perm = PERM_TABLE[i][0];
+            android.widget.CheckBox cb = new android.widget.CheckBox(this);
+            cb.setText(PERM_TABLE[i][1] + "　·　" + PERM_TABLE[i][2]);
+            cb.setTextSize(12);
+            cb.setTextColor(Ui.TEXT);
+            cb.setButtonTintList(android.content.res.ColorStateList.valueOf(Ui.ACCENT));
+            cb.setChecked(packPerms.contains(perm));
+            cb.setPadding(Ui.dp(this, 4), Ui.dp(this, 8), Ui.dp(this, 4), Ui.dp(this, 8));
+            boxes.add(cb);
+            list.addView(cb);
+        }
+        ScrollView sv = new ScrollView(this);
+        sv.addView(list);
+        box.addView(sv, Ui.lp(-1, (int) (getResources().getDisplayMetrics().heightPixels * 0.42f)));
+
+        LinearLayout quick = Ui.row(this);
+        TextView all = Ui.action(this, "全选", Ui.ACCENT);
+        TextView none = Ui.action(this, "全不选", Ui.TEXT2);
+        quick.addView(all, Ui.lp(0, -2, 1));
+        quick.addView(none);
+        box.addView(quick);
+        box.addView(Ui.space(this, 0, Ui.dp(this, 8)));
+
+        LinearLayout actions = Ui.row(this);
+        TextView cancel = Ui.action(this, "取消", Ui.TEXT2);
+        TextView ok = Ui.action(this, "确定", Ui.ACCENT);
+        actions.addView(cancel, Ui.lp(0, -2, 1));
+        actions.addView(ok);
+        box.addView(actions);
+        final Dialog d = Ui.sheet(this, box);
+
+        all.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                for (android.widget.CheckBox cb : boxes) cb.setChecked(true);
+            }
+        });
+        none.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                for (android.widget.CheckBox cb : boxes) cb.setChecked(false);
+            }
+        });
+        cancel.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { d.dismiss(); }
+        });
+        ok.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                packPerms.clear();
+                for (int i = 0; i < boxes.size(); i++) {
+                    if (boxes.get(i).isChecked()) packPerms.add(PERM_TABLE[i][0]);
+                }
+                refreshPermRow(row);
+                d.dismiss();
+            }
+        });
+    }
+
     private void showNewKey(final KeyCb cb) {
         LinearLayout box = Ui.column(this);
         box.addView(Ui.text(this, "添加签名", 16, Ui.TEXT, true));
@@ -2132,8 +2358,10 @@ public class ProjectActivity extends Activity {
         });
     }
 
-    private void runPack(final boolean isApk, final String appName, final String pkg,
-                        final String versionName, final int versionCode) {
+    private void runPack(final String mode, final String appName, final String pkg,
+                        final String versionName, final int versionCode,
+                        final boolean legacy, final List<String> perms) {
+        final boolean isApk = "APK".equals(mode);
         final ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(100);
         final TextView message = Ui.text(this, "准备打包", 12, Ui.TEXT3, false);
@@ -2162,32 +2390,105 @@ public class ProjectActivity extends Activity {
                         if (!keyFile.exists()) keyFile = Keys.defaultKey(ProjectActivity.this);
                     }
                     final File output;
-                    if (isApk) {
+                    if ("APK".equals(mode)) {
                         output = Pack.apk(ProjectActivity.this, p, appName, iconSnapshot, keyFile,
-                                versionName, versionCode, progress(bar, message));
+                                versionName, versionCode, perms, legacy, progress(bar, message));
+                    } else if ("PC".equals(mode)) {
+                        output = Pack.desktop(ProjectActivity.this, p, appName, progress(bar, message));
+                    } else if ("SH".equals(mode)) {
+                        output = Pack.script(ProjectActivity.this, p, appName, progress(bar, message));
                     } else {
                         output = Pack.zip(ProjectActivity.this, p, appName, progress(bar, message));
                     }
+                    // 打包前本地体检 + 十星评分（工程与源码分别过一遍），结果记进记录本
+                    Scan.Result scan = Scan.scoreProject(p.dir);
+                    Scan.Result srcScan = Scan.scoreSource(new File(p.dir, "src"));
+                    String scoreText = scan.toJournalText();
+                    if (srcScan.total > 0) scoreText += "\n源码：" + srcScan.starsLine();
+                    Journal.log(ProjectActivity.this, Journal.ACT_PACK, appName, output.getAbsolutePath(),
+                            "打包成 " + mode + "：" + output.getName(), null);
+                    Journal.log(ProjectActivity.this, Journal.ACT_SCORE, p.name, p.dir.getAbsolutePath(),
+                            "打包前体检（工程 + 源码）", scoreText);
+                    final String scoreFinal = scoreText;
                     runOnUiThread(new Runnable() {
                         @Override public void run() {
                             d.dismiss();
-                            showPackResult(output, isApk);
+                            showPackResult(output, mode, scoreFinal);
                         }
                     });
                 } catch (final Throwable e) {
+                    final String trace = packTrace(e);
+                    // 落一份到 Cosine/log/pack-error.txt，方便回头照日志定位
+                    try {
+                        File logDir = new File(Store.root(), "log");
+                        Store.ensure(logDir);
+                        Store.writeText(new File(logDir, "pack-error.txt"), trace);
+                    } catch (Throwable ignored) { }
                     runOnUiThread(new Runnable() {
                         @Override public void run() {
                             d.dismiss();
-                            String msg = e.getMessage();
-                            if (msg == null || msg.isEmpty()) {
-                                msg = "这台手机的 Android 版本可能不支持 APK 签名，请升级系统，或改打包 ZIP";
-                            }
-                            toast("打包失败：" + msg);
+                            showPackError(e, trace);
                         }
                     });
                 }
             }
         }).start();
+    }
+
+    private String packTrace(Throwable e) {
+        java.io.StringWriter sw = new java.io.StringWriter();
+        java.io.PrintWriter pw = new java.io.PrintWriter(sw);
+        pw.println("时间：" + new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.CHINA)
+                .format(new java.util.Date()));
+        pw.println("系统：" + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
+        pw.println("版本：" + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")");
+        pw.println();
+        e.printStackTrace(pw);
+        pw.flush();
+        return sw.toString();
+    }
+
+    private void showPackError(Throwable e, String trace) {
+        String shortMsg = e.getMessage();
+        if (shortMsg == null || shortMsg.isEmpty()) shortMsg = e.getClass().getSimpleName();
+        if (e instanceof OutOfMemoryError) {
+            shortMsg = "内存不够（OutOfMemoryError）：关掉别的应用再试，或先改打 ZIP 包";
+        }
+
+        LinearLayout box = Ui.column(this);
+        box.addView(Ui.text(this, "打包失败", 17, Ui.DANGER, true));
+        box.addView(Ui.space(this, 0, Ui.dp(this, 8)));
+        TextView msg = Ui.text(this, shortMsg, 13, Ui.TEXT2, false);
+        msg.setLineSpacing(Ui.dp(this, 3), 1f);
+        box.addView(msg);
+        box.addView(Ui.space(this, 0, Ui.dp(this, 10)));
+
+        ScrollView sv = new ScrollView(this);
+        TextView body = Ui.text(this, trace, 10, Ui.TEXT3, false);
+        body.setTextIsSelectable(true);
+        sv.addView(body);
+        box.addView(sv, Ui.lp(-1, Ui.dp(this, 180)));
+
+        LinearLayout actions = Ui.row(this);
+        TextView close = Ui.action(this, "关闭", Ui.TEXT2);
+        TextView copy = Ui.action(this, "复制错误", Ui.ACCENT);
+        actions.addView(close, Ui.lp(0, -2, 1));
+        actions.addView(copy);
+        box.addView(Ui.space(this, 0, Ui.dp(this, 12)));
+        box.addView(actions);
+
+        final Dialog d = Ui.sheet(this, box);
+        close.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { d.dismiss(); }
+        });
+        copy.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                cm.setPrimaryClip(ClipData.newPlainText("pack-error", trace));
+                toast("错误信息已复制");
+            }
+        });
+        d.show();
     }
 
     private Pack.Progress progress(final ProgressBar bar, final TextView message) {
@@ -2203,7 +2504,9 @@ public class ProjectActivity extends Activity {
         };
     }
 
-    private void showPackResult(final File out, boolean isApk) {
+    private void showPackResult(final File out, String mode, String scoreText) {
+        final boolean isApk = "APK".equals(mode);
+        final boolean isDir = out.isDirectory();
         String chk = isApk ? Pack.selfCheck(this, out) : "";
         boolean bad = chk.contains("失败") || chk.contains("解析不了");
         LinearLayout box = Ui.column(this);
@@ -2219,45 +2522,97 @@ public class ProjectActivity extends Activity {
             LinearLayout.LayoutParams clp = Ui.lp(-1, -2);
             clp.topMargin = Ui.dp(this, 10);
             box.addView(check, clp);
+        } else {
+            String tip;
+            if (isDir) {
+                tip = "电脑版文件夹：拷到电脑上，双击「启动.bat」直接开；"
+                        + "双击「安装.cmd」会装到电脑并生成桌面快捷方式。";
+            } else if (out.getName().endsWith(".sh")) {
+                tip = "终端脚本：点「在终端打开」，它会进到工程目录并列出文件。";
+            } else {
+                tip = "源码包：解压就是整个工程。";
+            }
+            TextView t = Ui.text(this, tip, 11, Ui.TEXT2, false);
+            t.setLineSpacing(Ui.dp(this, 4), 1f);
+            LinearLayout.LayoutParams tlp = Ui.lp(-1, -2);
+            tlp.topMargin = Ui.dp(this, 10);
+            box.addView(t, tlp);
         }
         box.addView(Ui.space(this, 0, Ui.dp(this, 16)));
+        if (scoreText != null && !scoreText.isEmpty()) {
+            TextView score = Ui.text(this, scoreText, 11, Ui.TEXT2, false);
+            score.setBackground(Ui.roundRect(Ui.SURFACE2, 12, Ui.STROKE, this));
+            score.setPadding(Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 12), Ui.dp(this, 10));
+            score.setLineSpacing(Ui.dp(this, 3), 1f);
+            LinearLayout.LayoutParams slp = Ui.lp(-1, -2);
+            slp.bottomMargin = Ui.dp(this, 10);
+            box.addView(score, slp);
+        }
 
         LinearLayout r1 = Ui.row(this);
-        r1.addView(pill("复制下载链接", new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                cm.setPrimaryClip(ClipData.newPlainText("cosine", "file://" + out.getAbsolutePath()));
-                toast("链接已复制");
-            }
-        }), pillParams(true));
-        r1.addView(pill("跳转文件管理", new View.OnClickListener() {
+        r1.addView(pill("打开文件夹", new View.OnClickListener() {
             @Override public void onClick(View v) {
                 openFileManager(out);
             }
-        }), pillParams(false));
+        }), pillParams(true));
+        if (isApk) {
+            r1.addView(pill("立即安装", new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    install(out);
+                }
+            }), pillParams(false));
+        } else if (out.getName().endsWith(".sh")) {
+            r1.addView(pill("在终端打开", new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    TerminalActivity.open(ProjectActivity.this, out.getAbsolutePath());
+                }
+            }), pillParams(false));
+        } else {
+            r1.addView(pill("分享", new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    share(out);
+                }
+            }), pillParams(false));
+        }
         box.addView(r1);
         box.addView(Ui.space(this, 0, Ui.dp(this, 8)));
 
         LinearLayout r2 = Ui.row(this);
-        r2.addView(pill("分享文件", new View.OnClickListener() {
+        r2.addView(pill("复制路径", new View.OnClickListener() {
             @Override public void onClick(View v) {
-                share(out);
+                ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                cm.setPrimaryClip(ClipData.newPlainText("cosine", out.getAbsolutePath()));
+                toast("路径已复制");
             }
         }), pillParams(true));
-        r2.addView(pill("保存到手机", new View.OnClickListener() {
+        r2.addView(pill("删除文件", new View.OnClickListener() {
             @Override public void onClick(View v) {
-                saveCopy(out);
-            }
-        }), pillParams(true));
-        r2.addView(pill("立即安装", new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                install(out);
+                confirmDeleteOutput(out);
             }
         }), pillParams(false));
         box.addView(r2);
 
         Ui.sheet(this, box);
         if (isApk) toast("安装包已生成");
+    }
+
+    /** 删掉这次生成的东西（文件夹整个删、文件直接删），删前问一句。 */
+    private void confirmDeleteOutput(final File out) {
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("删掉这个？")
+                .setMessage(out.isDirectory()
+                        ? "会把整个「" + out.getName() + "」文件夹删掉，删了要重新打包。"
+                        : "会删掉「" + out.getName() + "」，删了要重新打包。")
+                .setPositiveButton("删掉", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        boolean ok;
+                        if (out.isDirectory()) { Store.deleteRec(out); ok = !out.exists(); }
+                        else ok = out.delete();
+                        toast(ok ? "已删除" : "删不掉，可能被别的应用占着");
+                    }
+                })
+                .setNegativeButton("不删", null)
+                .show();
     }
 
     private void openFileManager(File out) {

@@ -100,6 +100,20 @@ public class PreviewActivity extends Activity {
             root.addView(bar, Ui.lp(-1, Ui.dp(this, 48)));
         }
 
+        if (!Compat.webViewOk(this)) {
+            LinearLayout box = Ui.column(this);
+            box.setPadding(Ui.dp(this, 20), Ui.dp(this, 30), Ui.dp(this, 20), Ui.dp(this, 20));
+            box.addView(Ui.text(this, "这台机器没有系统 WebView", 16, Ui.TEXT, true));
+            box.addView(Ui.space(this, 0, Ui.dp(this, 10)));
+            box.addView(Ui.text(this,
+                    "预览要靠系统 WebView 渲染网页。这台机器（" + Compat.androidVersion()
+                            + "）里没有装它，编辑器本身能打开，但看不到运行效果。"
+                            + "装一个「Android System WebView」或者换台机器就能正常预览。",
+                    13, Ui.TEXT2, false));
+            try { srv.stop(); } catch (Throwable ignored) { }
+            setContentView(box);
+            return;
+        }
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -607,7 +621,7 @@ public class PreviewActivity extends Activity {
 
     /** 拦截页面里 blob 形式的下载，转成数据后走系统保存框。 */
     private String downloadJs() {
-        return String.join("\n",
+        return cat("\n",
                 "document.addEventListener('click',function(ev){",
                 "  var a=ev.target;",
                 "  while(a&&a.tagName!=='A'){a=a.parentNode;}",
@@ -628,6 +642,16 @@ public class PreviewActivity extends Activity {
                 "    }).catch(function(e){ Cosine.log('error','读取下载内容失败：'+e); });",
                 "  }catch(e){ Cosine.log('error','拦截下载失败：'+e); }",
                 "},true);");
+    }
+
+    /** String.join 是 API 26 才有的，安卓 5 上会崩，这里自己拼。 */
+    private static String cat(String sep, String... parts) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < parts.length; i++) {
+            if (i > 0) sb.append(sep);
+            sb.append(parts[i]);
+        }
+        return sb.toString();
     }
 
     private void appendLog(String level, String msg) {
