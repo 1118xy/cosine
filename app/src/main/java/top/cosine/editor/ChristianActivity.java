@@ -126,20 +126,21 @@ public class ChristianActivity extends Activity {
 
     private View engineCard() {
         final boolean ready = ChristianCore.engineReady(this);
-        LinearLayout c = (LinearLayout) card("引擎资源",
-                ready ? "已解出 · " + ChristianCore.engineInstalledAt(this) : "第一次用要先解出，解一次就够了，之后离线可用");
+        LinearLayout c = (LinearLayout) card("引擎资源（单独下载，不占安装包）",
+                ready ? "已就绪 · " + ChristianCore.engineInstalledAt(this)
+                      : "第一次用要联网下载约 200KB（three.js + 编辑器 + 播放器），装一次之后离线可用");
         final ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(100);
         bar.setVisibility(View.GONE);
         final TextView line = Ui.text(this, "", 11, Ui.TEXT3, false);
 
-        TextView btn = Ui.button(this, ready ? "重新解出（覆盖同名文件）" : "下载并解出引擎资源", true);
+        TextView btn = Ui.button(this, ready ? "重新下载并覆盖" : "下载引擎资源", true);
         btn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(final View v) {
                 v.setEnabled(false);
                 bar.setVisibility(View.VISIBLE);
                 bar.setProgress(0);
-                line.setText("开始解出…");
+                line.setText("开始下载…");
                 new Thread(new Runnable() {
                     @Override public void run() {
                         try {
@@ -155,7 +156,7 @@ public class ChristianActivity extends Activity {
                             });
                             ui.post(new Runnable() {
                                 @Override public void run() {
-                                    Ui.toast(ChristianActivity.this, "引擎就绪");
+                                    Ui.toast(ChristianActivity.this, "引擎就绪，可以进场景编辑了");
                                     bar.setVisibility(View.GONE);
                                     build();
                                 }
@@ -166,7 +167,7 @@ public class ChristianActivity extends Activity {
                             ui.post(new Runnable() {
                                 @Override public void run() {
                                     bar.setVisibility(View.GONE);
-                                    line.setText("解出失败：" + t.getMessage());
+                                    line.setText("没装好：" + t.getMessage());
                                     v.setEnabled(true);
                                 }
                             });
@@ -177,10 +178,52 @@ public class ChristianActivity extends Activity {
         });
         c.addView(Ui.space(this, 0, Ui.dp(this, 10)));
         c.addView(btn, Ui.lp(-1, -2));
+
+        TextView importZip = Ui.button(this, "没网？导入 engine-3.zip", false);
+        LinearLayout.LayoutParams zipLp = Ui.lp(-1, -2);
+        zipLp.topMargin = Ui.dp(this, 8);
+        importZip.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                try {
+                    Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                    i.setType("*/*");
+                    startActivityForResult(i, 4321);
+                } catch (Throwable t) {
+                    Ui.toast(ChristianActivity.this, "打不开文件选择器");
+                }
+            }
+        });
+        c.addView(importZip, zipLp);
+
         c.addView(Ui.space(this, 0, Ui.dp(this, 8)));
         c.addView(bar);
         c.addView(line);
+        final TextView zipLine = Ui.text(this, "引擎包下载地址：" + ChristianCore.ENGINE_URL, 10, Ui.TEXT3, false);
+        zipLine.setTextIsSelectable(true);
+        zipLine.setPadding(0, Ui.dp(this, 6), 0, 0);
+        c.addView(zipLine);
         return c;
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != 4321 || res != RESULT_OK || data == null || data.getData() == null) return;
+        try {
+            java.io.File tmp = new java.io.File(getCacheDir(), "engine-import.zip");
+            java.io.InputStream in = getContentResolver().openInputStream(data.getData());
+            java.io.FileOutputStream os = new java.io.FileOutputStream(tmp);
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+            in.close();
+            os.close();
+            ChristianCore.installEngineFromZip(this, tmp, null);
+            Ui.toast(this, "引擎装好了");
+            build();
+        } catch (Throwable t) {
+            Ui.toast(this, "导入失败：" + t.getMessage());
+        }
     }
 
     private View pluginCard() {
@@ -201,8 +244,9 @@ public class ChristianActivity extends Activity {
             c.addView(row);
             Ui.divider(c, this);
         }
-        c.addView(Ui.text(this, "说明：这几个插件的实体文件就是安装包里那一份 three.js 和两个 html 页面，"
-                + "解出来之后编辑器才能离线跑；「按系统版本选档」指的是画质档，不是换安装包。", 11, Ui.TEXT3, false));
+        c.addView(Ui.text(this, "说明：这几个文件来自单独下载的引擎包（engine-" + ChristianCore.ENGINE_VER
+                + ".zip），不在安装包里，所以 APK 小了一截；装好之后编辑器离线就能跑。"
+                + "「按系统版本选档」指的是画质档，不是换安装包。", 11, Ui.TEXT3, false));
         return c;
     }
 

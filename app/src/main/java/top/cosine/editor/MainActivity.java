@@ -22,6 +22,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -181,101 +182,47 @@ public class MainActivity extends Activity {
 
         LinearLayout page = Ui.column(this);
 
+        // ---------- 顶栏：logo + 名字 + 设置 / 更多 ----------
+        // 原来五个胶囊硬塞一行，1080 宽的小屏会把标题整个压扁，所以改成
+        // 一行只留两个动作，其余入口放到下面那条可横滑的胶囊里。
         LinearLayout header = Ui.row(this);
-        header.setPadding(Ui.dp(this, 20), Ui.dp(this, 20), Ui.dp(this, 20), Ui.dp(this, 6));
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(Ui.dp(this, 18), Ui.dp(this, 14), Ui.dp(this, 18), Ui.dp(this, 10));
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.mipmap.ic_launcher);
-        LinearLayout.LayoutParams logoLp = Ui.lp(Ui.dp(this, 30), Ui.dp(this, 30));
-        logoLp.rightMargin = Ui.dp(this, 10);
+        logo.setBackground(Ui.roundRect(Ui.SURFACE2, 10, this));
+        logo.setPadding(Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3));
+        LinearLayout.LayoutParams logoLp = Ui.lp(Ui.dp(this, 36), Ui.dp(this, 36));
+        logoLp.rightMargin = Ui.dp(this, 11);
         header.addView(logo, logoLp);
 
         LinearLayout titles = Ui.column(this);
-        TextView t = Ui.text(this, "cosine", 26, Ui.TEXT, true);
-        t.setLetterSpacing(0.04f);
+        TextView t = Ui.text(this, "cosine", 23, Ui.TEXT, true);
+        t.setLetterSpacing(0.02f);
         titles.addView(t);
         String ver = "";
         try {
             ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
         } catch (Throwable ignored) { }
-        TextView sub = Ui.text(this, "工程  v" + ver, 12, Ui.TEXT3, false);
-        sub.setLetterSpacing(0.22f);
-        sub.setPadding(0, Ui.dp(this, 4), 0, 0);
+        TextView sub = Ui.text(this, "工程列表 · v" + ver, 11, Ui.TEXT3, false);
+        sub.setLetterSpacing(0.08f);
+        sub.setPadding(0, Ui.dp(this, 3), 0, 0);
         titles.addView(sub);
         header.addView(titles, Ui.lp(0, -2, 1));
 
-        TextView studioBtn = Ui.text(this, "创作", 13, 0xFFFFFFFF, true);
-        if (!Mode.studio()) studioBtn.setVisibility(View.GONE);
-        studioBtn.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
-        studioBtn.setBackground(Ui.roundRect(Ui.ACCENT, 999, this));
-        LinearLayout.LayoutParams studioLp = Ui.lp(-2, -2);
-        studioLp.rightMargin = Ui.dp(this, 8);
-        studioBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                startActivity(new Intent(MainActivity.this, StudioActivity.class));
-            }
-        });
-        header.addView(studioBtn, studioLp);
-
-        // 浏览器：优化版没有，其余版本都在「创作」旁边
-        TextView webBtn = Ui.text(this, "浏览器", 13, Ui.ACCENT, false);
-        if (Mode.isOpt()) webBtn.setVisibility(View.GONE);
-        webBtn.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
-        webBtn.setBackground(Ui.roundRect(Ui.SURFACE2, 999, Ui.STROKE, this));
-        LinearLayout.LayoutParams webLp = Ui.lp(-2, -2);
-        webLp.rightMargin = Ui.dp(this, 8);
-        webBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                try {
-                    startActivity(new Intent(MainActivity.this, BrowserActivity.class));
-                } catch (Throwable t) {
-                    toast("浏览器打不开：" + t.getMessage());
-                }
-            }
-        });
-        header.addView(webBtn, webLp);
-
-        // 记录本：浏览器旁边，自动记录工程、编辑、打包、体检等动作
-        TextView journalBtn = Ui.text(this, "记录本", 13, Ui.ACCENT, false);
-        if (Mode.isOpt()) journalBtn.setVisibility(View.GONE);
-        journalBtn.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
-        journalBtn.setBackground(Ui.roundRect(Ui.SURFACE2, 999, Ui.STROKE, this));
-        LinearLayout.LayoutParams journalLp = Ui.lp(-2, -2);
-        journalLp.rightMargin = Ui.dp(this, 8);
-        journalBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                try {
-                    startActivity(new Intent(MainActivity.this, JournalActivity.class));
-                } catch (Throwable t) {
-                    toast("记录本打不开：" + t.getMessage());
-                }
-            }
-        });
-        header.addView(journalBtn, journalLp);
-
-        TextView setBtn = Ui.text(this, "设置", 13, Ui.TEXT2, false);
-        setBtn.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
-        setBtn.setBackground(Ui.roundRect(Ui.SURFACE2, 999, Ui.STROKE, this));
+        TextView setBtn = pill("设置", Ui.TEXT2, Ui.SURFACE2, Ui.STROKE, 0);
         setBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { showSettings(); }
         });
         header.addView(setBtn);
 
-        TextView moreBtn = Ui.text(this, "更多", 13, Ui.ACCENT_DARK, false);
-        moreBtn.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
-        moreBtn.setBackground(Ui.roundRect(Ui.SURFACE2, 999, Ui.STROKE, this));
-        LinearLayout.LayoutParams moreLp = Ui.lp(-2, -2);
-        moreLp.leftMargin = Ui.dp(this, 8);
+        TextView moreBtn = pill("更多", 0xFFFFFFFF, Ui.ACCENT, 0, 0);
         moreBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { showMore(); }
         });
+        LinearLayout.LayoutParams moreLp = Ui.lp(-2, -2);
+        moreLp.leftMargin = Ui.dp(this, 8);
         header.addView(moreBtn, moreLp);
-
-        // 新手模式：先把创作、浏览器、更多这些高级入口收起来，只留设置和常用功能
-        if (Skill.newbie()) {
-            studioBtn.setVisibility(View.GONE);
-            webBtn.setVisibility(View.GONE);
-            moreBtn.setVisibility(View.GONE);
-        }
 
         // 隐形盒子：按住标题 3 秒，输密码才开。界面上没有任何「隐私空间」字样。
         View.OnLongClickListener hidden = new View.OnLongClickListener() {
@@ -293,31 +240,27 @@ public class MainActivity extends Activity {
         logo.setOnLongClickListener(hidden);
         page.addView(header, Ui.lp(-1, -2));
 
-        // 新手模式首页：新手教程入口卡片
-        if (Skill.newbie()) {
-            LinearLayout tut = Ui.column(this);
-            tut.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 14));
-            tut.setBackground(Ui.roundRect(Ui.SURFACE2, 14, Ui.ACCENT, this));
-            TextView tt = Ui.text(this, "新手教程", 16, Ui.TEXT, true);
-            TextView td = Ui.text(this, "认识界面、新建工程、写页面、预览调试、打包安装，一步步带你做。",
-                    12, Ui.TEXT2, false);
-            td.setLineSpacing(Ui.dp(this, 3), 1f);
-            td.setPadding(0, Ui.dp(this, 6), 0, 0);
-            tut.addView(tt);
-            tut.addView(td);
-            tut.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    try {
-                        startActivity(new Intent(MainActivity.this, TutorialActivity.class));
-                    } catch (Throwable t) {
-                        toast("教程打不开：" + t.getMessage());
-                    }
-                }
-            });
-            LinearLayout.LayoutParams tlp = Ui.lp(-1, -2);
-            tlp.setMargins(Ui.dp(this, 16), Ui.dp(this, 6), Ui.dp(this, 16), 0);
-            page.addView(tut, tlp);
+        // ---------- 快捷入口：一条可横滑的胶囊，装不下就左右滑，不会挤坏排版 ----------
+        HorizontalScrollView chipScroll = new HorizontalScrollView(this);
+        chipScroll.setHorizontalScrollBarEnabled(false);
+        chipScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        LinearLayout chipRow = Ui.row(this);
+        chipRow.setGravity(Gravity.CENTER_VERTICAL);
+        chipRow.setPadding(Ui.dp(this, 18), 0, Ui.dp(this, 18), Ui.dp(this, 12));
+        if (!Skill.newbie()) {
+            if (Mode.studio()) addChip(chipRow, "创作台", StudioActivity.class);
+            if (!Mode.isOpt()) addChip(chipRow, "浏览器", BrowserActivity.class);
+            if (!Mode.isOpt()) addChip(chipRow, "记录本", JournalActivity.class);
+            // Christian 3D：优化版和商店精简版没有，其余版本都在第一排
+            if (!Mode.isOpt() && !Variant.isOpt() && !Variant.isStore())
+                addChip(chipRow, "Christian 3D", ChristianActivity.class);
         }
+        addChip(chipRow, "工具台", ToolsActivity.class);
+        if (!Mode.isOpt() && !Variant.isStore()) addChip(chipRow, "视频流", FeedActivity.class);
+        chipScroll.addView(chipRow, new android.widget.FrameLayout.LayoutParams(-2, -2));
+        page.addView(chipScroll, Ui.lp(-1, -2));
+
+        if (Skill.newbie()) addChip(chipRow, "新手教程", TutorialActivity.class);
 
         noticeBox = Ui.column(this);
         LinearLayout.LayoutParams nlp = Ui.lp(-1, -2);
@@ -328,20 +271,21 @@ public class MainActivity extends Activity {
         // 搜索工程
         LinearLayout searchBox = Ui.row(this);
         LinearLayout.LayoutParams sbp = Ui.lp(-1, -2);
-        sbp.setMargins(Ui.dp(this, 16), Ui.dp(this, 6), Ui.dp(this, 16), Ui.dp(this, 4));
-        searchBox.setBackground(Ui.roundRect(Ui.SURFACE2, 12, Ui.STROKE, this));
-        searchBox.setPadding(Ui.dp(this, 12), 0, Ui.dp(this, 6), 0);
-        TextView magnifier = Ui.text(this, "⌕", 18, Ui.TEXT3, false);
+        sbp.setMargins(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), Ui.dp(this, 2));
+        searchBox.setGravity(Gravity.CENTER_VERTICAL);
+        searchBox.setBackground(Ui.roundRect(Ui.SURFACE2, 999, this));
+        searchBox.setPadding(Ui.dp(this, 16), 0, Ui.dp(this, 14), 0);
+        TextView magnifier = Ui.text(this, "⌕", 17, Ui.TEXT3, false);
         magnifier.setPadding(0, 0, Ui.dp(this, 6), 0);
         searchBox.addView(magnifier);
         search = new EditText(this);
-        search.setHint("搜索工程");
+        search.setHint("搜索工程名或包名");
         search.setHintTextColor(Ui.TEXT3);
         search.setTextColor(Ui.TEXT);
         search.setTextSize(14);
         search.setSingleLine(true);
         search.setBackgroundColor(Color.TRANSPARENT);
-        search.setPadding(0, Ui.dp(this, 11), 0, Ui.dp(this, 11));
+        search.setPadding(0, Ui.dp(this, 13), 0, Ui.dp(this, 13));
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
 
@@ -356,16 +300,17 @@ public class MainActivity extends Activity {
         page.addView(searchBox, sbp);
 
         LinearLayout tip = Ui.row(this);
-        tip.setPadding(Ui.dp(this, 20), Ui.dp(this, 6), Ui.dp(this, 20), Ui.dp(this, 8));
+        tip.setGravity(Gravity.CENTER_VERTICAL);
+        tip.setPadding(Ui.dp(this, 20), Ui.dp(this, 6), Ui.dp(this, 16), Ui.dp(this, 4));
         counter = Ui.text(this, "", 12, Ui.TEXT3, false);
         tip.addView(counter, Ui.lp(0, -2, 1));
-        TextView importEntry = Ui.action(this, "导入工程", Ui.ACCENT);
+        TextView importEntry = pill("导入", Ui.ACCENT, 0xFFF2F6FF, 0, 10);
         importEntry.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { pickProjectPackage(); }
         });
         tip.addView(importEntry);
-        tip.addView(Ui.space(this, Ui.dp(this, 10), 0));
-        TextView trashEntry = Ui.action(this, "回收站", Ui.TEXT3);
+        tip.addView(Ui.space(this, Ui.dp(this, 8), 0));
+        TextView trashEntry = pill("回收站", Ui.TEXT2, Ui.SURFACE2, Ui.STROKE, 10);
         trashEntry.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { showProjectTrash(); }
         });
@@ -407,6 +352,25 @@ public class MainActivity extends Activity {
     }
 
     private void refresh() {
+        // 列表渲染整段兜住：某个工程的图标或目录读不出来时，只坏这一张卡，不整页白屏
+        try {
+            refreshInner();
+        } catch (Throwable t) {
+            try {
+                if (listBox == null) return;
+                listBox.removeAllViews();
+                TextView err = Ui.text(this, "工程列表读取出错：" + t, 12, Ui.TEXT3, false);
+                listBox.addView(err);
+                TextView again = Ui.button(this, "重新读取", false);
+                again.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) { try { refreshInner(); } catch (Throwable ignored) { } }
+                });
+                listBox.addView(again, Ui.lp(-1, -2));
+            } catch (Throwable ignored) { }
+        }
+    }
+
+    private void refreshInner() {
         refreshRemote();
         if (listBox == null) return;
         listBox.removeAllViews();
@@ -425,19 +389,46 @@ public class MainActivity extends Activity {
                 : "找到 " + shown.size() + " 个工程");
 
         if (shown.isEmpty()) {
+            // 空状态也做成一张卡，别再让整页只剩两行灰字
             LinearLayout empty = Ui.column(this);
-            empty.setGravity(Gravity.CENTER);
-            empty.setPadding(0, Ui.dp(this, 80), 0, 0);
+            empty.setGravity(Gravity.CENTER_HORIZONTAL);
+            empty.setPadding(Ui.dp(this, 18), Ui.dp(this, 34), Ui.dp(this, 18), Ui.dp(this, 34));
+            empty.setBackground(Ui.roundRect(Ui.SURFACE, 18, Ui.STROKE, this));
+
+            TextView mark = Ui.text(this, all.isEmpty() ? "＋" : "⌕", 30,
+                    all.isEmpty() ? Ui.ACCENT : Ui.TEXT3, true);
+            mark.setGravity(Gravity.CENTER);
+            mark.setBackground(Ui.circle(all.isEmpty() ? 0xFFEAF0FF : Ui.SURFACE2, this));
+            mark.setLayoutParams(Ui.lp(Ui.dp(this, 64), Ui.dp(this, 64)));
+            empty.addView(mark);
+
             TextView title = Ui.text(this, all.isEmpty() ? "还没有工程" : "没有匹配的工程",
-                    16, Ui.TEXT2, true);
+                    17, Ui.TEXT, true);
             title.setGravity(Gravity.CENTER);
-            TextView desc = Ui.text(this, all.isEmpty() ? "点击右下角的加号新建工程" : "换个关键词试试",
-                    13, Ui.TEXT3, false);
-            desc.setGravity(Gravity.CENTER);
-            desc.setPadding(0, Ui.dp(this, 8), 0, 0);
+            title.setPadding(0, Ui.dp(this, 14), 0, 0);
             empty.addView(title);
+
+            TextView desc = Ui.text(this, all.isEmpty()
+                            ? "新建一个工程就能开始写页面：\n选目录、起名字、挑主色，三步就好。"
+                            : "换个关键词试试，工程名和包名都能搜。",
+                    12, Ui.TEXT3, false);
+            desc.setGravity(Gravity.CENTER);
+            desc.setLineSpacing(Ui.dp(this, 4), 1f);
+            desc.setPadding(0, Ui.dp(this, 7), 0, 0);
             empty.addView(desc);
-            listBox.addView(empty, Ui.lp(-1, -2));
+
+            if (all.isEmpty()) {
+                Button make = Ui.button(this, "新建工程", true);
+                LinearLayout.LayoutParams blp = Ui.lp(-2, -2);
+                blp.topMargin = Ui.dp(this, 16);
+                empty.addView(make, blp);
+                make.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) { showNewProject(); }
+                });
+            }
+            LinearLayout.LayoutParams elp = Ui.lp(-1, -2);
+            elp.topMargin = Ui.dp(this, 16);
+            listBox.addView(empty, elp);
             return;
         }
         for (Store.Project p : shown) {
@@ -451,38 +442,117 @@ public class MainActivity extends Activity {
         return lp;
     }
 
+    /** 小胶囊：首页顶栏与快捷入口共用一套样式。 */
+    private TextView pill(String label, int textColor, int bg, int stroke, int padH) {
+        TextView v = Ui.text(this, label, 13, textColor, textColor == 0xFFFFFFFF);
+        int px = Ui.dp(this, padH > 0 ? padH : 13);
+        v.setPadding(px, Ui.dp(this, 8), px, Ui.dp(this, 8));
+        v.setBackground(stroke == 0 ? Ui.roundRect(bg, 999, this) : Ui.roundRect(bg, 999, stroke, this));
+        v.setClickable(true);
+        return v;
+    }
+
+    /** 快捷入口：点一下直接进对应页面。 */
+    private void addChip(LinearLayout row, String label, final Class<?> target) {
+        TextView c = pill(label, Ui.TEXT2, Ui.SURFACE, Ui.STROKE, 0);
+        LinearLayout.LayoutParams lp = Ui.lp(-2, -2);
+        lp.rightMargin = Ui.dp(this, 8);
+        c.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                try {
+                    startActivity(new Intent(MainActivity.this, target));
+                } catch (Throwable t) {
+                    toast("打不开：" + t.getMessage());
+                }
+            }
+        });
+        row.addView(c, lp);
+    }
+
     private View projectCard(final Store.Project p) {
-        LinearLayout card = Ui.row(this);
-        card.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
-        card.setBackground(Ui.roundRect(Ui.SURFACE, 14, Ui.STROKE, this));
+        // 卡片分两层：上层是图标 + 名字 + 包名，下层是版本和时间。
+        // 原来只有 46dp 图标加两行字，一个工程时整页看着空，所以放大到 56dp 并把信息补齐。
+        LinearLayout card = Ui.column(this);
+        card.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 12));
+        card.setBackground(Ui.roundRect(Ui.SURFACE, 16, Ui.STROKE, this));
         card.setClickable(true);
-        card.setElevation(Ui.dp(this, 1));
+        card.setElevation(Ui.dp(this, 2));
+
+        LinearLayout top = Ui.row(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
 
         ImageView icon = new ImageView(this);
         icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        icon.setBackground(Ui.roundRect(Ui.SURFACE2, 12, this));
-        LinearLayout.LayoutParams ip = Ui.lp(Ui.dp(this, 46), Ui.dp(this, 46));
+        icon.setBackground(Ui.roundRect(Ui.SURFACE2, 14, this));
+        LinearLayout.LayoutParams ip = Ui.lp(Ui.dp(this, 56), Ui.dp(this, 56));
         ip.rightMargin = Ui.dp(this, 13);
         icon.setLayoutParams(ip);
+        boolean hasIcon = false;
         if (p.iconFile().exists()) {
             Bitmap bm = BitmapFactory.decodeFile(p.iconFile().getAbsolutePath());
-            if (bm != null) icon.setImageBitmap(bm);
-        } else {
-            icon.setImageResource(R.drawable.ic_app_default);
+            if (bm != null) {
+                icon.setImageBitmap(bm);
+                hasIcon = true;
+            }
         }
-        card.addView(icon);
+        if (!hasIcon) icon.setImageResource(R.drawable.ic_app_default);
+        top.addView(icon);
 
         LinearLayout texts = Ui.column(this);
-        TextView name = Ui.text(this, p.name, 16, Ui.TEXT, true);
-        TextView pkg = Ui.text(this, p.pkg, 12, Ui.TEXT3, false);
+        TextView name = Ui.text(this, p.name, 17, Ui.TEXT, true);
+        name.setMaxLines(1);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        TextView pkg = Ui.text(this, p.pkg == null ? "" : p.pkg, 11, Ui.TEXT3, false);
+        pkg.setMaxLines(1);
+        pkg.setEllipsize(android.text.TextUtils.TruncateAt.END);
         pkg.setPadding(0, Ui.dp(this, 4), 0, 0);
         texts.addView(name);
         texts.addView(pkg);
-        card.addView(texts, Ui.lp(0, -2, 1));
+        top.addView(texts, Ui.lp(0, -2, 1));
 
-        TextView arrow = Ui.text(this, "›", 22, Ui.TEXT3, false);
-        arrow.setPadding(Ui.dp(this, 6), 0, 0, 0);
-        card.addView(arrow);
+        LinearLayout openCol = Ui.column(this);
+        openCol.setGravity(Gravity.CENTER);
+        TextView openTxt = Ui.text(this, "打开", 12, Ui.ACCENT, true);
+        openTxt.setGravity(Gravity.CENTER);
+        TextView arrow = Ui.text(this, "›", 20, Ui.ACCENT, true);
+        arrow.setGravity(Gravity.CENTER);
+        openCol.addView(openTxt);
+        openCol.addView(arrow);
+        LinearLayout.LayoutParams openLp = Ui.lp(-2, -2);
+        openLp.leftMargin = Ui.dp(this, 8);
+        top.addView(openCol, openLp);
+        card.addView(top, Ui.lp(-1, -2));
+
+        // 下层信息：版本 · 页面数 · 建的时间
+        LinearLayout meta = Ui.row(this);
+        meta.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams mlp = Ui.lp(-1, -2);
+        mlp.topMargin = Ui.dp(this, 10);
+        String when = "";
+        try {
+            when = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.CHINA)
+                    .format(new java.util.Date(p.created));
+        } catch (Throwable ignored) { }
+        int pages = 0;
+        try {
+            File[] fs = p.dir == null ? null : p.dir.listFiles();
+            if (fs != null) {
+                for (File f : fs) {
+                    if (f.isFile() && f.getName().toLowerCase().endsWith(".html")) pages++;
+                }
+            }
+        } catch (Throwable ignored) { }
+        String metaTxt = "v" + p.versionName
+                + (pages > 0 ? "  ·  " + pages + " 个页面" : "")
+                + (when.isEmpty() ? "" : "  ·  " + when);
+        meta.addView(Ui.text(this, metaTxt, 11, Ui.TEXT3, false), Ui.lp(0, -2, 1));
+        if (p.isImported()) {
+            TextView flag = Ui.text(this, "导入包", 10, Ui.ACCENT, true);
+            flag.setPadding(Ui.dp(this, 7), Ui.dp(this, 3), Ui.dp(this, 7), Ui.dp(this, 3));
+            flag.setBackground(Ui.roundRect(0xFFF2F6FF, 999, 0xFFD9E3FF, this));
+            meta.addView(flag);
+        }
+        card.addView(meta, mlp);
 
         card.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
@@ -499,6 +569,7 @@ public class MainActivity extends Activity {
         });
         return card;
     }
+
 
     // ---------------- 远程管理 ----------------
 

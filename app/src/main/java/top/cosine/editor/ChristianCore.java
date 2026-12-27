@@ -43,7 +43,14 @@ import java.util.zip.ZipOutputStream;
  */
 public final class ChristianCore {
 
-    public static final String ENGINE_VER = "1.0.0";
+    /** 引擎包版本：包里的 engine.zip 与这个号对上才算装好。 */
+    public static final String ENGINE_VER = "3";
+    /** 引擎资源不从安装包带，改成单独下载（安装包因此小一截）。 */
+    public static final String ENGINE_URL =
+            "https://1118xy.github.io/cosine/christian-engine/engine-3.zip";
+    public static final String ENGINE_MIRROR =
+            "https://raw.githubusercontent.com/1118xy/cosine/master/christian-engine/engine-3.zip";
+    public static final long ENGINE_SIZE = 185000L;
 
     private ChristianCore() {}
 
@@ -93,28 +100,132 @@ public final class ChristianCore {
         void onStep(int pct, String text);
     }
 
-    /** 把安装包里的引擎资源解出来。重复执行是安全的，只覆盖、不删别的文件。 */
+    /**
+     * 下载引擎资源包并解出到 Cosine/christian/engine。
+     * 和以前最大的不同：three.js、编辑器、播放器模板不再塞在 APK 里，
+     * 而是从这里下载一个约 200KB 的 zip（三件文件 + 版本号），所以安装包小了一截。
+     * 装过一次就一直在本机，之后断网也能用；重复执行只覆盖同名文件。
+     */
     public static String installEngine(Context c, Step cb) throws Exception {
         File e = engineDir(c);
-        String[] files = {"editor.html", "player.html"};
-        int i = 0;
-        for (String f : files) {
-            copyAsset(c, "christian/" + f, new File(e, f));
-            i++;
-            if (cb != null) cb.onStep(20 + i * 25, "解出 " + f);
+        if (engineReady(c) && ENGINE_VER.equals(engineMetaVer(c))) {
+            if (cb != null) cb.onStep(100, "引擎已是这个版本，直接可用");
+            return e.getAbsolutePath();
         }
-        // three.js 运行时用安装包里已有的那一份，不额外再塞一份一样的进来
-        copyAsset(c, "lib/three.min.js", new File(e, "three.min.js"));
-        if (cb != null) cb.onStep(88, "解出 three.min.js");
-
+        File zip = new File(c.getCacheDir(), "christian-engine-" + ENGINE_VER + ".zip");
+        if (!zip.isFile() || zip.length() < 200000) {
+            if (cb != null) cb.onStep(3, "开始下载引擎资源（约 200KB）…");
+            try {
+                download(ENGINE_URL, zip, cb);
+            } catch (Exception first) {
+                if (cb != null) cb.onStep(3, "主站没连上，换备用地址重试…");
+                download(ENGINE_MIRROR, zip, cb);
+            }
+        } else if (cb != null) {
+            cb.onStep(60, "用上次下好的引擎包");
+        }
+        if (cb != null) cb.onStep(78, "解出三件资源文件");
+        unzip(zip, e);
+        if (!engineReady(c)) throw new Exception("解出来的文件不完整，可能下载被截断了，请重试");
         JSONObject meta = new JSONObject();
         meta.put("engine", ENGINE_VER);
         meta.put("installed", System.currentTimeMillis());
         meta.put("sdk", Build.VERSION.SDK_INT);
         meta.put("abi", abi());
+        meta.put("from", ENGINE_URL);
+        Store.writeText(new File(e, "engine.json"), meta.toString(2));
+        if (cb != null) cb.onStep(100, "引擎就绪（已存本机，之后离线可用）");
+        return e.getAbsolutePath();
+    }
+
+    /** 手动导入：把 engine-3.zip 放进手机任意目录，用这个装上（没网也能装）。 */
+    public static String installEngineFromZip(Context c, File zip, Step cb) throws Exception {
+        File e = engineDir(c);
+        if (cb != null) cb.onStep(20, "读取 " + zip.getName());
+        unzip(zip, e);
+        if (!engineReady(c)) throw new Exception("这个 zip 里缺文件，要包含 three.min.js、editor.html、player.html");
+        JSONObject meta = new JSONObject();
+        meta.put("engine", ENGINE_VER);
+        meta.put("installed", System.currentTimeMillis());
+        meta.put("from", zip.getAbsolutePath());
         Store.writeText(new File(e, "engine.json"), meta.toString(2));
         if (cb != null) cb.onStep(100, "引擎就绪");
         return e.getAbsolutePath();
+    }
+
+    private static String engineMetaVer(Context c) {
+        try {
+            File f = new File(engineDir(c), "engine.json");
+            if (!f.exists()) return "";
+            return new JSONObject(Store.readText(f)).optString("engine", "");
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    private static void download(String url, File out, Step cb) throws Exception {
+        Store.ensure(out.getParentFile());
+        HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
+        conn.setConnectTimeout(15000);
+        conn.setReadTimeout(30000);
+        conn.setInstanceFollowRedirects(true);
+        conn.setRequestProperty("User-Agent", "cosine/" + BuildConfig.VERSION_NAME);
+        int code = conn.getResponseCode();
+        if (code < 200 || code >= 300) throw new Exception("服务器返回 " + code);
+        long total = conn.getContentLength();
+        InputStream in = conn.getInputStream();
+        FileOutputStream os = new FileOutputStream(out);
+        long got = 0;
+        long lastPct = -1;
+        try {
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                os.write(buf, 0, n);
+                got += n;
+                if (cb != null && total > 0) {
+                    long pct = 5 + got * 65 / total;
+                    if (pct != lastPct) {
+                        lastPct = pct;
+                        cb.onStep((int) pct, "下载中 " + (got / 1024) + "KB / " + (total / 1024) + "KB");
+                    }
+                }
+            }
+        } finally {
+            in.close();
+            os.close();
+            conn.disconnect();
+        }
+        if (total > 0 && got != total) throw new Exception("下载不完整（" + got + "/" + total + "），请重试");
+    }
+
+    private static void unzip(File zip, File dir) throws Exception {
+        Store.ensure(dir);
+        java.util.zip.ZipInputStream zin =
+                new java.util.zip.ZipInputStream(new java.io.BufferedInputStream(new FileInputStream(zip)));
+        try {
+            java.util.zip.ZipEntry en;
+            byte[] buf = new byte[65536];
+            while ((en = zin.getNextEntry()) != null) {
+                String name = en.getName();
+                if (name.contains("..")) continue;
+                File out = new File(dir, name);
+                if (en.isDirectory()) {
+                    Store.ensure(out);
+                    continue;
+                }
+                Store.ensure(out.getParentFile());
+                FileOutputStream os = new FileOutputStream(out);
+                try {
+                    int n;
+                    while ((n = zin.read(buf)) > 0) os.write(buf, 0, n);
+                } finally {
+                    os.close();
+                }
+            }
+        } finally {
+            zin.close();
+        }
     }
 
     public static String engineInstalledAt(Context c) {
