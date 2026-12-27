@@ -9,6 +9,9 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.ValueCallback;
+import android.content.Intent;
+import android.net.Uri;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -88,6 +91,28 @@ public class ChristianEditActivity extends Activity {
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb,
+                                                      FileChooserParams params) {
+                if (filePathCallback != null) filePathCallback.onReceiveValue(null);
+                filePathCallback = cb;
+                try {
+                    Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("*/*");
+                    String[] extra = params != null ? params.getAcceptTypes() : null;
+                    if (extra != null && extra.length > 0 && extra[0] != null && extra[0].contains(".")) {
+                        // 网页给的是 .glb,.gltf 这种后缀列表，系统只认 MIME，这里放开 */* 让用户自己挑
+                        i.setType("*/*");
+                    }
+                    startActivityForResult(Intent.createChooser(i, "选择文件"), REQ_PICK);
+                } catch (Throwable e) {
+                    filePathCallback = null;
+                    toastOnUi("打不开文件选择器：" + e.getMessage());
+                    return false;
+                }
+                return true;
+            }
+
             @Override public void onConsoleMessage(String msg, int line, String src) {
                 // 页面报错时留在状态栏里，别让用户对着黑屏猜
                 if (msg != null && msg.toLowerCase(java.util.Locale.ROOT).contains("error")) {
@@ -110,6 +135,10 @@ public class ChristianEditActivity extends Activity {
     }
 
     private boolean isNew;
+
+    /** WebView 里点「导入模型 / 导入工程包」时，把系统文件选择器的结果回传给网页。 */
+    private ValueCallback<Uri[]> filePathCallback;
+    private static final int REQ_PICK = 4211;
 
     /** 页面加载完再把场景灌进去：先 newScene 还是 load，按入口区分。 */
     private void injectScene() {
@@ -168,6 +197,23 @@ public class ChristianEditActivity extends Activity {
             try { ChristianCore.writeScene(ChristianEditActivity.this, sceneName, json); } catch (Throwable ignored) { }
         }
 
+        /** 工程包（zip）导出：网页把 zip 转成 base64 传过来，这里落盘。 */
+        @JavascriptInterface
+        public void exportZip(String name, String b64) {
+            try {
+                byte[] raw = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                java.io.File dir = ChristianCore.exportDir(ChristianEditActivity.this);
+                java.io.File out = new java.io.File(dir, name == null || name.trim().isEmpty()
+                        ? "scene.cscene.zip" : name);
+                java.io.FileOutputStream fo = new java.io.FileOutputStream(out);
+                fo.write(raw);
+                fo.close();
+                toastOnUi("工程包已存：" + out.getName() + "（" + (raw.length / 1024) + "KB）");
+            } catch (Throwable t) {
+                toastOnUi("工程包导出失败：" + t.getMessage());
+            }
+        }
+
         @JavascriptInterface
         public void toast(String msg) {
             toastOnUi(msg);
@@ -217,6 +263,21 @@ public class ChristianEditActivity extends Activity {
             lp.bottomMargin = Ui.dp(this, 8);
             box.addView(row, lp);
         }
+    }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        if (req == REQ_PICK) {
+            Uri[] out = null;
+            if (res == RESULT_OK && data != null && data.getData() != null) {
+                out = new Uri[]{ data.getData() };
+            }
+            if (filePathCallback != null) {
+                filePathCallback.onReceiveValue(out);
+                filePathCallback = null;
+            }
+            return;
+        }
+        super.onActivityResult(req, res, data);
     }
 
     @Override public boolean onKeyDown(int code, KeyEvent e) {

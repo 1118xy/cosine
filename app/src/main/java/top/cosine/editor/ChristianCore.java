@@ -44,13 +44,13 @@ import java.util.zip.ZipOutputStream;
 public final class ChristianCore {
 
     /** 引擎包版本：包里的 engine.zip 与这个号对上才算装好。 */
-    public static final String ENGINE_VER = "3";
+    public static final String ENGINE_VER = "4";
     /** 引擎资源不从安装包带，改成单独下载（安装包因此小一截）。 */
     public static final String ENGINE_URL =
-            "https://1118xy.github.io/cosine/christian-engine/engine-3.zip";
+            "https://1118xy.github.io/cosine/christian-engine/engine-4.zip";
     public static final String ENGINE_MIRROR =
-            "https://raw.githubusercontent.com/1118xy/cosine/master/christian-engine/engine-3.zip";
-    public static final long ENGINE_SIZE = 185000L;
+            "https://raw.githubusercontent.com/1118xy/cosine/master/christian-engine/engine-4.zip";
+    public static final long ENGINE_SIZE = 237191L;
 
     private ChristianCore() {}
 
@@ -92,6 +92,7 @@ public final class ChristianCore {
     public static boolean engineReady(Context c) {
         File e = engineDir(c);
         return new File(e, "three.min.js").length() > 1000
+                && new File(e, "cannon.min.js").length() > 1000
                 && new File(e, "editor.html").length() > 1000
                 && new File(e, "player.html").length() > 1000;
     }
@@ -113,7 +114,7 @@ public final class ChristianCore {
             return e.getAbsolutePath();
         }
         File zip = new File(c.getCacheDir(), "christian-engine-" + ENGINE_VER + ".zip");
-        if (!zip.isFile() || zip.length() < 200000) {
+        if (!zip.isFile() || zip.length() < ENGINE_SIZE * 0.9) {
             if (cb != null) cb.onStep(3, "开始下载引擎资源（约 200KB）…");
             try {
                 download(ENGINE_URL, zip, cb);
@@ -124,7 +125,7 @@ public final class ChristianCore {
         } else if (cb != null) {
             cb.onStep(60, "用上次下好的引擎包");
         }
-        if (cb != null) cb.onStep(78, "解出三件资源文件");
+        if (cb != null) cb.onStep(78, "解出四件资源文件");
         unzip(zip, e);
         if (!engineReady(c)) throw new Exception("解出来的文件不完整，可能下载被截断了，请重试");
         JSONObject meta = new JSONObject();
@@ -138,12 +139,12 @@ public final class ChristianCore {
         return e.getAbsolutePath();
     }
 
-    /** 手动导入：把 engine-3.zip 放进手机任意目录，用这个装上（没网也能装）。 */
+    /** 手动导入：把 engine-4.zip 放进手机任意目录，用这个装上（没网也能装）。 */
     public static String installEngineFromZip(Context c, File zip, Step cb) throws Exception {
         File e = engineDir(c);
         if (cb != null) cb.onStep(20, "读取 " + zip.getName());
         unzip(zip, e);
-        if (!engineReady(c)) throw new Exception("这个 zip 里缺文件，要包含 three.min.js、editor.html、player.html");
+        if (!engineReady(c)) throw new Exception("这个 zip 里缺文件，要包含 three.min.js、cannon.min.js、editor.html、player.html");
         JSONObject meta = new JSONObject();
         meta.put("engine", ENGINE_VER);
         meta.put("installed", System.currentTimeMillis());
@@ -504,7 +505,9 @@ public final class ChristianCore {
 
     /** 一个空白场景：只有天空参数，物件全空，编辑器打开后自己往里放。 */
     public static String blankScene() {
-        return "{\"v\":2,\"sky\":987672,\"items\":[]}";
+        return "{\"v\":4,\"sky\":987672,\"name\":\"新场景\","
+                + "\"env\":{\"time\":\"day\",\"sun\":1.1,\"shadow\":true,\"fog\":0.0018,\"bg\":9418751},"
+                + "\"assets\":{},\"items\":[],\"events\":[]}";
     }
 
     public static int countItems(String json) {
@@ -522,9 +525,12 @@ public final class ChristianCore {
     /** 把 three.js 和场景一起塞进一个 html，双击就能跑，拷到哪儿都不缺东西。 */
     public static File exportHtml(Context c, String title, String sceneJson) throws Exception {
         String three = Store.readText(new File(engineDir(c), "three.min.js"));
+        File cannonFile = new File(engineDir(c), "cannon.min.js");
+        String cannon = cannonFile.isFile() ? Store.readText(cannonFile) : "";
         String tpl = Store.readText(new File(engineDir(c), "player.html"));
         String safeTitle = title == null || title.trim().isEmpty() ? "3D 场景" : title.trim();
         String html = tpl.replace("__THREE__", three)
+                .replace("__CANNON__", cannon)
                 .replace("__TITLE__", escapeHtml(safeTitle))
                 .replace("__SCENE__", sceneJson);
         File out = Store.uniqueName(exportDir(c), Store.safeName(safeTitle) + ".html");
