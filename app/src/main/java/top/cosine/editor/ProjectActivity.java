@@ -1096,6 +1096,7 @@ public class ProjectActivity extends Activity {
         if (isImage(n)) { openImageDialog(f); return; }
         if (Opener.isApk(f.getName())) { Opener.askApk(this, f); return; }
         if (n.endsWith(".sh")) {
+            if (Variant.isStore()) { openEditor(f); return; }
             new android.app.AlertDialog.Builder(this)
                     .setTitle(f.getName())
                     .setMessage("这是个 shell 脚本。\n\n「进终端」会把它载进终端命令符，"
@@ -2561,7 +2562,7 @@ public class ProjectActivity extends Activity {
                     install(out);
                 }
             }), pillParams(false));
-        } else if (out.getName().endsWith(".sh")) {
+        } else if (out.getName().endsWith(".sh") && !Variant.isStore()) {
             r1.addView(pill("在终端打开", new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     TerminalActivity.open(ProjectActivity.this, out.getAbsolutePath());

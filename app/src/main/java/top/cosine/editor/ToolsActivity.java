@@ -117,14 +117,16 @@ public class ToolsActivity extends Activity {
         page.addView(jsonOut);
 
         page.addView(Ui.space(this, 0, Ui.dp(this, 16)));
-        TextView perm = Ui.button(this, "去权限体检", false);
-        perm.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                startActivity(new Intent(ToolsActivity.this, PermActivity.class));
-            }
-        });
-        page.addView(perm, Ui.lp(-1, -2));
-        page.addView(Ui.space(this, 0, Ui.dp(this, 8)));
+        if (!Variant.isStore()) {
+            TextView perm = Ui.button(this, "去权限体检", false);
+            perm.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    startActivity(new Intent(ToolsActivity.this, PermActivity.class));
+                }
+            });
+            page.addView(perm, Ui.lp(-1, -2));
+            page.addView(Ui.space(this, 0, Ui.dp(this, 8)));
+        }
         TextView wm = Ui.button(this, "去水印（只处理你自己的视频）", false);
         wm.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {

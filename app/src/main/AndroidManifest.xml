@@ -215,6 +215,13 @@
             android:windowSoftInputMode="adjustResize"/>
         <activity android:name=".SkillPickerActivity" android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden"/>
+        <activity android:name=".ChristianActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@style/Theme.Cosine"/>
+        <activity android:name=".ChristianEditActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@android:style/Theme.NoTitleBar"/>
         <activity android:name=".TutorialActivity" android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden"/>
         <activity android:name=".TutorialPreviewActivity" android:exported="false"

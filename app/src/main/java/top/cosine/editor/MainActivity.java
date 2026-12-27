@@ -1264,7 +1264,7 @@ public class MainActivity extends Activity {
 
         String[] names = {"工具台", "小游戏", "应用管理", "广告拦截", "隐私空间", "权限体检",
                 "代码片段", "作者自创", "工程快照", "建站向导", "HTML Windows 10", "终端命令符",
-                "竖屏视频流", "短剧架"};
+                "竖屏视频流", "短剧架", "Christian 3D"};
         String[] descs = {
                 "装包体检 / 哈希 / 进制颜色 / JSON",
                 "13 个自研小游戏，含 3 个 3D，离线能玩",
@@ -1279,15 +1279,23 @@ public class MainActivity extends Activity {
                 "网页画出来的 Win10 桌面，桌面上就是电脑版编辑器",
                 "跑 .sh 脚本、管文件、起小服务；可以 root 执行",
                 "本地视频上下滑连播，赞 / 藏 / 备注 / 倍速 / 静音，离线续播",
-                "按文件夹分集，续播 + 自动下一集，只播本机已存视频"
+                "按文件夹分集，续播 + 自动下一集，只播本机已存视频",
+                "在手机上搭 3D 场景，导成 HTML / 安卓包 / 电脑包"
         };
         final Class<?>[] targets = {ToolsActivity.class, GamesActivity.class,
                 AppManagerActivity.class, AdBlockActivity.class, VaultActivity.class, PermActivity.class,
                 SnippetActivity.class, SelfMadeActivity.class, SnapshotActivity.class, WizardActivity.class,
                 Win10Activity.class, TerminalActivity.class,
-                FeedActivity.class, DramaActivity.class};
+                FeedActivity.class, DramaActivity.class, ChristianActivity.class};
 
+        // 商店版不放 Christian（3D 模块体积大、和「低风险本地工具」的定位也不搭）；
+        // 优化版只留最稳的基础功能，同样不放
+        java.util.Set<Integer> storeOff = Variant.isStore()
+                ? new java.util.HashSet<>(java.util.Arrays.asList(2, 3, 4, 5, 7, 10, 11, 14))
+                : null;
         for (int i = 0; i < names.length; i++) {
+            if (storeOff != null && storeOff.contains(i)) continue;
+            if (i == 14 && (Mode.isOpt() || Variant.isOpt())) continue;
             LinearLayout row = Ui.row(this);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));

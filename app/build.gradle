@@ -7,8 +7,8 @@ android {
         applicationId "top.cosine.editor"
         minSdk 21
         targetSdk 34
-        versionCode 57
-        versionName "1.42.0"
+        versionCode 58
+        versionName "1.43.0"
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
     }
     buildFeatures { buildConfig true }
@@ -45,6 +45,12 @@ android {
             dimension "variant"
             applicationId "top.cosine.editor.full"
             resValue "string", "app_name", "cosine 全面版"
+        }
+        // 商店精简版：只留低风险本地工具，提权 / 自动化 / 防护 / 拦截 / 网络蓝牙不进包
+        store {
+            dimension "variant"
+            applicationId "top.cosine.editor.store"
+            resValue "string", "app_name", "cosine"
         }
     }
     buildTypes { release { minifyEnabled false } }

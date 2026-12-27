@@ -37,13 +37,18 @@ public final class Variant {
         return id().endsWith(".full");
     }
 
+    /** 商店精简版：只留低风险本地工具。 */
+    public static boolean isStore() {
+        return id().endsWith(".store");
+    }
+
     public static boolean isNormal() {
-        return !isOpt() && !isHard() && !isWifi() && !isFull();
+        return !isOpt() && !isHard() && !isWifi() && !isFull() && !isStore();
     }
 
     /** 高难版 / WIFI 版才放出来的东西。 */
     public static boolean advanced() {
-        return isHard() || isWifi() || isNormal();
+        return (isHard() || isWifi() || isNormal()) && !isStore();
     }
 
     public static String tag() {
@@ -51,6 +56,7 @@ public final class Variant {
         if (isHard()) return "高难版";
         if (isWifi()) return "WIFI 版";
         if (isFull()) return "全面版";
+        if (isStore()) return "商店版";
         return "安卓版";
     }
 }

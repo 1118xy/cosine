@@ -83,16 +83,16 @@ public final class Mode {
 
     /** 要不要显示高级功能（ADB / 无障碍 / 代码助手）。 */
     public static boolean advanced() {
-        return !isOpt();
+        return !isOpt() && !Variant.isStore();
     }
 
     /** 网络与蓝牙入口：WIFI 版或主文件。 */
     public static boolean network() {
-        return cur == WIFI || cur == MAIN || Variant.isWifi();
+        return !Variant.isStore() && (cur == WIFI || cur == MAIN || Variant.isWifi());
     }
 
     /** 语音圆钮入口：高难版或主文件。 */
     public static boolean orb() {
-        return cur == HARD || cur == MAIN || Variant.isHard();
+        return !Variant.isStore() && (cur == HARD || cur == MAIN || Variant.isHard());
     }
 }
