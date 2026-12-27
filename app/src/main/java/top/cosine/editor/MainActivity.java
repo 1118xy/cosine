@@ -1750,6 +1750,10 @@ public class MainActivity extends Activity {
                     RepairActivity.class);
             box.addView(Ui.space(this, 0, Ui.dp(this, 14)));
 
+            addToolRow(box, "投屏到电视 / 电脑",
+                    "整个手机的实时画面，电视和电脑浏览器打开地址就能看，只走局域网",
+                    CastActivity.class);
+
             // 隐私与关于
             TextView privacy = Ui.action(this, "隐私政策与年龄确认（" + Privacy.VERSION + "）", Ui.ACCENT);
             privacy.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 8));
@@ -1757,6 +1761,9 @@ public class MainActivity extends Activity {
                 @Override public void onClick(View v) { Privacy.showInfo(MainActivity.this); }
             });
             box.addView(privacy);
+            TextView slogan = Ui.text(this, "科技不是高高在上的，要靠努力。", 12, 0xFF7A2BE2, true);
+            slogan.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 8));
+            box.addView(slogan);
             Ui.divider(box, this);
 
             String ver = "";

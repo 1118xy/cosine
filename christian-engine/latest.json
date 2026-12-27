@@ -1,14 +1,14 @@
 {
-  "latest": "4",
-  "size": 237191,
-  "sha256": "0547a8b44ad237887b18968f4076c1d9dc33ccf5754e8d6acae1164a688a1b60",
-  "url": "https://1118xy.github.io/cosine/christian-engine/engine-4.zip",
-  "mirror": "https://raw.githubusercontent.com/1118xy/cosine/master/christian-engine/engine-4.zip",
+  "latest": "5",
+  "size": 241716,
+  "sha256": "2a80f100114e34dc1d27573a3fb1898386c59044807034157f692d0ee8d2b1f6",
+  "url": "https://1118xy.github.io/cosine/christian-engine/engine-5.zip",
+  "mirror": "https://raw.githubusercontent.com/1118xy/cosine/master/christian-engine/engine-5.zip",
   "files": [
     "three.min.js",
     "cannon.min.js",
     "editor.html",
     "player.html"
   ],
-  "note": "Christian v4：加物理(cannon)、glTF 模型、触发事件、地形、撤销100步、多选/阵列、工程包"
+  "note": "Christian v5：渐变天空盒+星空、240 米大地面与 50 米地形笔刷、5 个存档位、试玩一键复位、集装箱/货架/路障/油桶/霓虹灯牌/大地面、摇杆死区与加减速、走路视角阻尼"
 }

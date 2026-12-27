@@ -17,7 +17,7 @@ import android.widget.TextView;
 /** 首次启动的隐私政策与年龄确认。未同意前不申请任何权限。 */
 public class Privacy {
 
-    public static final String VERSION = "2026-12-12";
+    public static final String VERSION = "2026-12-27";
 
     private static final String KEY_AGREE = "privacy_agreed";
     private static final String KEY_ADULT = "privacy_adult";
@@ -55,6 +55,10 @@ public class Privacy {
             + "3. OTAV 防护日志存在本地 Cosine/otav/otav.log，超过 256KB 自动裁剪，不上传。\n\n"
             + "【十一、政策更新】\n"
             + "政策内容如有变化，会在新版本首次启动时重新向你展示并征求同意。\n\n"
+            + "【十二、投屏】\n"
+            + "投屏是你主动开启的系统录屏：开启时系统会弹出「开始录制」确认，画面只在同一个 Wi-Fi 里发给你自己的电视或电脑浏览器，不上传任何外部服务器，点停止或关掉应用就断开。\n\n"
+            + "【十三、写在最后】\n"
+            + "科技不是高高在上的，要靠努力。\n\n"
             + "生效日期：" + VERSION + "\n"
             + "适用版本：cosine 1.11.0 及以后";
 
@@ -104,14 +108,20 @@ public class Privacy {
         box.addView(Ui.text(a, "隐私政策与用户须知", 18, Ui.TEXT, true));
         box.addView(Ui.space(a, 0, Ui.dp(a, 4)));
         box.addView(Ui.text(a, "使用 cosine 前，请先阅读下面的内容。", 12, Ui.TEXT3, false));
+        box.addView(Ui.space(a, 0, Ui.dp(a, 4)));
+        box.addView(Ui.text(a, "往下滑到最底部，有一句话可以听。", 11, 0xFF7A2BE2, false));
         box.addView(Ui.space(a, 0, Ui.dp(a, 12)));
 
         final TextView body = Ui.text(a, BODY, 12, Ui.TEXT2, false);
         body.setLineSpacing(Ui.dp(a, 4), 1f);
+        final android.media.MediaPlayer[] mp = new android.media.MediaPlayer[1];
+        LinearLayout inner = Ui.column(a);
+        inner.addView(body);
+        inner.addView(sloganFooter(a, mp));
         ScrollView sc = new ScrollView(a);
         sc.setBackground(Ui.roundRect(Ui.SURFACE2, 12, a));
         sc.setPadding(Ui.dp(a, 12), Ui.dp(a, 10), Ui.dp(a, 12), Ui.dp(a, 10));
-        sc.addView(body);
+        sc.addView(inner);
         LinearLayout.LayoutParams scLp = Ui.lp(-1, Ui.dp(a, 300));
         box.addView(sc, scLp);
         box.addView(Ui.space(a, 0, Ui.dp(a, 12)));
@@ -191,6 +201,9 @@ public class Privacy {
         btnRow.addView(allow, Ui.lp(0, -2, 1));
         box.addView(btnRow);
 
+        d.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() {
+            @Override public void onDismiss(android.content.DialogInterface di) { stopAudio(mp[0]); }
+        });
         d.setContentView(box);
         Window w = d.getWindow();
         if (w != null) {
@@ -219,18 +232,68 @@ public class Privacy {
         box.addView(Ui.space(a, 0, Ui.dp(a, 12)));
         final TextView body = Ui.text(a, BODY, 12, Ui.TEXT2, false);
         body.setLineSpacing(Ui.dp(a, 4), 1f);
+        final android.media.MediaPlayer[] mp = new android.media.MediaPlayer[1];
+        LinearLayout inner = Ui.column(a);
+        inner.addView(body);
+        inner.addView(sloganFooter(a, mp));
         ScrollView sc = new ScrollView(a);
         sc.setBackground(Ui.roundRect(Ui.SURFACE2, 12, a));
         sc.setPadding(Ui.dp(a, 12), Ui.dp(a, 10), Ui.dp(a, 12), Ui.dp(a, 10));
-        sc.addView(body);
+        sc.addView(inner);
         box.addView(sc, Ui.lp(-1, Ui.dp(a, 340)));
         box.addView(Ui.space(a, 0, Ui.dp(a, 12)));
         Button close = Ui.button(a, "关闭", false);
         box.addView(close, Ui.lp(-1, -2));
         final Dialog d = Ui.sheet(a, box);
+        d.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() {
+            @Override public void onDismiss(android.content.DialogInterface di) { stopAudio(mp[0]); }
+        });
         close.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { d.dismiss(); }
         });
+    }
+
+    /** 政策最底下的那句话：标语 + 播放按钮 + 投屏入口，滑到底才看得到。 */
+    private static LinearLayout sloganFooter(final Activity a, final android.media.MediaPlayer[] holder) {
+        LinearLayout box = Ui.column(a);
+        Ui.divider(box, a);
+        box.addView(Ui.space(a, 0, Ui.dp(a, 10)));
+        box.addView(Ui.text(a, "“科技不是高高在上的，要靠努力。”", 14, 0xFF7A2BE2, true));
+        box.addView(Ui.space(a, 0, Ui.dp(a, 4)));
+        box.addView(Ui.text(a, "你已经滑到最底部了。想听这句话，点下面的播放。", 11, Ui.TEXT3, false));
+        box.addView(Ui.space(a, 0, Ui.dp(a, 8)));
+        final Button play = Ui.button(a, "▶ 播放这句话", false);
+        play.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                try {
+                    if (holder[0] != null) { holder[0].release(); holder[0] = null; }
+                    holder[0] = android.media.MediaPlayer.create(a, R.raw.slogan);
+                    holder[0].setOnCompletionListener(new android.media.MediaPlayer.OnCompletionListener() {
+                        @Override public void onCompletion(android.media.MediaPlayer mp) { play.setText("▶ 再听一遍"); }
+                    });
+                    holder[0].start();
+                    play.setText("▶ 正在播放…");
+                } catch (Throwable t) {
+                    play.setText("这台手机播不了这段声音");
+                }
+            }
+        });
+        box.addView(play, Ui.lp(-1, -2));
+        box.addView(Ui.space(a, 0, Ui.dp(a, 6)));
+        final Button cast = Ui.button(a, "投屏到电视 / 电脑", false);
+        cast.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                try { a.startActivity(new android.content.Intent(a, CastActivity.class)); }
+                catch (Throwable t) { }
+            }
+        });
+        box.addView(cast, Ui.lp(-1, -2));
+        box.addView(Ui.text(a, "投的是整个手机的实时画面，不只是这个页面。", 10, Ui.TEXT3, false));
+        return box;
+    }
+
+    private static void stopAudio(android.media.MediaPlayer mp) {
+        try { if (mp != null) { mp.stop(); mp.release(); } } catch (Throwable ignored) { }
     }
 
     private static void paint(Activity a, TextView[] chips, TextView on) {
