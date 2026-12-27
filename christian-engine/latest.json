@@ -1,12 +1,13 @@
 {
-  "latest": "3",
-  "url": "https://1118xy.github.io/cosine/christian-engine/engine-3.zip",
-  "size": 185103,
-  "sha256": "dbd8ab3c779a596a139d934dd4d1bb6e2cc714d07248825a7d36b2b8a0a9dac3",
-  "files": [
-    "three.min.js",
-    "editor.html",
-    "player.html"
-  ],
-  "note": "Christian 3D 引擎资源，不再放进安装包"
+ "latest": "3",
+ "url": "https://1118xy.github.io/cosine/christian-engine/engine-3.zip",
+ "size": 185103,
+ "sha256": "dbd8ab3c779a596a139d934dd4d1bb6e2cc714d07248825a7d36b2b8a0a9dac3",
+ "files": [
+  "three.min.js",
+  "editor.html",
+  "player.html"
+ ],
+ "note": "Christian 3D 引擎资源，不再放进安装包",
+ "mirror": "https://raw.githubusercontent.com/1118xy/cosine/master/christian-engine/engine-3.zip"
 }
