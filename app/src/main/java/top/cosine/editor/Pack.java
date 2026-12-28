@@ -537,6 +537,7 @@ public final class Pack {
     }
 
     private static byte[] renderIcon(File iconFile, byte[] original, boolean inset) {
+        if (iconFile == null || !iconFile.exists()) return original;
         try {
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true;

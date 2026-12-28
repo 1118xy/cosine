@@ -1020,7 +1020,89 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req != REQ_PROJECT_IMPORT || res != RESULT_OK || data == null || data.getData() == null) return;
-        importProjectPackage(data.getData());
+        final Uri zipUri = data.getData();
+        android.app.AlertDialog.Builder ab = new android.app.AlertDialog.Builder(this);
+        ab.setTitle("压缩包怎么打开？");
+        ab.setItems(new String[]{"解压后导入工程（可继续编辑、打包）", "不解压直接打开（临时查看，不进工程目录）"},
+                new android.content.DialogInterface.OnClickListener() {
+            @Override public void onClick(android.content.DialogInterface d, int which) {
+                if (which == 0) importProjectPackage(zipUri);
+                else openZipReadOnly(zipUri);
+            }
+        });
+        ab.setNegativeButton("取消", null);
+        ab.show();
+    }
+
+    /** 不解压直接打开：只解到缓存里临时看，不写进工程目录，退出也不留工程。 */
+    private void openZipReadOnly(final Uri uri) {
+        final Dialog progress = progressDialog("正在打开压缩包");
+        new Thread(new Runnable() {
+            @Override public void run() {
+                String err = null;
+                String entry = null;
+                File work = new File(getCacheDir(), "zip-peek");
+                try {
+                    Store.deleteRec(work);
+                    Store.ensure(work);
+                    extractZip(uri, work);
+                    File best = new File(work, "index.html");
+                    if (!best.exists()) {
+                        java.util.ArrayList<File> htmls = new java.util.ArrayList<File>();
+                        collectHtml(work, htmls, 0);
+                        if (!htmls.isEmpty()) best = htmls.get(0);
+                    }
+                    if (!best.exists()) throw new Exception("包里没有 HTML 页面");
+                    entry = best.getAbsolutePath();
+                } catch (Exception ex) {
+                    err = ex.getMessage() == null ? "压缩包无法解析" : ex.getMessage();
+                }
+                final String fe = err, feEntry = entry;
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        progress.dismiss();
+                        if (fe != null) { toast("打不开：" + fe); return; }
+                        WebViewActivity.open(MainActivity.this, "压缩包预览（临时）", "file://" + feEntry);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void collectHtml(File dir, java.util.ArrayList<File> out, int depth) {
+        if (depth > 4) return;
+        File[] fs = dir.listFiles();
+        if (fs == null) return;
+        for (File f : fs) {
+            if (f.isDirectory()) collectHtml(f, out, depth + 1);
+            else if (f.getName().toLowerCase().endsWith(".html")) out.add(f);
+        }
+    }
+
+    /** 把 zip 解到目标目录，防目录穿越、限大小与文件数。 */
+    private void extractZip(Uri uri, File work) throws Exception {
+        java.util.zip.ZipInputStream zin = new java.util.zip.ZipInputStream(
+                getContentResolver().openInputStream(uri));
+        byte[] buf = new byte[8192];
+        java.util.zip.ZipEntry e;
+        int guard = 0;
+        while ((e = zin.getNextEntry()) != null) {
+            String name = e.getName();
+            if (name.contains("..") || name.startsWith("/") || name.startsWith("\\")) continue;
+            File out = new File(work, name);
+            if (e.isDirectory()) { Store.ensure(out); continue; }
+            Store.ensure(out.getParentFile());
+            java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
+            int r, count = 0;
+            while ((r = zin.read(buf)) > 0) {
+                fos.write(buf, 0, r);
+                count += r;
+                if (count > 64 * 1024 * 1024) { fos.close(); throw new Exception("压缩包过大"); }
+            }
+            fos.close();
+            if (++guard > 4000) throw new Exception("文件过多");
+        }
+        zin.close();
     }
 
     /** 解压 .cosine 工程包，作为新工程放进来。 */
@@ -1034,32 +1116,7 @@ public class MainActivity extends Activity {
                 try {
                     Store.deleteRec(work);
                     Store.ensure(work);
-                    java.util.zip.ZipInputStream zin = new java.util.zip.ZipInputStream(
-                            getContentResolver().openInputStream(uri));
-                    byte[] buf = new byte[8192];
-                    java.util.zip.ZipEntry e;
-                    int guard = 0;
-                    while ((e = zin.getNextEntry()) != null) {
-                        String name = e.getName();
-                        if (name.contains("..") || name.startsWith("/") || name.startsWith("\\")) continue;
-                        File out = new File(work, name);
-                        if (e.isDirectory()) {
-                            Store.ensure(out);
-                            continue;
-                        }
-                        Store.ensure(out.getParentFile());
-                        java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
-                        int r;
-                        int count = 0;
-                        while ((r = zin.read(buf)) > 0) {
-                            fos.write(buf, 0, r);
-                            count += r;
-                            if (count > 64 * 1024 * 1024) throw new Exception("压缩包过大");
-                        }
-                        fos.close();
-                        if (++guard > 4000) throw new Exception("文件过多");
-                    }
-                    zin.close();
+                    extractZip(uri, work);
 
                     String projectName = "导入工程";
                     File meta = new File(work, "project.json");

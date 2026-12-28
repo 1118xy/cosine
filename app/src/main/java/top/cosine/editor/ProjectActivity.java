@@ -2343,10 +2343,12 @@ public class ProjectActivity extends Activity {
         else if (verName.getBytes().length > 14) sb.append("版本名过长（最多 14 个字符）；");
         if (verCode <= 0) sb.append("版本号必须是正整数；");
         if (isApk) {
-            BitmapFactory.Options o = new BitmapFactory.Options();
-            o.inJustDecodeBounds = true;
-            if (icon == null || !icon.exists()) sb.append("图标文件缺失；");
-            else {
+            // 没换图标 = 用系统默认图标，不弹任何提示；只有「换过又被删了」才提示
+            if (icon != null && !icon.exists()) {
+                sb.append("你换过的图标文件已被删除，点「点击更换打包图标」重新选一张；");
+            } else if (icon != null && icon.exists()) {
+                BitmapFactory.Options o = new BitmapFactory.Options();
+                o.inJustDecodeBounds = true;
                 BitmapFactory.decodeFile(icon.getAbsolutePath(), o);
                 if (o.outWidth > 0 && o.outWidth < 192) sb.append("图标偏小（建议 512 像素以上）；");
             }
@@ -2359,7 +2361,7 @@ public class ProjectActivity extends Activity {
         int verCode = 1;
         try { verCode = Integer.parseInt(verCodeText); } catch (Exception ignored) {}
         String problems = precheckProblems(appName, pkg, verName, verCode, icon, isApk);
-        String okLine = "入口文件 ✓   图标 ✓   包名 ✓   版本 ✓   签名 " + packKeyName + " ✓";
+        String okLine = "入口文件 ✓   图标 " + (icon == null ? "默认" : "✓") + "   包名 ✓   版本 ✓   签名 " + packKeyName + " ✓";
         if (problems.isEmpty()) return "预检通过\\n" + okLine;
         return "预检发现问题\\n" + problems.replace("；", "\\n");
     }
