@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cosine 电脑 · 下载</title>
+<style>
+:root{--a:#0078d4}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:#0a1a2f;color:#eaf2ff;min-height:100vh}
+.bg{position:fixed;inset:0;background:radial-gradient(120% 90% at 70% 20%,#1c5fa8,#06111f 70%);z-index:-1}
+.wrap{max-width:860px;margin:0 auto;padding:38px 20px 60px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.logo{display:grid;grid-template-columns:1fr 1fr;gap:4px;transform:perspective(300px) rotateY(-10deg)}
+.logo i{width:22px;height:22px;background:#0078d4}.logo i:nth-child(2){background:#2f9dff}.logo i:nth-child(3){background:#005a9e}.logo i:nth-child(4){background:#4cc2ff}
+h1{font-size:24px;margin:0}
+.tag{font-size:12px;color:#8fb3d9;margin-top:4px}
+.card{background:rgba(20,30,48,.82);border:1px solid #2b456b;padding:22px;margin-top:16px}
+.row{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid #22304a;font-size:13px}
+.row span{color:#93a9c4}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+a.btn{background:#0078d4;color:#fff;text-decoration:none;padding:10px 18px;font-size:13px}
+a.btn.ghost{background:transparent;border:1px solid #3a5a83;color:#cfe1f5}
+a.btn:hover{filter:brightness(1.1)}
+.note{font-size:12px;color:#9fb6cf;line-height:1.8;margin-top:14px}
+.live{display:flex;align-items:center;gap:8px;font-size:12px;color:#7fd7a0;margin-top:16px}
+.dot{width:8px;height:8px;border-radius:50%;background:#33d17a;animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.35}}
+.tip{font-size:11px;color:#6f88a6;margin-top:8px}
+</style></head>
+<body><div class="bg"></div>
+<div class="wrap">
+  <div class="top"><div class="logo"><i></i><i></i><i></i><i></i></div><div><h1>cosine 电脑</h1><div class="tag">Windows 10 外观 · 安卓 APK · 全屏横屏</div></div></div>
+
+  <div class="card">
+    <div class="row"><span>最新版本</span><b id="v">读取中…</b></div>
+    <div class="row"><span>构建时间</span><b id="b">—</b></div>
+    <div class="row"><span>安装包大小</span><b id="s">—</b></div>
+    <div class="row"><span>更新说明</span><b id="n" style="text-align:right;max-width:60%">—</b></div>
+    <div class="btns">
+      <a class="btn" id="apk" href="cosine-pc-1.0.apk">下载 APK</a>
+      <a class="btn ghost" id="html" href="cosine-Windows10.html">下载网页版 HTML</a>
+      <a class="btn ghost" href="/cosine/">返回 cosine</a>
+    </div>
+    <div class="live"><span class="dot"></span><span id="live">每分钟自动检查更新</span></div>
+    <div class="tip" id="tip">上次检查：--</div>
+    <div class="note">这是 Windows 10 外观的桌面：此电脑、回收站、Edge、Store、设置、控制面板、任务管理器、RTX 5090 面板、画图、计算器、记事本。<br>
+    导入的 EXE 会走安装向导、登记到桌面和应用列表，但安卓跑不了 Windows 程序，打开会直接说明原因。</div>
+  </div>
+</div>
+<script>
+var shown=null;
+function refresh(){
+  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+    document.getElementById('v').textContent=d.version+'（'+d.name+'）';
+    document.getElementById('b').textContent=d.build;
+    document.getElementById('s').textContent=d.size;
+    document.getElementById('n').textContent=d.note;
+    document.getElementById('apk').href=d.apk;
+    document.getElementById('html').href=d.html;
+    document.getElementById('tip').textContent='上次检查：'+new Date().toLocaleTimeString('zh-CN');
+    if(shown&&shown!==d.version){document.getElementById('live').textContent='发现新版本 '+d.version+'，已更新本页'};
+    shown=d.version;
+  }).catch(function(){
+    document.getElementById('tip').textContent='上次检查：'+new Date().toLocaleTimeString('zh-CN')+'（离线，稍后自动重试）';
+  });
+}
+refresh();setInterval(refresh,60000);
+</script>
+</body></html>
