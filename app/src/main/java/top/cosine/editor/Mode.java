@@ -15,6 +15,7 @@ public final class Mode {
     public static final int HARD = 2;     // 高难版
     public static final int WIFI = 3;     // WIFI 版
     public static final int MAIN = 4;     // 主文件（什么都不裁，最全）
+    public static final int PRO  = 5;     // 专业版（全开 + 引擎资源 + 工具箱，需先下资源包）
 
     private static final String KEY = "mode";
 
@@ -30,7 +31,7 @@ public final class Mode {
         } catch (Throwable t) {
             cur = MAIN;
         }
-        if (cur < 0 || cur > 4) cur = MAIN;
+        if (cur < 0 || cur > 5) cur = MAIN;
         return cur;
     }
 
@@ -55,6 +56,7 @@ public final class Mode {
             case HARD: return "高难版";
             case WIFI: return "WIFI 版";
             case NORMAL: return "安卓版";
+            case PRO: return "专业版";
             default: return "主文件";
         }
     }
@@ -65,6 +67,8 @@ public final class Mode {
             case HARD: return "全开 + 语音圆钮 + 手写 ffmpeg 参数。老手用，新手建议先走安卓版和优化版。";
             case WIFI: return "编程全在，另加网络与蓝牙：扫 WiFi、热点、测速、流量、局域网传文件、蓝牙、卫星。";
             case NORMAL: return "默认推荐。编辑、创作台、音乐、投屏、打包都在，稳。";
+            case PRO: return "功能全开的一档：密码箱、人脸、Christian 引擎、终端、ADB / 无障碍、虚拟机入口、全套工具箱。"
+                    + "要先下载专业版资源包才能切过来，下完点「开始使用」。";
             default: return "什么都不裁：所有入口都在，创作台、高级功能、网络与蓝牙、语音圆钮全给。";
         }
     }
@@ -88,11 +92,11 @@ public final class Mode {
 
     /** 网络与蓝牙入口：WIFI 版或主文件。 */
     public static boolean network() {
-        return !Variant.isStore() && (cur == WIFI || cur == MAIN || Variant.isWifi());
+        return !Variant.isStore() && (cur == WIFI || cur == MAIN || cur == PRO || Variant.isWifi());
     }
 
     /** 语音圆钮入口：高难版或主文件。 */
     public static boolean orb() {
-        return !Variant.isStore() && (cur == HARD || cur == MAIN || Variant.isHard());
+        return !Variant.isStore() && (cur == HARD || cur == MAIN || cur == PRO || Variant.isHard());
     }
 }

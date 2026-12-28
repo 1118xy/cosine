@@ -514,11 +514,7 @@ public class ChristianActivity extends Activity {
             Ui.toast(this, "引擎还没解出来，先点上面的按钮");
             return;
         }
-        if (!ChristianCore.loggedIn(this)) {
-            Ui.toast(this, "先注册 / 登录一下再进编辑器");
-            showRegister();
-            return;
-        }
+        // 引擎不再要求登录：不注册直接进编辑器，账号只用来同步昵称和横竖屏偏好
         Intent i = new Intent(this, ChristianEditActivity.class);
         i.putExtra(ChristianEditActivity.EXTRA_SCENE, name);
         i.putExtra(ChristianEditActivity.EXTRA_NEW, isNew);

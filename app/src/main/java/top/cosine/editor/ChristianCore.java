@@ -44,13 +44,13 @@ import java.util.zip.ZipOutputStream;
 public final class ChristianCore {
 
     /** 引擎包版本：包里的 engine.zip 与这个号对上才算装好。 */
-    public static final String ENGINE_VER = "15";
+    public static final String ENGINE_VER = "16";
     /** 引擎资源不从安装包带，改成单独下载（安装包因此小一截）。 */
     public static final String ENGINE_URL =
-            "https://1118xy.github.io/cosine/christian-engine/engine-15.zip";
+            "https://1118xy.github.io/cosine/christian-engine/engine-16.zip";
     public static final String ENGINE_MIRROR =
-            "https://raw.githubusercontent.com/1118xy/cosine/master/christian-engine/engine-15.zip";
-    public static final long ENGINE_SIZE = 243233L;
+            "https://raw.githubusercontent.com/1118xy/cosine/master/christian-engine/engine-16.zip";
+    public static final long ENGINE_SIZE = 243903L;
 
     private ChristianCore() {}
 
@@ -139,7 +139,7 @@ public final class ChristianCore {
         return e.getAbsolutePath();
     }
 
-    /** 手动导入：把 engine-15.zip 放进手机任意目录，用这个装上（没网也能装）。 */
+    /** 手动导入：把 engine-16.zip 放进手机任意目录，用这个装上（没网也能装）。 */
     public static String installEngineFromZip(Context c, File zip, Step cb) throws Exception {
         File e = engineDir(c);
         if (cb != null) cb.onStep(20, "读取 " + zip.getName());

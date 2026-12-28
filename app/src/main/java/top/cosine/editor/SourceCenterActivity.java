@@ -72,7 +72,7 @@ public class SourceCenterActivity extends Activity {
         head.addView(Ui.title(this, "官方源码"), Ui.lp(0, -2, 1));
         page.addView(head);
         page.addView(Ui.text(this,
-                "安装包里不带完整包（300 多 MB 太大）。这里只放入口：点了才去下载，下完直接解到工程目录旁。",
+                "安装包里不带完整包（约 326MB，太大）。这里只放入口：点了才去下载，下完直接解到工程目录旁。",
                 11, Ui.TEXT3, false));
         page.addView(Ui.space(this, 0, Ui.dp(this, 10)));
         page.addView(Ui.text(this, "保存到：" + outDir().getAbsolutePath(), 11, Ui.TEXT2, false));
@@ -135,6 +135,20 @@ public class SourceCenterActivity extends Activity {
                             tip.setText("解开了 " + cnt + " 个文件");
                             sub.setText("在 " + outDir().getAbsolutePath());
                             Ui.toast(SourceCenterActivity.this, "解压完成");
+                            // 装完就能立刻打开：直接弹出目录浏览器，定位到解出来的位置
+                            new android.app.AlertDialog.Builder(SourceCenterActivity.this)
+                                    .setTitle("官方资源包已就绪")
+                                    .setMessage("解出 " + cnt + " 个文件，存在：\n" + outDir().getAbsolutePath())
+                                    .setPositiveButton("立即打开", new android.content.DialogInterface.OnClickListener() {
+                                        @Override public void onClick(android.content.DialogInterface d, int w) {
+                                            FolderBrowser.open(SourceCenterActivity.this,
+                                                    outDir().getAbsolutePath(), new FolderBrowser.OnPick() {
+                                                        @Override public void onPick(String path) { }
+                                                    });
+                                        }
+                                    })
+                                    .setNegativeButton("以后再说", null)
+                                    .show();
                         }
                     });
                 } catch (final Exception e) {

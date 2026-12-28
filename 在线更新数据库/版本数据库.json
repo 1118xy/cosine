@@ -1,9 +1,9 @@
 {
   "latest": {
-    "v": "1.47.2",
-    "vc": 63,
+    "v": "1.48.3",
+    "vc": 64,
     "date": "2026-12-28",
-    "summary": "版本号：1.47.2（versionCode 63）· 压缩包导入二选一、图标默认不提示、新增专业版（top.cosine.editor.pro）、七版 APK 同签"
+    "summary": "版本号：1.48.3（versionCode 64）· 七版版本面板先下资源再开始、专业版卡片修正、引擎 v16 大世界/沉浸/10 套模板、官方资源包装完即开、头像三下隐私面板"
   },
   "versions": [
     {
@@ -1403,20 +1403,57 @@
         "· 全版本漏洞与问题审计清单。",
         "· 生活 / 娱乐小工具补齐（批量重命名、局域网快传、代码解谜、像素画板等）。"
       ]
+    },
+    {
+      "v": "1.48.3",
+      "vc": 64,
+      "date": "2026-12-28",
+      "summary": "版本号：1.48.3（versionCode 64）· 七版版本面板先下资源再开始、专业版卡片修正、引擎 v16 大世界/沉浸/10 套模板、官方资源包装完即开、头像三下隐私面板",
+      "body": [
+        "cosine 1.48.3 更新说明（versionCode 64，2026-12-28）",
+        "一、这一版真正改的地方",
+        "1. 版本面板（全面版启动时的「选择你的版本」）",
+        "   · 七个版本都在：安卓版 / 优化版 / 高难版 / WIFI 版 / 主文件 / 专业版 / 商店精简版。",
+        "   · 每个版本都改成「先下资源包，再开始使用」：点卡片后下面按钮固定写「开始使用」，",
+        "     资源包没装就弹下载，装完按钮才好使，避免想切就切、切过去一片空。",
+        "   · 专业版卡片以前包名位置写成「主文件」，这版修好，显示「专业版」。",
+        "2. 设置里的「官方资源包」",
+        "   · 装完立刻弹「官方资源包已就绪」，点「立即打开」直接跳到解出来的目录，不用再找。",
+        "3. 头像点三下",
+        "   · 首页小头像连点三下弹「隐私与账号」面板：密码箱、隐私空间、隐私政策、账号入口都在这一处。",
+        "4. Christian 引擎 v16（engine-16.zip，约 238KB）",
+        "   · 大世界：400×400 米 ↔ 800×800 米一键切，雾距与相机远裁一起放大。",
+        "   · 沉浸模式：面板收起、画面拉满，投屏和录屏时不再挡。",
+        "   · 模板加到 10 套：新增「学校」「医院」，加上玻璃楼、别墅、商业街、城市广场、公园、高架桥、体育场、集装箱堆场。",
+        "   · 仍然不需要登录：不注册直接进编辑器，账号只用来存昵称和横竖屏偏好，不上传任何服务器。",
+        "5. 版本号 1.48.3 / versionCode 64，同一套证书，覆盖升级不丢工程。",
+        "二、七版体积",
+        "七个 APK 都是 22,202,809 字节（同一套源码，资源一致）。",
+        "「每个版本内存不一样」这件事做不到：同一份代码同一套库，体积必然相同；",
+        "真正不同的是功能开关和入口，不是安装包大小，这里照实写。",
+        "三、边界（不吹）",
+        "· 安卓端不能真跑 Windows 虚拟机：要几 GB 系统镜像和硬件虚拟化，云机也产不出镜像。",
+        "· 引擎是 WebView + three.js 壳：能做 800×800 米场景、第一人称试玩、物理和 glb 模型，",
+        "  但没有 LOD、骨骼动画，跑不了 3A 级大型游戏。",
+        "· 人脸二次验证是摄像头数脸 + 转头动作，不是军工级活体。",
+        "四、文件",
+        "· 七版目录、电脑版 EXE、网页版、下载页、五张思维导图、七段视频、版本库、源码文档全部刷到 1.48.3。",
+        "· 引擎包改名 engine-16.zip；latest.json 指向 v16，size 243,903，sha256 d3b87e6e…66170。"
+      ]
     }
   ],
   "apks": {
-    "normal": "https://aka.doubaocdn.com/s/2KVV3ValjV",
-    "opt": "https://aka.doubaocdn.com/s/RtV32TGm4a",
-    "hard": "https://aka.doubaocdn.com/s/atXG8EznT2",
-    "wifi": "https://aka.doubaocdn.com/s/I6OXzaYxjU",
-    "full": "https://aka.doubaocdn.com/s/KX0RV0ZWnG",
-    "pro": "https://aka.doubaocdn.com/s/qa9AArkwts",
-    "store": "https://aka.doubaocdn.com/s/ELD14WNVVm"
+    "normal": "https://aka.doubaocdn.com/s/uVIbXUSGN5",
+    "opt": "https://aka.doubaocdn.com/s/uylWEhzHKy",
+    "hard": "https://aka.doubaocdn.com/s/3kHDww3lLi",
+    "wifi": "https://aka.doubaocdn.com/s/feSGBUhinU",
+    "full": "https://aka.doubaocdn.com/s/MzGqXniLPV",
+    "pro": "https://aka.doubaocdn.com/s/2Rhy4OPdaT",
+    "store": "https://aka.doubaocdn.com/s/tfrfcqtEFI"
   },
   "apkSize": "22.20MB",
   "gh": "https://github.com/1118xy/cosine/releases/download/v1.45.0/",
-  "packageZip": "https://github.com/1118xy/cosine/releases/tag/v1.47.2",
-  "pageHtml": "https://aka.doubaocdn.com/s/Yj0WS77jz6",
-  "guide": "https://aka.doubaocdn.com/s/ARFyCGdRKt"
+  "packageZip": "https://github.com/1118xy/cosine/releases/tag/v1.48.3",
+  "pageHtml": "",
+  "guide": ""
 }

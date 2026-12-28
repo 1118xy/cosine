@@ -41,6 +41,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
 #rail .icon.on{border-color:var(--blue);color:var(--blue2);background:#1B2740}
 
 /* ---------- 底部物件坞 ---------- */
+.immersive #top,.immersive #rail,.immersive #dock{display:none}
 #dock{position:fixed;left:0;right:0;bottom:0;z-index:18;background:#10151CE8;
   border-top:1px solid var(--line);backdrop-filter:blur(8px);padding:6px 0 calc(8px + env(safe-area-inset-bottom))}
 #tabs{display:flex;gap:6px;overflow-x:auto;padding:0 8px 6px;scrollbar-width:none}
@@ -128,7 +129,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
   <div class="row">
     <input id="name" class="nm" value="未命名场景" maxlength="24" spellcheck="false">
     <div id="stat" class="stat">0 件</div>
-    <div class="stat" style="margin-left:8px;opacity:.7">引擎 v15</div>
+    <div class="stat" style="margin-left:8px;opacity:.7">引擎 v16</div>
     <div class="btn" id="bSave">保存</div>
     <div class="btn primary" id="bPlay">试玩</div>
   </div>
@@ -146,6 +147,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
     <div class="btn" id="bExp">导出</div>
     <div class="btn" id="bCam">视角</div>
     <div class="btn" id="bFly">相机</div>
+    <div class="btn" id="bWide">广角</div>
+    <div class="btn" id="bWorld">大世界</div>
+    <div class="btn" id="bImmer">沉浸</div>
   </div>
 </div>
 
@@ -1927,6 +1931,19 @@ function neon(list,x,y,z,sx,sy,sz){ list.push(["neon",x,y,z,sx,sy,sz,0,"glow"]);
     box(L,-6+(c%3)*6,1.6+(Math.floor(c/3))*2.6,-4+(Math.floor(c/3))*2.6,5,2.4,2.4,c%2?"brick":"metal");
   }
   TPL.yard={n:"集装箱堆场",ic:"▦",build:function(ox,oz){return tp(L,ox,oz);}};
+  // 学校
+  L=[]; box(L,0,0,0,30,.2,24,"matte");
+  box(L,0,4,-4,14,8,6,"brick"); box(L,-9,3,-4,4,6,6,"brick"); box(L,9,3,-4,4,6,6,"brick");
+  box(L,0,8.4,-4,14,.6,6,"matte");
+  box(L,0,1,6,22,.2,5,"road"); box(L,0,.3,9,2,.2,2,"grass");
+  box(L,-12,.4,8,.4,8,.4,"metal"); neon(L,-12,8.6,8,1.2,.5,1.2);
+  TPL.school={n:"学校",ic:"✎",build:function(ox,oz){return tp(L,ox,oz);}};
+  // 医院
+  L=[]; box(L,0,0,0,26,.2,20,"matte");
+  box(L,0,5,0,12,10,8,"matte"); box(L,0,10.4,0,12,.6,8,"matte");
+  box(L,0,6,4.2,3,.6,.2,"brick"); box(L,0,6,4.2,.6,2.4,.2,"brick");
+  box(L,0,1,-6,10,.2,3,"road");
+  TPL.hospital={n:"医院",ic:"✚",build:function(ox,oz){return tp(L,ox,oz);}};
 })();
 
 function addTemplate(key){
@@ -1968,6 +1985,34 @@ function panCam(dx, dy){
 
 /* ---------------- 按钮绑定 ---------------- */
 function ui(){
+  var wideOn = false;
+  var wb = document.getElementById("bWide");
+  if (wb) wb.onclick = function(){
+    wideOn = !wideOn;
+    camera.fov = wideOn ? 92 : 58;
+    camera.updateProjectionMatrix();
+    wb.textContent = wideOn ? "标准" : "广角";
+    toast(wideOn ? "广角 92°：大场景一眼看全" : "标准 58°：细节不变形");
+  };
+  var bigWorld = false;
+  var bw = document.getElementById("bWorld");
+  if (bw) bw.onclick = function(){
+    bigWorld = !bigWorld;
+    if (groundPlane) groundPlane.scale.set(bigWorld ? 2 : 1, 1, bigWorld ? 2 : 1);
+    if (gridHelper) gridHelper.scale.set(bigWorld ? 2 : 1, 1, bigWorld ? 2 : 1);
+    if (scene.fog) scene.fog.far = bigWorld ? 900 : 400;
+    if (camera) { camera.far = bigWorld ? 2000 : 800; camera.updateProjectionMatrix(); }
+    bw.textContent = bigWorld ? "小世界" : "大世界";
+    toast(bigWorld ? "大世界 800×800 米：够摆一条街" : "回到 400×400 米");
+  };
+  var immerOn = false;
+  var bi = document.getElementById("bImmer");
+  if (bi) bi.onclick = function(){
+    immerOn = !immerOn;
+    document.body.classList.toggle("immersive", immerOn);
+    bi.textContent = immerOn ? "退出沉浸" : "沉浸";
+    toast(immerOn ? "沉浸模式：面板收起，画面拉满" : "面板回来了");
+  };
   document.getElementById("bSave").onclick = function(){
     if (window.Android && Android.saveScene) Android.saveScene(json());
     else { localStorage.setItem("cosine_scene_" + SC.name, json()); toast("已存本机"); }

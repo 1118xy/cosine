@@ -8,6 +8,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -19,7 +20,7 @@ import android.widget.TextView;
 public class ModePickerActivity extends Activity {
 
     private int pick;
-    private final TextView[] cards = new TextView[5];
+    private final TextView[] cards = new TextView[6];
     private final Handler h = new Handler(Looper.getMainLooper());
 
     @Override protected void onCreate(Bundle b) {
@@ -40,14 +41,20 @@ public class ModePickerActivity extends Activity {
 
         ScrollView sv = new ScrollView(this);
         LinearLayout list = Ui.column(this);
-        for (int i = 0; i < 5; i++) list.addView(card(i));
+        for (int i = 0; i < 6; i++) list.addView(card(i));
         sv.addView(list);
         root.addView(sv, Ui.lp(-1, 0, 1));
 
         root.addView(Ui.space(this, 0, Ui.dp(this, 10)));
-        TextView go = Ui.button(this, "确定", true);
+        final TextView go = Ui.button(this, "开始使用", true);
         go.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { confirm(); }
+            @Override public void onClick(View v) {
+                if (!ChristianCore.engineReady(ModePickerActivity.this)) {
+                    askProPack();
+                    return;
+                }
+                confirm();
+            }
         });
         root.addView(go, Ui.lp(-1, -2));
 
@@ -84,6 +91,9 @@ public class ModePickerActivity extends Activity {
             @Override public void onClick(View v) {
                 pick = m;
                 paint();
+                if (!ChristianCore.engineReady(ModePickerActivity.this)) {
+                    Ui.toast(ModePickerActivity.this, "这个版本要先下资源包，点「开始使用」会提示下载");
+                }
             }
         });
         cards[m] = dot;
@@ -99,12 +109,29 @@ public class ModePickerActivity extends Activity {
             case Mode.HARD: return "高难版";
             case Mode.WIFI: return "WIFI 版";
             case Mode.NORMAL: return "安卓版";
+            case Mode.PRO: return "专业版";
             default: return "主文件";
         }
     }
 
     private void paint() {
-        for (int i = 0; i < 5; i++) {
+        try {
+            View root = findViewById(android.R.id.content);
+            // 按钮文案跟着选中的版本走：专业版要资源包就绪才能「开始使用」
+            if (root instanceof android.view.ViewGroup) {
+                ViewGroup vg = (ViewGroup) root;
+                View child = vg.getChildAt(0);
+                if (child instanceof LinearLayout) {
+                    LinearLayout ll = (LinearLayout) child;
+                    View last = ll.getChildAt(ll.getChildCount() - 1);
+                    if (last instanceof TextView && ((TextView) last).getText().toString().matches("确定|开始使用")) {
+                        ((TextView) last).setText("开始使用");
+                    }
+                }
+            }
+        } catch (Throwable ignored) { }
+
+        for (int i = 0; i < 6; i++) {
             TextView d = cards[i];
             if (d == null) continue;
             boolean on = i == pick;
@@ -146,5 +173,57 @@ public class ModePickerActivity extends Activity {
                 finish();
             }
         }, 900);
+    }
+
+    /** 专业版资源包：就是引擎资源 + 模板库，没下过先下，下完自动选中并变成「开始使用」。 */
+    private void askProPack() {
+        android.app.AlertDialog.Builder ab = new android.app.AlertDialog.Builder(this);
+        ab.setTitle("这个版本要先下载资源包");
+        ab.setMessage("每个版本都用到同一套引擎资源（three.js、物理库、编辑器、模板库），"
+                + "这些不塞在安装包里。下载一次存在本机，之后断网也能用，约 238KB。");
+        ab.setPositiveButton("下载并安装", new android.content.DialogInterface.OnClickListener() {
+            @Override public void onClick(android.content.DialogInterface d, int w) { installProPack(); }
+        });
+        ab.setNegativeButton("取消", null);
+        ab.show();
+    }
+
+    private void installProPack() {
+        final android.app.ProgressDialog pd = new android.app.ProgressDialog(this);
+        pd.setTitle("正在下载资源包");
+        pd.setMessage("连接资源站…");
+        pd.setCancelable(false);
+        pd.show();
+        new Thread(new Runnable() {
+            @Override public void run() {
+                String err = null;
+                try {
+                    ChristianCore.installEngine(ModePickerActivity.this, new ChristianCore.Step() {
+                        @Override public void onStep(final int pct, final String text) {
+                            h.post(new Runnable() {
+                                @Override public void run() {
+                                    pd.setMessage(text + "（" + pct + "%）");
+                                }
+                            });
+                        }
+                    });
+                } catch (Exception e) {
+                    err = e.getMessage() == null ? "下载失败" : e.getMessage();
+                }
+                final String fe = err;
+                h.post(new Runnable() {
+                    @Override public void run() {
+                        pd.dismiss();
+                        if (fe != null) {
+                            Ui.toast(ModePickerActivity.this, "资源包没装上：" + fe);
+                            return;
+                        }
+                        pick = Mode.PRO;
+                        paint();
+                        Ui.toast(ModePickerActivity.this, "资源包就绪，点「开始使用」进 " + Mode.name(pick));
+                    }
+                });
+            }
+        }).start();
     }
 }

@@ -210,6 +210,29 @@ public class MainActivity extends Activity {
         titles.addView(sub);
         header.addView(titles, Ui.lp(0, -2, 1));
 
+        // 小头像：连点三下弹「隐私与账号」面板（密码箱 / 隐私空间 / 隐私政策 / 账号）
+        final TextView avatar = Ui.text(this, "谢", 13, 0xFFFFFFFF, true);
+        avatar.setGravity(Gravity.CENTER);
+        avatar.setBackground(Ui.roundRect(Ui.ACCENT, 99, this));
+        LinearLayout.LayoutParams avLp = Ui.lp(Ui.dp(this, 32), Ui.dp(this, 32));
+        avLp.rightMargin = Ui.dp(this, 8);
+        header.addView(avatar, avLp);
+        final int[] avTaps = {0};
+        final long[] avLast = {0};
+        avatar.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                long now = System.currentTimeMillis();
+                if (now - avLast[0] > 1200) avTaps[0] = 0;
+                avTaps[0]++;
+                avLast[0] = now;
+                if (avTaps[0] >= 3) {
+                    avTaps[0] = 0;
+                    v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+                    showPrivacySheet();
+                }
+            }
+        });
+
         TextView setBtn = pill("设置", Ui.TEXT2, Ui.SURFACE2, Ui.STROKE, 0);
         setBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { showSettings(); }
@@ -1001,6 +1024,37 @@ public class MainActivity extends Activity {
                 }
             }
         });
+    }
+
+    /** 头像点三下：隐私与账号面板。 */
+    private void showPrivacySheet() {
+        final String[] items = new String[]{
+                "密码箱（独立密码 + 手机号 + 人脸二次验证）",
+                "隐私空间（老入口，长按标题也能进）",
+                "隐私政策全文",
+                "账号与登录状态",
+                "关闭"
+        };
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("隐私与账号")
+                .setItems(items, new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int which) {
+                        try {
+                            if (which == 0) startActivity(new Intent(MainActivity.this, VaultBoxActivity.class));
+                            else if (which == 1) startActivity(new Intent(MainActivity.this, VaultActivity.class));
+                            else if (which == 2) Privacy.show(MainActivity.this, null);
+                            else if (which == 3) {
+                                String u = ChristianCore.loggedIn(MainActivity.this)
+                                        ? "已登录：" + ChristianCore.user(MainActivity.this)
+                                        : "还没注册。引擎不登录也能直接用，账号只用来记昵称和横竖屏偏好。";
+                                toast(u);
+                            }
+                        } catch (Throwable t) {
+                            toast("打不开：" + t.getMessage());
+                        }
+                    }
+                })
+                .show();
     }
 
     private static final int REQ_PROJECT_IMPORT = 2001;
