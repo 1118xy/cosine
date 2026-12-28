@@ -225,14 +225,31 @@ public class MainActivity extends Activity {
         header.addView(moreBtn, moreLp);
 
         // 隐形盒子：按住标题 3 秒，输密码才开。界面上没有任何「隐私空间」字样。
-        View.OnLongClickListener hidden = new View.OnLongClickListener() {
-            @Override public boolean onLongClick(View v) {
-                v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+        // 长按一次 = 隐私空间；快速长按三次 = 密码箱（有独立密码 + 手机号 + 人脸二次验证）。
+        final int[] taps = {0};
+        final long[] lastTap = {0};
+        final android.os.Handler h = new android.os.Handler();
+        final Runnable act = new Runnable() {
+            @Override public void run() {
+                int n = taps[0];
+                taps[0] = 0;
                 try {
-                    startActivity(new Intent(MainActivity.this, VaultActivity.class));
+                    startActivity(new Intent(MainActivity.this,
+                            n >= 3 ? VaultBoxActivity.class : VaultActivity.class));
                 } catch (Throwable t) {
                     toast("打不开：" + t.getMessage());
                 }
+            }
+        };
+        View.OnLongClickListener hidden = new View.OnLongClickListener() {
+            @Override public boolean onLongClick(View v) {
+                v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+                long now = System.currentTimeMillis();
+                if (now - lastTap[0] > 1500) taps[0] = 0;
+                taps[0]++;
+                lastTap[0] = now;
+                h.removeCallbacks(act);
+                h.postDelayed(act, taps[0] >= 3 ? 200 : 750);
                 return true;
             }
         };

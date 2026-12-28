@@ -307,6 +307,9 @@ public class ProjectActivity extends Activity {
                 preview(editingFile != null ? editingFile : p.entryFile());
             }
         }), hpillParams(true));
+        actions.addView(pill("立即保存", new View.OnClickListener() {
+            @Override public void onClick(View v) { quickSave(); }
+        }), hpillParams(true));
         actions.addView(pill("打包", new View.OnClickListener() {
             @Override public void onClick(View v) { showPack(); }
         }), hpillParams(false));
@@ -1885,6 +1888,129 @@ public class ProjectActivity extends Activity {
             }
         });
         return row;
+    }
+
+
+    /** 立即保存：先看完 5 秒用法，再勾文件，复制到 输出/<工程>/，文件管理里立刻能看到。 */
+    private void quickSave() {
+        LinearLayout box = Ui.column(this);
+        box.setPadding(Ui.dp(this, 20), Ui.dp(this, 18), Ui.dp(this, 20), Ui.dp(this, 10));
+        box.addView(Ui.text(this, "立即保存怎么用", 17, Ui.TEXT, true));
+        TextView guide = Ui.text(this,
+                "1. 先勾要保存的文件（工程里的源码、图片、视频都行）。\n"
+              + "2. 点「保存」，会复制到 Cosine/输出/<工程名>/ 下面。\n"
+              + "3. 保存完在文件管理里就能看到，打开、分享、打包都不受影响。\n"
+              + "4. 只复制，不删除工程里的原文件。", 13, Ui.TEXT2, false);
+        guide.setLineSpacing(Ui.dp(this, 4), 1f);
+        box.addView(guide);
+        box.addView(Ui.space(this, 0, Ui.dp(this, 10)));
+        final TextView count = Ui.text(this, "用法还有 5 秒", 12, Ui.TEXT3, false);
+        box.addView(count);
+        box.addView(Ui.space(this, 0, Ui.dp(this, 8)));
+        final TextView go = Ui.button(this, "看完了，选文件", false);
+        go.setEnabled(false);
+        go.setAlpha(0.5f);
+        box.addView(go, Ui.lp(-1, -2));
+        final Dialog d = Ui.sheet(this, box);
+
+        final android.os.Handler h = new android.os.Handler();
+        final int[] left = {5};
+        h.postDelayed(new Runnable() {
+            @Override public void run() {
+                left[0]--;
+                if (left[0] > 0) {
+                    count.setText("用法还有 " + left[0] + " 秒");
+                    h.postDelayed(this, 1000);
+                } else {
+                    count.setText("可以选了");
+                    go.setEnabled(true);
+                    go.setAlpha(1f);
+                    go.setText("看完了，选文件");
+                }
+            }
+        }, 1000);
+        go.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                d.dismiss();
+                pickForSave();
+            }
+        });
+    }
+
+    private void pickForSave() {
+        final java.util.List<File> files = new java.util.ArrayList<>();
+        collectFiles(p.dir, files, 0);
+        if (files.isEmpty()) { toast("工程里还没有文件"); return; }
+        final boolean[] checked = new boolean[files.size()];
+        LinearLayout box = Ui.column(this);
+        box.setPadding(Ui.dp(this, 20), Ui.dp(this, 16), Ui.dp(this, 20), Ui.dp(this, 8));
+        box.addView(Ui.text(this, "选要保存的文件", 17, Ui.TEXT, true));
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        LinearLayout list = Ui.column(this);
+        for (int i = 0; i < files.size(); i++) {
+            final int idx = i;
+            android.widget.CheckBox cb = new android.widget.CheckBox(this);
+            String rel = files.get(i).getAbsolutePath().substring(p.dir.getAbsolutePath().length());
+            cb.setText(rel + "  ·  " + Dl.size(files.get(i).length()));
+            cb.setTextSize(13);
+            cb.setTextColor(Ui.TEXT);
+            cb.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 6));
+            cb.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+                @Override public void onCheckedChanged(android.widget.CompoundButton b, boolean on) {
+                    checked[idx] = on;
+                }
+            });
+            list.addView(cb);
+        }
+        sv.addView(list);
+        box.addView(sv, Ui.lp(-1, Ui.dp(this, 320)));
+        final TextView ok = Ui.button(this, "保存选中的文件", true);
+        box.addView(ok, Ui.lp(-1, -2));
+        final Dialog d = Ui.sheet(this, box);
+        ok.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                java.util.List<File> pick = new java.util.ArrayList<>();
+                for (int i = 0; i < files.size(); i++) if (checked[i]) pick.add(files.get(i));
+                if (pick.isEmpty()) { toast("一个都没勾"); return; }
+                d.dismiss();
+                int n = 0;
+                File outDir = new File(Store.outputDir(), Store.safeName(p.name));
+                for (File f : pick) {
+                    try {
+                        String rel = f.getAbsolutePath().substring(p.dir.getAbsolutePath().length());
+                        if (rel.startsWith("/")) rel = rel.substring(1);
+                        File dst = new File(outDir, rel);
+                        Store.ensure(dst.getParentFile());
+                        copyFile(f, dst);
+                        n++;
+                    } catch (Throwable t) { }
+                }
+                toast("已保存 " + n + " 个到 输出/" + p.name);
+                showMenu();
+            }
+        });
+    }
+
+    private void collectFiles(File dir, java.util.List<File> out, int depth) {
+        if (depth > 4) return;
+        File[] fs = dir.listFiles();
+        if (fs == null) return;
+        java.util.Arrays.sort(fs);
+        for (File f : fs) {
+            if (f.getName().startsWith(".")) continue;
+            if (f.isDirectory()) collectFiles(f, out, depth + 1);
+            else out.add(f);
+        }
+    }
+
+    private void copyFile(File src, File dst) throws Exception {
+        java.io.FileInputStream in = new java.io.FileInputStream(src);
+        java.io.FileOutputStream os = new java.io.FileOutputStream(dst);
+        byte[] buf = new byte[8192];
+        int r;
+        while ((r = in.read(buf)) > 0) os.write(buf, 0, r);
+        in.close();
+        os.close();
     }
 
     // ---------------- 打包 ----------------

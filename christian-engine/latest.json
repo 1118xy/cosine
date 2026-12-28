@@ -1,14 +1,14 @@
 {
-  "latest": "5",
-  "size": 241716,
-  "sha256": "2a80f100114e34dc1d27573a3fb1898386c59044807034157f692d0ee8d2b1f6",
-  "url": "https://1118xy.github.io/cosine/christian-engine/engine-5.zip",
-  "mirror": "https://raw.githubusercontent.com/1118xy/cosine/master/christian-engine/engine-5.zip",
+  "latest": "15",
+  "size": 243233,
+  "sha256": "51c2357dca4554e01462a4bdf8e2b73e6f1059149049d0b3538b7703d166d063",
+  "url": "https://1118xy.github.io/cosine/christian-engine/engine-15.zip",
+  "mirror": "https://raw.githubusercontent.com/1118xy/cosine/master/christian-engine/engine-15.zip",
   "files": [
     "three.min.js",
     "cannon.min.js",
     "editor.html",
     "player.html"
   ],
-  "note": "Christian v5：渐变天空盒+星空、240 米大地面与 50 米地形笔刷、5 个存档位、试玩一键复位、集装箱/货架/路障/油桶/霓虹灯牌/大地面、摇杆死区与加减速、走路视角阻尼"
+  "note": "Christian v15：模板库（玻璃楼/别墅/商业街/广场/公园/高架桥/体育场/集装箱堆场）、相机环绕/平移/漫游与 WASD、渐变天空盒+星空、240 米大地面、5 个存档位、试玩复位、摇杆手感"
 }

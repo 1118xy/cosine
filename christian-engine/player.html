@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>__TITLE__</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0B0F16;color:#E8ECF4;
+  font:13px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+#c{position:fixed;inset:0;display:block;touch-action:none}
+#bar{position:fixed;left:0;right:0;top:0;padding:8px 12px;display:flex;gap:10px;
+  align-items:center;background:linear-gradient(#0B0F16CC,#0B0F1600);z-index:5}
+#bar .t{font-weight:700;font-size:14px;flex:1;text-shadow:0 1px 2px #000}
+#bar .b{background:#FFFFFF14;border:1px solid #FFFFFF22;border-radius:999px;
+  padding:6px 12px;font-size:12px;color:#E8ECF4}
+#hud{position:fixed;left:12px;top:54px;z-index:5;display:none;gap:8px}
+#hud .pill{background:#00000066;border-radius:999px;padding:5px 11px;font-size:12px}
+#hud .pill b{color:#FFD75E}
+#cross{position:fixed;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;
+  border:2px solid #FFFFFFCC;border-radius:50%;display:none;z-index:4}
+#cross:after{content:"";position:absolute;left:50%;top:50%;width:2px;height:2px;
+  background:#fff;margin:-1px 0 0 -1px}
+#stick{position:fixed;left:18px;bottom:24px;width:104px;height:104px;border-radius:50%;
+  background:#FFFFFF1A;border:1px solid #FFFFFF33;display:none;z-index:6}
+#stick i{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;
+  border-radius:50%;background:#FFFFFF55;border:1px solid #FFFFFF88}
+#fire{position:fixed;right:22px;bottom:30px;width:74px;height:74px;border-radius:50%;
+  background:#FF5B5BBB;border:1px solid #FFFFFF66;display:none;z-index:6;
+  align-items:center;justify-content:center;font-weight:700;font-size:14px}
+#hit{position:fixed;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;
+  border-radius:50%;border:2px solid #FFD75E;opacity:0;transition:opacity .12s;z-index:4}
+#tip{position:fixed;left:0;right:0;bottom:10px;text-align:center;font-size:11px;
+  color:#FFFFFF88;z-index:5;pointer-events:none}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:#0B0F16;z-index:20;flex-direction:column;gap:10px}
+#load .sp{width:34px;height:34px;border:3px solid #2F6BFF44;border-top-color:#2F6BFF;
+  border-radius:50%;animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="bar"><div class="t">__TITLE__</div>
+  <div class="b" id="bView">环绕看</div>
+  <div class="b" id="bWalk">第一人称</div></div>
+<div id="hud"><div class="pill">得分 <b id="score">0</b></div><div class="pill" id="cnt">命中 0</div></div>
+<div id="cross"></div><div id="hit"></div>
+<div id="stick"><i></i></div><div id="fire">开火</div>
+<div id="tip">拖动转视角，滚轮/双指缩放</div>
+<div id="load"><div class="sp"></div><div style="color:#9AA6BA;font-size:12px">正在装配场景…</div></div>
+
+<script>__THREE__</script>
+<script>__CANNON__</script>
+<script>
+var SCENE = __SCENE__;
+</script>
+<script>
+(function(){
+"use strict";
+var T = THREE;
+var canvas = document.getElementById("c");
+var renderer = new T.WebGLRenderer({canvas:canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+renderer.outputColorSpace = T.SRGBColorSpace;
+renderer.toneMapping = T.ACESFilmicToneMapping;
+
+var scene = new T.Scene(), cam = new T.PerspectiveCamera(58, 1, .1, 1200);
+var env = SCENE.env || {time:"day", sun:1, shadow:true, fog:.002, bg:0x8FB7FF};
+var bg = env.bg === undefined ? 0x8FB7FF : env.bg;
+scene.background = new T.Color(bg);
+scene.fog = new T.FogExp2(bg, env.fog === undefined ? .002 : env.fog);
+/* ---- v5 天空盒：渐变穹顶 + 太阳光斑 + 夜空星星 ---- */
+function makeSky(targetScene){
+  var u = {
+    topColor:{value:new T.Color(0x2E6BD6)},
+    botColor:{value:new T.Color(0xCFE6FF)},
+    sunDir:{value:new T.Vector3(0.5,0.72,0.42).normalize()},
+    sunCol:{value:new T.Color(0xFFF0C8)},
+    sunPow:{value:1.0}
+  };
+  var mat = new T.ShaderMaterial({
+    uniforms:u, side:T.BackSide, depthWrite:false, fog:false,
+    vertexShader:"varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+    fragmentShader:[
+      "varying vec3 vP; uniform vec3 topColor; uniform vec3 botColor; uniform vec3 sunDir; uniform vec3 sunCol; uniform float sunPow;",
+      "void main(){",
+      "  vec3 d = normalize(vP);",
+      "  float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);",
+      "  vec3 col = mix(botColor, topColor, pow(h, 1.35));",
+      "  float s = max(dot(d, normalize(sunDir)), 0.0);",
+      "  col += sunCol * pow(s, 220.0) * 1.8;",
+      "  col += sunCol * pow(s, 9.0) * 0.16 * sunPow;",
+      "  gl_FragColor = vec4(col, 1.0);",
+      "}"
+    ].join("\n")
+  });
+  var dome = new T.Mesh(new T.SphereGeometry(600, 32, 20), mat);
+  dome.frustumCulled = false; dome.renderOrder = -10;
+  targetScene.add(dome);
+  var pts = [];
+  for (var i = 0; i < 900; i++){
+    var a = Math.random() * Math.PI * 2, v = Math.acos(Math.random() * 0.96);
+    pts.push(Math.sin(v) * Math.cos(a) * 560, Math.cos(v) * 560, Math.sin(v) * Math.sin(a) * 560);
+  }
+  var sg = new T.BufferGeometry();
+  sg.setAttribute("position", new T.Float32BufferAttribute(pts, 3));
+  var stars = new T.Points(sg, new T.PointsMaterial({
+    color:0xFFFFFF, size:2.2, sizeAttenuation:false, transparent:true, opacity:0.92, fog:false
+  }));
+  stars.visible = false; stars.frustumCulled = false;
+  targetScene.add(stars);
+  return {
+    dome:dome, stars:stars, u:u,
+    update:function(env){
+      var t = (env && env.time) || "day";
+      u.topColor.value.setHex(t === "night" ? 0x03060F : t === "dusk" ? 0x2B3A6E : 0x2E6BD6);
+      u.botColor.value.setHex(t === "night" ? 0x0B1020 : t === "dusk" ? 0xFFB07A : 0xCFE6FF);
+      var sp = t === "night" ? [-0.42,0.5,-0.72] : t === "dusk" ? [0.92,0.16,0.3] : [0.5,0.72,0.42];
+      u.sunDir.value.set(sp[0], sp[1], sp[2]).normalize();
+      u.sunCol.value.setHex(t === "night" ? 0x9FB4FF : t === "dusk" ? 0xFFC27A : 0xFFF0C8);
+      u.sunPow.value = t === "night" ? 0.12 : 1.0;
+      stars.visible = (t === "night");
+      dome.visible = true;
+    }
+  };
+}
+var sky = null;
+sky = makeSky(scene); sky.update(env);
+var hemi = new T.HemisphereLight(0xFFFFFF, 0x445566, env.time==="night"?.25:.85);
+scene.add(hemi);
+var sun = new T.DirectionalLight(0xFFFFFF, env.time==="night"?.25:(env.sun||1));
+sun.position.set(18,26,12); sun.castShadow = env.shadow !== false;
+sun.shadow.mapSize.set(1024,1024);
+var d=42;
+sun.shadow.camera.left=-d; sun.shadow.camera.right=d;
+sun.shadow.camera.top=d; sun.shadow.camera.bottom=-d; sun.shadow.camera.far=130;
+scene.add(sun);
+renderer.shadowMap.enabled = env.shadow !== false;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+
+/* ---------- 材质 ---------- */
+var MAT = { matte:{r:.92,m:.02}, brick:{r:.9,m:.02,tex:"brick"}, wood:{r:.8,m:.04,tex:"wood"},
+            glass:{r:.12,m:.05,op:.42}, metal:{r:.32,m:.95}, glow:{r:.4,m:.1,em:1} };
+var texC = {};
+function texOf(kind){
+  if (texC[kind]) return texC[kind];
+  var cv = document.createElement("canvas"); cv.width = cv.height = 128;
+  var g = cv.getContext("2d");
+  if (kind==="brick"){
+    g.fillStyle="#B4553C"; g.fillRect(0,0,128,128);
+    g.strokeStyle="#8E3F2C"; g.lineWidth=3;
+    for (var y=0;y<128;y+=16){ g.beginPath(); g.moveTo(0,y); g.lineTo(128,y); g.stroke();
+      var off=((y/16)%2)?16:0;
+      for (var x=off;x<128;x+=32){ g.beginPath(); g.moveTo(x,y); g.lineTo(x,y+16); g.stroke(); } }
+  } else if (kind==="wood"){
+    g.fillStyle="#9A6A3F"; g.fillRect(0,0,128,128);
+    for (var i=0;i<60;i++){ g.strokeStyle="rgba(80,52,26,"+(0.06+Math.random()*0.12)+")";
+      g.lineWidth=1+Math.random()*2; var yy=Math.random()*128;
+      g.beginPath(); g.moveTo(0,yy); g.bezierCurveTo(64,yy+8,96,yy-8,128,yy); g.stroke(); }
+  }
+  var t = new T.CanvasTexture(cv); t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.colorSpace = T.SRGBColorSpace; t.repeat.set(2,2); texC[kind] = t; return t;
+}
+function mat(mk, color){
+  var cfg = MAT[mk] || MAT.matte;
+  var m = new T.MeshStandardMaterial({color:new T.Color(color===undefined?0xC9D3E2:color),
+    roughness:cfg.r, metalness:cfg.m, map: cfg.tex?texOf(cfg.tex):null});
+  if (cfg.op){ m.transparent = true; m.opacity = cfg.op; }
+  if (cfg.em){ m.emissive = new T.Color(color||0x66AAFF); m.emissiveIntensity = .55; }
+  return m;
+}
+
+/* ---------- 类型（和编辑器对齐） ---------- */
+var TY = {
+  ground:{g:1}, grass:{g:1}, road:{g:1}, water:{g:1},
+  box:{g:1}, cuboid:{g:1}, cyl:{g:1}, sphere:{g:1}, cone:{g:1}, torus:{g:1}, tube:{g:1},
+  building:{g:1}, glass:{g:1}, tower:{g:1}, roof:{g:1}, door:{g:1}, sign:{g:1}, crate:{g:1},
+  tree:{g:1}, bush:{g:1}, hill:{g:1}, fence:{g:1}, bench:{g:1}, lamp:{g:1}, car:{g:1},
+  wall:{g:1}, step:{g:1}, bridge:{g:1}, target:{g:1}, trigger:{g:1}, lightP:{g:1}, model:{g:1}
+};
+
+function build(it){
+  var m = mat(it.mat || "matte", it.color);
+  var s = it.size || [1,1,1];
+  var o;
+  switch(it.type){
+    case "ground": case "grass": case "road": case "water":
+      o = new T.Mesh(new T.BoxGeometry(1,1,1), m); break;
+    case "box": case "cuboid": case "wall": case "crate":
+      o = new T.Mesh(new T.BoxGeometry(1,1,1), m); break;
+    case "cyl": o = new T.Mesh(new T.CylinderGeometry(.5,.5,1,20), m); break;
+    case "sphere": o = new T.Mesh(new T.SphereGeometry(.5,20,14), m); break;
+    case "cone": o = new T.Mesh(new T.ConeGeometry(.5,1,18), m); break;
+    case "torus": o = new T.Mesh(new T.TorusGeometry(.42,.14,12,28), m); break;
+    case "tube": o = new T.Mesh(new T.CylinderGeometry(.25,.25,2,14,1,true), m); break;
+    case "building": case "glass": o = new T.Mesh(new T.BoxGeometry(1,1,1), m); break;
+    case "tower": o = new T.Mesh(new T.CylinderGeometry(.42,.55,1,16), m); break;
+    case "roof": o = new T.Mesh(new T.ConeGeometry(.5,1,4), m); break;
+    case "door": o = new T.Mesh(new T.BoxGeometry(1,1,1), m); break;
+    case "sign": o = new T.Mesh(new T.BoxGeometry(1,1,.1), m); break;
+    case "bush": o = new T.Mesh(new T.SphereGeometry(.5,12,10), m); break;
+    case "hill": o = new T.Mesh(new T.SphereGeometry(.5,16,10), m); break;
+    case "fence": o = new T.Mesh(new T.BoxGeometry(1,1,1), m); break;
+    case "tree": {
+      o = new T.Group();
+      var tr = new T.Mesh(new T.CylinderGeometry(.09,.13,1.6,8), mat("wood",0x6B4A2F));
+      tr.position.y = .8; tr.castShadow = true; o.add(tr);
+      var cr = new T.Mesh(new T.SphereGeometry(.95,14,12), mat("matte",0x3E8B3E));
+      cr.position.y = 2.1; cr.scale.set(1,.85,1); cr.castShadow = true; o.add(cr);
+      o.scale.set(s[0]/1.9, s[1]/3.0, s[2]/1.9);
+      o.position.set(it.x||0,it.y||0,it.z||0);
+      return finish(o,it);
+    }
+    case "lamp": {
+      o = new T.Group();
+      var pole = new T.Mesh(new T.CylinderGeometry(.05,.08,3.2,8), mat("metal",0x2B3442));
+      pole.position.y = 1.6; pole.castShadow = true; o.add(pole);
+      var hd = new T.Mesh(new T.SphereGeometry(.16,12,10), mat("glow",0xFFE9A8));
+      hd.position.y = 3.3; o.add(hd);
+      var pl = new T.PointLight(0xFFE0A0, it.on===false?0:1.4, 9, 2); pl.position.y = 3.3; o.add(pl);
+      o.scale.set(s[0]/.36, s[1]/3.5, s[2]/.36);
+      o.position.set(it.x||0,it.y||0,it.z||0);
+      return finish(o,it);
+    }
+    case "bench": {
+      o = new T.Group();
+      var seat = new T.Mesh(new T.BoxGeometry(1.8,.1,.5), mat("wood",0x9A6A3F));
+      seat.position.y = .45; seat.castShadow = true; o.add(seat);
+      var bk = new T.Mesh(new T.BoxGeometry(1.8,.4,.08), mat("wood",0x9A6A3F));
+      bk.position.set(0,.7,-.2); o.add(bk);
+      o.scale.set(s[0]/1.8, s[1]/.9, s[2]/.5);
+      o.position.set(it.x||0,it.y||0,it.z||0);
+      return finish(o,it);
+    }
+    case "car": {
+      o = new T.Group();
+      var body = new T.Mesh(new T.BoxGeometry(1.8,.55,3.6), m);
+      body.position.y = .42; body.castShadow = true; o.add(body);
+      var cab = new T.Mesh(new T.BoxGeometry(1.5,.45,1.7), mat("glass",0xBBE5FF));
+      cab.position.set(0,.86,-.1); o.add(cab);
+      [[-.75,1.1],[.75,1.1],[-.75,-1.1],[.75,-1.1]].forEach(function(p){
+        var w = new T.Mesh(new T.CylinderGeometry(.26,.26,.18,12), mat("matte",0x1A1F27));
+        w.rotation.z = Math.PI/2; w.position.set(p[0],.22,p[1]); o.add(w);
+      });
+      o.scale.set(s[0]/1.8, s[1]/1.2, s[2]/3.6);
+      o.position.set(it.x||0,it.y||0,it.z||0);
+      return finish(o,it);
+    }
+    case "step": {
+      o = new T.Group();
+      for (var i=0;i<3;i++){
+        var st = new T.Mesh(new T.BoxGeometry(2,.17,1-i*.25), m);
+        st.position.y = .085+i*.17; st.castShadow = true; o.add(st);
+      }
+      o.scale.set(s[0]/2, s[1]/.5, s[2]/1);
+      o.position.set(it.x||0,it.y||0,it.z||0);
+      return finish(o,it);
+    }
+    case "bridge": {
+      o = new T.Group();
+      var dk = new T.Mesh(new T.BoxGeometry(4,.2,2), m); dk.position.y=.5; o.add(dk);
+      [-1.9,1.9].forEach(function(x){ var r = new T.Mesh(new T.BoxGeometry(.12,.5,2), m); r.position.set(x,.25,0); o.add(r); });
+      o.scale.set(s[0]/4, s[1]/.6, s[2]/2);
+      o.position.set(it.x||0,it.y||0,it.z||0);
+      return finish(o,it);
+    }
+    case "target": {
+      o = new T.Group();
+      var bgm = new T.Mesh(new T.CylinderGeometry(.55,.55,.06,26), mat("matte",0xFFFFFF));
+      bgm.rotation.x = Math.PI/2; bgm.position.y = .8; o.add(bgm);
+      [[.42,0xFF5B5B],[.3,0xFFFFFF],[.18,0xFF5B5B],[.07,0xFFFFFF]].forEach(function(r,i){
+        var dd = new T.Mesh(new T.CircleGeometry(r[0],24), mat("matte",r[1]));
+        dd.position.set(0,.8,.035+i*.002); o.add(dd);
+      });
+      var stand = new T.Mesh(new T.CylinderGeometry(.04,.04,.8,8), mat("metal",0x555C68));
+      stand.position.y = .4; o.add(stand);
+      o.scale.set(s[0]/1.1, s[1]/1.6, s[2]/.1);
+      o.position.set(it.x||0,it.y||0,it.z||0);
+      return finish(o,it);
+    }
+    case "trigger":
+      o = new T.Mesh(new T.BoxGeometry(1,1,1), new T.MeshBasicMaterial({visible:false}));
+      break;
+    case "lightP": {
+      o = new T.Group();
+      var sp = new T.Mesh(new T.SphereGeometry(.12,10,8), mat("glow",0xFFD75E)); o.add(sp);
+      var l = new T.PointLight(0xFFE0A0, 1.5, 10, 2); o.add(l);
+      o.position.set(it.x||0,it.y||0,it.z||0);
+      return finish(o,it);
+    }
+    default:
+      o = new T.Mesh(new T.BoxGeometry(1,1,1), m);
+  }
+  o.scale.set(s[0], s[1], s[2]);
+  o.position.set(it.x||0, (it.y||0) + s[1]/2, it.z||0);
+  return finish(o,it);
+}
+function finish(o, it){
+  o.rotation.y = (it.ry||0)*Math.PI/180;
+  o.traverse(function(c){ if (c.isMesh){ c.castShadow = true; c.receiveShadow = true; } });
+  o.userData.id = it.id; o.userData.type = it.type;
+  return o;
+}
+
+/* 模型：只支持随场景一起带进来的 GLB 顶点（data 为 base64） */
+function buildModel(it, cb){
+  var a = (SCENE.assets||{})[it.asset];
+  if (!a || !a.glb){ cb(null); return; }
+  try{
+    var bin = atob(a.glb), buf = new ArrayBuffer(bin.length), u8 = new Uint8Array(buf);
+    for (var i=0;i<bin.length;i++) u8[i] = bin.charCodeAt(i);
+    var dv = new DataView(buf);
+    if (dv.getUint32(0,true) !== 0x46546C67){ cb(null); return; }
+    var off = 12, js = null, bn = null;
+    while (off < buf.byteLength){
+      var len = dv.getUint32(off,true), type = dv.getUint32(off+4,true);
+      var ch = new Uint8Array(buf, off+8, len);
+      if (type === 0x4E4F534A) js = JSON.parse(new TextDecoder().decode(ch));
+      if (type === 0x004E4942) bn = ch;
+      off += 8 + len + (len%4?4-len%4:0);
+    }
+    var accs = js.accessors, bvs = js.bufferViews, geos = [];
+    (js.meshes||[]).forEach(function(m){
+      (m.primitives||[]).forEach(function(pr){
+        var g = new T.BufferGeometry();
+        function at(name, idx){
+          var acc = accs[idx], bv = bvs[acc.bufferView];
+          var n = {VEC3:3,VEC2:2,VEC4:4,SCALAR:1}[acc.type]||3;
+          var start = (bv.byteOffset||0)+(acc.byteOffset||0);
+          var arr = new Float32Array(bn.buffer, bn.byteOffset+start, acc.count*n);
+          g.setAttribute(name, new T.BufferAttribute(new Float32Array(arr), n));
+        }
+        if (pr.attributes.POSITION !== undefined) at("position", pr.attributes.POSITION);
+        if (pr.attributes.NORMAL !== undefined) at("normal", pr.attributes.NORMAL);
+        if (pr.attributes.TEXCOORD_0 !== undefined) at("uv", pr.attributes.TEXCOORD_0);
+        if (!g.attributes.normal) g.computeVertexNormals();
+        geos.push(g);
+      });
+    });
+    var g0 = geos[0];
+    var mm = new T.Mesh(g0, mat("matte", it.color === undefined ? 0xCFD6E2 : it.color));
+    mm.scale.set(it.size[0], it.size[1], it.size[2]);
+    mm.position.set(it.x||0, (it.y||0)+it.size[1]/2, it.z||0);
+    cb(finish(mm, it));
+  }catch(e){ cb(null); }
+}
+
+/* ---------- 装配 ---------- */
+var items = SCENE.items || [];
+var solids = [], targets = [], triggers = [], phys = [], meshes = {};
+var root = new T.Group(); scene.add(root);
+items.forEach(function(it){
+  if (it.type === "model"){
+    buildModel(it, function(o){ if (o){ root.add(o); meshes[it.id] = o; } });
+    if (it.solid !== false) solids.push(it);
+    return;
+  }
+  var o = build(it); root.add(o); meshes[it.id] = o;
+  if (it.type === "target") targets.push(it);
+  if (it.type === "trigger") triggers.push(it);
+  if (it.solid !== false && it.type !== "trigger" && it.type !== "target") solids.push(it);
+  if (it.phys) phys.push(it);
+});
+
+/* ---------- 物理 ---------- */
+var world = null, pbs = [];
+if (window.CANNON && phys.length){
+  world = new CANNON.World();
+  world.gravity.set(0,-9.8,0);
+  world.broadphase = new CANNON.NaiveBroadphase();
+  var gb = new CANNON.Body({mass:0, shape:new CANNON.Plane()});
+  gb.quaternion.setFromAxisAngle(new CANNON.Vec3(1,0,0), -Math.PI/2);
+  world.addBody(gb);
+  phys.forEach(function(it){
+    var s = it.size || [1,1,1];
+    var b = new CANNON.Body({mass:6, shape:new CANNON.Box(new CANNON.Vec3(s[0]/2,s[1]/2,s[2]/2))});
+    b.position.set(it.x||0,(it.y||0)+s[1]/2,it.z||0);
+    world.addBody(b); pbs.push({b:b, m:meshes[it.id]});
+  });
+}
+
+/* ---------- 视角 ---------- */
+var orbit = {a:Math.PI*.75, y:16, r:30, tx:0, ty:1.5, tz:0};
+function applyOrbit(){
+  cam.position.set(orbit.tx + Math.cos(orbit.a)*orbit.r, orbit.y,
+                   orbit.tz + Math.sin(orbit.a)*orbit.r);
+  cam.lookAt(orbit.tx, orbit.ty, orbit.tz);
+}
+function resize(){
+  renderer.setSize(innerWidth, innerHeight, false);
+  cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix();
+}
+window.addEventListener("resize", resize); resize();
+applyOrbit();
+
+/* ---------- 交互 ---------- */
+var view = "orbit";
+var dragging = null, pinch = 0;
+canvas.addEventListener("pointerdown", function(e){
+  dragging = {x:e.clientX, y:e.clientY};
+  if (view === "walk") look = {x:e.clientX, y:e.clientY, id:e.pointerId};
+});
+var look = null;
+canvas.addEventListener("pointermove", function(e){
+  if (view === "walk" && look && look.id === e.pointerId){
+    var dx = e.clientX - look.x, dy = e.clientY - look.y;
+    look.x = e.clientX; look.y = e.clientY;
+    P.yaw -= dx*.004; P.pitch = Math.max(-1.2, Math.min(1, P.pitch - dy*.004));
+    return;
+  }
+  if (!dragging) return;
+  var dx2 = e.clientX - dragging.x, dy2 = e.clientY - dragging.y;
+  dragging.x = e.clientX; dragging.y = e.clientY;
+  orbit.a -= dx2*.006;
+  orbit.y = Math.max(2, Math.min(70, orbit.y + dy2*.06));
+  applyOrbit();
+});
+canvas.addEventListener("pointerup", function(){ dragging = null; look = null; });
+canvas.addEventListener("wheel", function(e){
+  orbit.r = Math.max(4, Math.min(140, orbit.r + e.deltaY*.03));
+  applyOrbit();
+}, {passive:true});
+canvas.addEventListener("touchmove", function(e){
+  if (e.touches.length === 2){
+    var a = e.touches[0], b = e.touches[1];
+    var dd = Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY);
+    if (pinch) { orbit.r = Math.max(4, Math.min(140, orbit.r + (pinch-dd)*.12)); applyOrbit(); }
+    pinch = dd;
+  }
+}, {passive:true});
+canvas.addEventListener("touchend", function(){ pinch = 0; });
+
+/* ---------- 第一人称 ---------- */
+var P = {x:0, z:8, y:0, vy:0, yaw:Math.PI, pitch:-.06, r:.36};
+var vel = {x:0, z:0}, smoothYaw = P.yaw, bob = 0;
+var keys = {}, joy = {x:0,y:0}, score = 0, hits = 0, fired = {};
+var stick = document.getElementById("stick"), knob = stick.querySelector("i");
+var fireBtn = document.getElementById("fire"), touch = ("ontouchstart" in window);
+if (touch){ stick.style.display = "block"; fireBtn.style.display = "flex"; }
+
+var sid = null;
+stick.addEventListener("pointerdown", function(e){ sid = e.pointerId; stick.setPointerCapture(e.pointerId); });
+stick.addEventListener("pointermove", function(e){
+  if (sid !== e.pointerId) return;
+  var r = stick.getBoundingClientRect();
+  var dx = (e.clientX - r.left - r.width/2)/(r.width/2);
+  var dy = (e.clientY - r.top - r.height/2)/(r.height/2);
+  var l = Math.hypot(dx,dy); if (l > 1){ dx/=l; dy/=l; }
+  joy.x = dx; joy.y = dy;
+  knob.style.transform = "translate("+(dx*26)+"px,"+(dy*26)+"px)";
+});
+function send(e){ if (sid === e.pointerId){ sid = null; joy.x = joy.y = 0; knob.style.transform = ""; } }
+stick.addEventListener("pointerup", send); stick.addEventListener("pointercancel", send);
+
+document.addEventListener("keydown", function(e){
+  keys[e.code] = true;
+  if (e.code === "Space" && view === "walk") shoot();
+  if (e.code === "KeyR" && view === "walk"){ P.x = 0; P.z = 8; P.y = 0; P.vy = 0; vel.x = vel.z = 0; P.yaw = Math.PI; smoothYaw = P.yaw; }
+});
+document.addEventListener("keyup", function(e){ keys[e.code] = false; });
+
+function beep(f, dur, type){
+  try{
+    var AC = window.AudioContext||window.webkitAudioContext;
+    P.ac = P.ac || new AC();
+    var ac = P.ac, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type||"sine"; o.frequency.value = f; g.gain.value = .06;
+    o.connect(g); g.connect(ac.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + dur);
+    o.stop(ac.currentTime + dur + .02);
+  }catch(e){}
+}
+
+var rc = new T.Raycaster();
+function shoot(){
+  rc.setFromCamera(new T.Vector2(0,0), cam);
+  var hitTargets = targets.map(function(t){ return meshes[t.id]; }).filter(Boolean);
+  var h = rc.intersectObjects(hitTargets, true);
+  if (h.length){
+    hits++; score += 10; beep(660,.09,"square");
+    document.getElementById("score").textContent = score;
+    document.getElementById("cnt").textContent = "命中 " + hits;
+    var mk = document.getElementById("hit"); mk.style.opacity = 1;
+    setTimeout(function(){ mk.style.opacity = 0; }, 140);
+    var tg = h[0].object; while (tg && !tg.userData.id) tg = tg.parent;
+    if (tg){
+      tg.visible = false;
+      setTimeout(function(){ if (tg) tg.visible = true; }, 2600);
+    }
+  } else beep(240,.05,"sine");
+}
+fireBtn.addEventListener("click", shoot);
+
+function groundY(x, z){
+  var y = 0;
+  items.forEach(function(it){
+    if (it.type !== "ground" && it.type !== "grass" && it.type !== "road") return;
+    var s = it.size || [1,1,1];
+    if (Math.abs(x-(it.x||0)) <= s[0]/2 && Math.abs(z-(it.z||0)) <= s[2]/2)
+      y = Math.max(y, (it.y||0)+s[1]);
+  });
+  return y;
+}
+function collide(nx, nz){
+  solids.forEach(function(it){
+    if (it.type === "ground" || it.type === "grass" || it.type === "road" || it.type === "water") return;
+    if (it.phys) return;
+    var s = it.size || [1,1,1];
+    var hx = s[0]/2 + P.r, hz = s[2]/2 + P.r;
+    var cy = (it.y||0)+s[1]/2;
+    if (P.y + 1.4 < (it.y||0) || P.y + .1 > (it.y||0)+s[1]) return;
+    var dx = nx-(it.x||0), dz = nz-(it.z||0);
+    if (Math.abs(dx) < hx && Math.abs(dz) < hz){
+      var ox = hx - Math.abs(dx), oz = hz - Math.abs(dz);
+      if (ox < oz) nx = (it.x||0) + (dx>0?hx:-hx);
+      else nz = (it.z||0) + (dz>0?hz:-hz);
+    }
+  });
+  return [nx,nz];
+}
+function runAction(a){
+  var t = items.filter(function(i){ return i.id === a.target; })[0];
+  var o = meshes[a.target];
+  if (a.act === "score"){ score += 10; document.getElementById("score").textContent = score; beep(880,.1,"square"); return; }
+  if (a.act === "sound"){ beep(520,.16,"triangle"); return; }
+  if (!t || !o) return;
+  if (a.act === "show"){ o.visible = !o.visible; beep(430,.08); }
+  if (a.act === "light"){ o.traverse(function(c){ if (c.isLight) c.visible = !c.visible; }); beep(500,.08); }
+  if (a.act === "move"){ o.position.y += 1.2; setTimeout(function(){ o.position.y -= 1.2; }, 900); beep(300,.12); }
+}
+
+/* ---------- 按钮 ---------- */
+document.getElementById("bWalk").onclick = function(){ setView("walk"); };
+document.getElementById("bView").onclick = function(){ setView("orbit"); };
+function setView(v){
+  view = v;
+  var walking = v === "walk";
+  document.getElementById("hud").style.display = walking ? "flex" : "none";
+  document.getElementById("cross").style.display = walking ? "block" : "none";
+  stick.style.display = (walking && touch) ? "block" : "none";
+  fireBtn.style.display = (walking && touch) ? "flex" : "none";
+  document.getElementById("bWalk").style.opacity = walking ? .5 : 1;
+  document.getElementById("bView").style.opacity = walking ? 1 : .5;
+  document.getElementById("tip").textContent = walking
+    ? "拖动转视角 · 摇杆/方向键走 · 空格或开火打靶"
+    : "拖动转视角，滚轮/双指缩放";
+  if (!walking) applyOrbit();
+}
+
+/* ---------- 主循环 ---------- */
+var clock = new T.Clock();
+function tick(){
+  requestAnimationFrame(tick);
+  var dt = Math.min(clock.getDelta(), .05);
+  if (world){
+    world.step(1/60, dt, 3);
+    pbs.forEach(function(p){ var q = p.b.position;
+      p.m.position.set(q.x,q.y,q.z);
+      p.m.quaternion.set(p.b.quaternion.x,p.b.quaternion.y,p.b.quaternion.z,p.b.quaternion.w);
+    });
+  }
+  if (view === "walk"){
+    var speed = keys.ShiftLeft?6.4:4;
+    var mx = 0, mz = 0;
+    if (keys.KeyW||keys.ArrowUp) mz -= 1;
+    if (keys.KeyS||keys.ArrowDown) mz += 1;
+    if (keys.KeyA||keys.ArrowLeft) mx -= 1;
+    if (keys.KeyD||keys.ArrowRight) mx += 1;
+    mx += joy.x; mz += joy.y;
+    var l = Math.hypot(mx,mz); if (l > 1){ mx/=l; mz/=l; }
+    if (l < 0.12){ mx = 0; mz = 0; }
+    var sn = Math.sin(P.yaw), cs = Math.cos(P.yaw);
+    var wx = mx*cs - mz*sn, wz = mx*sn + mz*cs;
+    var k = Math.min(1, 10*dt);
+    vel.x += (wx*speed - vel.x)*k;
+    vel.z += (wz*speed - vel.z)*k;
+    var c = collide(P.x + vel.x*dt, P.z + vel.z*dt);
+    P.x = c[0]; P.z = c[1];
+    var gy = groundY(P.x, P.z);
+    P.vy -= 9.8*dt; P.y += P.vy*dt;
+    if (P.y < gy){ P.y = gy; P.vy = 0; }
+    triggers.forEach(function(tr){
+      var s = tr.size || [4,3,4];
+      var inside = Math.abs(P.x-(tr.x||0)) < s[0]/2 && Math.abs(P.z-(tr.z||0)) < s[2]/2;
+      if (inside && !fired[tr.id]){ fired[tr.id] = true; (tr.ev||[]).forEach(runAction); }
+      if (!inside) fired[tr.id] = false;
+    });
+    smoothYaw += (P.yaw - smoothYaw) * Math.min(1, 16*dt);
+    var spd2 = Math.hypot(vel.x, vel.z);
+    bob += dt * spd2 * 2.4;
+    var bobY = Math.sin(bob) * 0.032 * Math.min(1, spd2/3.2);
+    cam.position.set(P.x, P.y + 1.62 + bobY, P.z);
+    var dir = new T.Vector3(Math.sin(smoothYaw)*Math.cos(P.pitch), Math.sin(P.pitch), Math.cos(smoothYaw)*Math.cos(P.pitch));
+    cam.lookAt(cam.position.clone().add(dir));
+  }
+  renderer.render(scene, cam);
+}
+tick();
+setTimeout(function(){ document.getElementById("load").style.display = "none"; }, 350);
+})();
+</script>
+</body>
+</html>
