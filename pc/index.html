@@ -1,68 +1,15 @@
-<!DOCTYPE html>
-<html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>cosine 电脑 · 下载</title>
-<style>
-:root{--a:#0078d4}
-*{box-sizing:border-box}
-body{margin:0;font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:#0a1a2f;color:#eaf2ff;min-height:100vh}
-.bg{position:fixed;inset:0;background:radial-gradient(120% 90% at 70% 20%,#1c5fa8,#06111f 70%);z-index:-1}
-.wrap{max-width:860px;margin:0 auto;padding:38px 20px 60px}
-.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
-.logo{display:grid;grid-template-columns:1fr 1fr;gap:4px;transform:perspective(300px) rotateY(-10deg)}
-.logo i{width:22px;height:22px;background:#0078d4}.logo i:nth-child(2){background:#2f9dff}.logo i:nth-child(3){background:#005a9e}.logo i:nth-child(4){background:#4cc2ff}
-h1{font-size:24px;margin:0}
-.tag{font-size:12px;color:#8fb3d9;margin-top:4px}
-.card{background:rgba(20,30,48,.82);border:1px solid #2b456b;padding:22px;margin-top:16px}
-.row{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid #22304a;font-size:13px}
-.row span{color:#93a9c4}
-.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-a.btn{background:#0078d4;color:#fff;text-decoration:none;padding:10px 18px;font-size:13px}
-a.btn.ghost{background:transparent;border:1px solid #3a5a83;color:#cfe1f5}
-a.btn:hover{filter:brightness(1.1)}
-.note{font-size:12px;color:#9fb6cf;line-height:1.8;margin-top:14px}
-.live{display:flex;align-items:center;gap:8px;font-size:12px;color:#7fd7a0;margin-top:16px}
-.dot{width:8px;height:8px;border-radius:50%;background:#33d17a;animation:p 1.4s infinite}
-@keyframes p{50%{opacity:.35}}
-.tip{font-size:11px;color:#6f88a6;margin-top:8px}
-</style></head>
-<body><div class="bg"></div>
-<div class="wrap">
-  <div class="top"><div class="logo"><i></i><i></i><i></i><i></i></div><div><h1>cosine 电脑</h1><div class="tag">Windows 10 外观 · 安卓 APK · 全屏横屏</div></div></div>
-
-  <div class="card">
-    <div class="row"><span>最新版本</span><b id="v">读取中…</b></div>
-    <div class="row"><span>构建时间</span><b id="b">—</b></div>
-    <div class="row"><span>安装包大小</span><b id="s">—</b></div>
-    <div class="row"><span>更新说明</span><b id="n" style="text-align:right;max-width:60%">—</b></div>
-    <div class="btns">
-      <a class="btn" id="apk" href="cosine-pc-1.1.apk">下载 APK</a>
-      <a class="btn ghost" id="html" href="cosine-Windows10.html">下载网页版 HTML</a>
-      <a class="btn ghost" href="/cosine/">返回 cosine</a>
-    </div>
-    <div class="live"><span class="dot"></span><span id="live">每分钟自动检查更新</span></div>
-    <div class="tip" id="tip">上次检查：--</div>
-    <div class="note">这台电脑能做的事：此电脑选文件（弹安卓选择器）、图片查看、视频播放、画图、计算器、记事本、任务管理器、RTX 5090 面板、设置 12 个分区、控制面板，外加 <b>210 条安全法规</b>、<b>娱乐与生活</b>、<b>使用说明</b> 三个页面。<br>
-    导入的 EXE 会走安装向导、登记到桌面和应用列表，但安卓跑不了 Windows 程序，打开会直接说明原因。</div>
-  </div>
-</div>
-<script>
-var shown=null;
-function refresh(){
-  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
-    document.getElementById('v').textContent=d.version+'（'+d.name+'）';
-    document.getElementById('b').textContent=d.build;
-    document.getElementById('s').textContent=d.size;
-    document.getElementById('n').textContent=d.note;
-    document.getElementById('apk').href=d.apk;
-    document.getElementById('html').href=d.html;
-    document.getElementById('tip').textContent='上次检查：'+new Date().toLocaleTimeString('zh-CN');
-    if(shown&&shown!==d.version){document.getElementById('live').textContent='发现新版本 '+d.version+'，已更新本页'};
-    shown=d.version;
-  }).catch(function(){
-    document.getElementById('tip').textContent='上次检查：'+new Date().toLocaleTimeString('zh-CN')+'（离线，稍后自动重试）';
-  });
-}
-refresh();setInterval(refresh,60000);
-</script>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cosine 1.50.0 下载</title>
+<style>body{margin:0;background:#0f1620;color:#e8edf5;font-family:-apple-system,"Noto Sans CJK SC",sans-serif;padding:26px 16px 60px}
+h1{font-size:22px;margin:0 0 6px}p.s{font-size:12px;color:#8a97ab;margin:0 0 18px}
+ul{list-style:none;padding:0;margin:0}li{background:#16202d;border:1px solid #22303f;border-radius:12px;padding:12px 14px;margin-bottom:9px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+li b{font-size:14px}li span{font-size:11px;color:#7c8aa0}li i{font-style:normal;font-size:11px;color:#9aa7bb;flex:1 1 100%}
+li a{font-size:12px;color:#0f1620;background:#4c8dff;border-radius:7px;padding:5px 10px;text-decoration:none;font-weight:700;margin-left:auto}
+.dl{background:#16202d;border:1px solid #22303f;border-radius:12px;padding:14px;margin-top:16px;font-size:12px;line-height:1.7;color:#9aa7bb}
+.dl a{color:#8fc7ff}</style></head><body>
+<h1>cosine 1.50.0 · 十四个版本</h1>
+<p class="s">versionCode 70 / 2026-12-29 / 包名各不相同，可同时装 / 同一套证书可覆盖升级</p>
+<ul><li><b>安卓版（原始版）</b><span>top.cosine.editor</span><i>功能全开 · 默认推荐</i><a href="https://aka.doubaocdn.com/s/6dyiJUedS0">下载 APK</a></li><li><b>优化版</b><span>top.cosine.editor.opt</span><i>只留编辑/预览/保存/打包</i><a href="https://aka.doubaocdn.com/s/0s9tVf8e3G">下载 APK</a></li><li><b>高难版</b><span>top.cosine.editor.hard</span><i>语音圆钮/ADB/无障碍/代码助手</i><a href="https://aka.doubaocdn.com/s/0WiUiPXVH1">下载 APK</a></li><li><b>WIFI 版</b><span>top.cosine.editor.wifi</span><i>编程全在，另加网络与蓝牙</i><a href="https://aka.doubaocdn.com/s/r6zUZDUUo5">下载 APK</a></li><li><b>全面版</b><span>top.cosine.editor.full</span><i>一个包装七版</i><a href="https://aka.doubaocdn.com/s/zEdwv1Nf7V">下载 APK</a></li><li><b>专业版</b><span>top.cosine.editor.pro</span><i>密码箱/人脸/引擎/终端</i><a href="https://aka.doubaocdn.com/s/nY5noPpUAS">下载 APK</a></li><li><b>商店精简版</b><span>top.cosine.editor.store</span><i>低风险上架版</i><a href="https://aka.doubaocdn.com/s/ZmzkHVopks">下载 APK</a></li><li><b>增强版</b><span>top.cosine.editor.plus</span><i>所有入口全开</i><a href="https://aka.doubaocdn.com/s/JxK0Y3IiKo">下载 APK</a></li><li><b>安全中心版</b><span>top.cosine.editor.sec</span><i>首屏安全中心 + AI 离线包</i><a href="https://aka.doubaocdn.com/s/uUxDOHTQav">下载 APK</a></li><li><b>团队版</b><span>top.cosine.editor.team</span><i>首屏团队中心，连 GitHub</i><a href="https://aka.doubaocdn.com/s/PQdoan441e">下载 APK</a></li><li><b>多样式版</b><span>top.cosine.editor.style</span><i>六种屏幕形态</i><a href="https://aka.doubaocdn.com/s/euvCqmPchH">下载 APK</a></li><li><b>64位笔记本电脑</b><span>top.cosine.editor.laptop</span><i>笔记本形态 Win10 桌面</i><a href="https://aka.doubaocdn.com/s/G3tgIpw8tK">下载 APK</a></li><li><b>32位智能电脑</b><span>top.cosine.editor.smart</span><i>一体机形态，老设备能跑</i><a href="https://aka.doubaocdn.com/s/wjsfsVzDl9">下载 APK</a></li><li><b>建模工具版</b><span>top.cosine.editor.model</span><i>Christian 建模</i><a href="https://aka.doubaocdn.com/s/gDxUrhNXsr">下载 APK</a></li></ul>
+<div class="dl">完整包与合集：见打印图二维码或群文件。
+<br>AI 离线包：<a href="ai-pack.zip">ai-pack.zip</a>　系统文件包：<a href="sys-pack.zip">sys-pack.zip</a>
+<br>仓库：github.com/1118xy/cosine</div>
 </body></html>
