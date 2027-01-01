@@ -5,62 +5,50 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Cosine 工具箱</title>
 <style>
-:root{--pp:#7B4BFF;--pp2:#F1EDFF;--line:#E6E2F2;--ok:#1B9E6B;
- --ink:#2C2540;--ink2:#6E6788;--ink3:#A9A3BC;--card:#FFFFFF;--bgc:#FFFFFF;
- --r:12px;--fs:13px;--spd:1}
+:root{--pp:#7B4BFF;--pp2:#F1EDFF;--line:#E6E2F2;--ok:#1B9E6B;--ink:#2C2540;--ink2:#6E6788;--ink3:#A9A3BC;--card:#FFFFFF;--r:12px;--fs:13px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:var(--bgc);color:var(--ink);font-family:-apple-system,"Noto Sans CJK SC","PingFang SC",sans-serif}
+html,body{margin:0;min-height:100%;overflow-x:hidden;background:#fff;color:var(--ink);font-family:-apple-system,"Noto Sans CJK SC","PingFang SC",sans-serif}
 body.dark{--ink:#EDEAF6;--ink2:#B7B1CB;--ink3:#8B85A3;--line:#332D48;--card:#1C1930;--pp2:#2A2244}
-#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
-.wrap{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column}
-/* 顶栏 */
+#bgimg,#bgvid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;z-index:0;display:none;background:#fff}
+#ov{position:fixed;inset:0;z-index:0;pointer-events:none;background:#fff;opacity:0}
+#laser{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+#laser i{position:absolute;top:-30%;height:170%;width:70px;background:linear-gradient(90deg,transparent,rgba(123,75,255,.35),rgba(200,180,255,.15),transparent);transform:rotate(18deg);filter:blur(7px);opacity:.4;animation:lz 7s linear infinite}
+#laser i:nth-child(2){width:44px;animation-duration:11s;animation-delay:-3s;opacity:.28}
+#laser i:nth-child(3){width:100px;animation-duration:9s;animation-delay:-6s;opacity:.2}
+@keyframes lz{0%{left:-25%}100%{left:125%}}
+.wrap{position:relative;z-index:2;display:flex;flex-direction:column;min-height:100%}
 .hd{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;overflow-x:auto}
 .hd .lg{width:30px;height:30px;border-radius:9px;flex:none;background:var(--pp2);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--pp);overflow:hidden}
 .hd .lg img{width:100%;height:100%;object-fit:cover}
 .hd .tt{font-size:16px;font-weight:900;white-space:nowrap}
-.hd b,.hbar b,.chipx,.chip{font-size:11.5px;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 10px;white-space:nowrap;font-family:inherit}
-.hd b:active,.hbar b:active{background:var(--pp2);border-color:#C9BDFF}
-/* 横向行：边缘渐隐 + 划痕动画 + 进度 */
+.hd b,.hbar b,.chipx{font-size:11.5px;font-weight:700;border-radius:20px;padding:6px 10px;white-space:nowrap;font-family:inherit}
+.hd b{color:var(--ink);background:rgba(255,255,255,.55);border:1px solid var(--line)}
 .hwrap{position:relative;overflow:hidden}
 .hwrap:before,.hwrap:after{content:"";position:absolute;top:0;bottom:0;width:22px;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s}
-.hwrap:before{left:0;background:linear-gradient(90deg,var(--bgc),transparent)}
-.hwrap:after{right:0;background:linear-gradient(270deg,var(--bgc),transparent)}
-.hwrap.l .lm:before,.hwrap.r .lm:after{opacity:1}
-.hbar{display:flex;gap:6px;padding:6px 12px;overflow-x:auto;scroll-behavior:smooth;position:relative}
+.hwrap:before{left:0;background:linear-gradient(90deg,#fff,transparent)}
+.hwrap:after{right:0;background:linear-gradient(270deg,#fff,transparent)}
+.hwrap.l:before,.hwrap.r:after{opacity:.9}
+.hbar{display:flex;gap:6px;padding:6px 12px;overflow-x:auto;scroll-behavior:smooth}
 .hbar::-webkit-scrollbar{height:0}
-.hbar b{transition:transform .18s,box-shadow .18s}
-.hbar b.hit{transform:translateY(-1px) scale(.97)}
+.hbar b{color:#2C2540;background:rgba(255,255,255,.36);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);border:1px solid rgba(255,255,255,.78);box-shadow:0 2px 10px rgba(60,40,120,.06);transition:transform .16s,box-shadow .16s}
+.hbar b.on{background:rgba(123,75,255,.18);border-color:rgba(123,75,255,.55);color:#5B3DF5}
+.hbar b.hit{transform:translateY(-1px) scale(.97);box-shadow:0 0 0 1px rgba(123,75,255,.5),0 0 14px rgba(123,75,255,.4)}
+body.dark .hbar b{background:rgba(28,24,44,.55);border-color:rgba(255,255,255,.16);color:#EDEAF6}
 .track{position:relative;height:2px;margin:0 14px 2px;background:var(--line);border-radius:2px;overflow:hidden}
-.track i{position:absolute;top:0;bottom:0;left:0;width:30%;border-radius:2px;background:linear-gradient(90deg,#7B4BFF,#C9B6FF,#7B4BFF);background-size:200% 100%;animation:shim 2s linear infinite}
+.track i{position:absolute;top:0;bottom:0;left:0;width:26%;border-radius:2px;background:linear-gradient(90deg,#7B4BFF,#C9B6FF,#7B4BFF);background-size:200% 100%;animation:shim 2s linear infinite}
 @keyframes shim{0%{background-position:0 0}100%{background-position:200% 0}}
 .bar3{align-items:center}
 .bar3 .lab{font-size:11.5px;font-weight:800;flex:none}
-.bar3 .box{flex:1;display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:7px 11px;min-width:104px}
+.bar3 .box{flex:1;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:20px;padding:7px 11px;min-width:100px}
 .bar3 .box input{border:0;outline:0;font-size:12px;width:100%;background:transparent;color:var(--ink)}
 .bar3 .box span,.bar3 .box i{font-size:12px;color:var(--ink3);font-style:normal}
-.hbar b.on{background:var(--pp2);border-color:#C9BDFF;color:#5B3DF5}
-/* 首页折叠列表 */
-.home{flex:1;padding:2px 12px 96px;overflow-y:auto}
-.sec{border:1px solid var(--line);border-radius:var(--r);background:var(--card);margin:8px 0;overflow:hidden;box-shadow:0 2px 8px rgba(44,37,64,.04)}
-.sech{display:flex;align-items:center;gap:8px;padding:11px 12px;cursor:pointer}
-.sech .sq{width:6px;height:18px;border-radius:3px;background:var(--pp);flex:none}
-.sech .st{font-size:var(--fs);font-weight:900}
-.sech .sc{font-size:10.5px;color:var(--ink3);background:var(--pp2);border-radius:20px;padding:2px 7px}
-.sech .cv{margin-left:auto;color:var(--ink3);font-size:13px;transition:transform .28s}
-.sec.open .cv{transform:rotate(180deg)}
-.secb{max-height:0;overflow:hidden;transition:max-height .34s ease}
-.sec.open .secb{max-height:2400px}
-.secb .in{padding:2px 10px 12px}
-.gtitle{font-size:10.5px;color:var(--ink3);margin:8px 2px 4px;font-weight:800}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
-.gi{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:9px;padding:8px 9px;background:var(--card);min-height:44px}
-.gi .n{font-size:11.5px;font-weight:800;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gi .k{width:22px;height:22px;border-radius:6px;background:var(--pp2);color:var(--pp);display:flex;align-items:center;justify-content:center;font-size:11px;flex:none;font-weight:900}
-.gi:active{background:var(--pp2)}
-/* 工程行 */
-.empty{text-align:center;padding:26px 0 4px;font-size:12.5px;color:var(--ink3)}
-.mkcenter{text-align:center;padding:10px 0 12px}
-.mkrow{border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;background:var(--card);overflow:hidden}
+.home{flex:1;padding:2px 12px 120px}
+.secrow2{display:flex;align-items:baseline;gap:8px;padding:10px 2px 6px}
+.secrow2 b{font-size:var(--fs);font-weight:900}
+.secrow2 span{font-size:10.5px;color:var(--ink3)}
+.empty{text-align:center;padding:34px 0 6px;font-size:12.5px;color:var(--ink3)}
+.mkcenter{text-align:center;padding:10px 0 14px}
+.mkrow{border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;background:rgba(255,255,255,.88);backdrop-filter:blur(6px);overflow:hidden}
 .mkrow .r1{display:flex;align-items:center;gap:9px;padding:10px 11px 7px}
 .mkrow .ic{width:38px;height:38px;border-radius:10px;flex:none;background:var(--pp2);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;color:var(--pp);overflow:hidden}
 .mkrow .ic img{width:100%;height:100%;object-fit:cover}
@@ -75,66 +63,73 @@ body.dark{--ink:#EDEAF6;--ink2:#B7B1CB;--ink3:#8B85A3;--line:#332D48;--card:#1C1
 button,.btn{font-family:inherit}
 .btn{font-size:13px;font-weight:900;color:#fff;background:var(--pp);border:0;border-radius:10px;padding:11px 20px}
 .btn2{background:var(--pp2);color:#5B3DF5}
-/* 底栏 */
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:9px 12px calc(9px + env(safe-area-inset-bottom))}
-.dock .d1{display:flex;align-items:center;gap:10px;font-size:11.5px}
-.dock .sel{font-weight:900;color:#5B3DF5;background:var(--pp2);border:1px solid #DCD3FF;border-radius:20px;padding:6px 11px}
-.dock .more{margin-left:auto;color:var(--ink3);font-size:11px}
-.dock .d2{display:flex;justify-content:flex-end;gap:10px;margin-top:8px}
-.circ{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:19px;color:var(--ink);font-weight:700}
-.circ.p{background:var(--pp);color:#fff;border-color:var(--pp)}
-/* 浮层新建 */
-.pop{position:fixed;right:8px;width:min(330px,92vw);background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:0 14px 34px rgba(44,37,64,.22);padding:12px;z-index:30;overflow:auto}
-.pop .ph{display:flex;align-items:center;margin-bottom:6px}
-.pop .ph b{font-size:13.5px;font-weight:900}
-.pop .ph span{margin-left:auto;font-size:11.5px;color:var(--ink3)}
-.row{display:flex;align-items:center;gap:8px;margin:7px 0}
-.row label{font-size:11.5px;font-weight:800;color:var(--ink2);width:44px;flex:none}
-.row input,.row select,.row textarea{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:12.5px;font-family:inherit;color:var(--ink);background:var(--card)}
-.row textarea{min-height:60px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.chips b{font-size:11.5px;font-weight:800;padding:6px 9px;border-radius:7px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
-.chips b.on{background:var(--pp);color:#fff;border-color:var(--pp)}
-.hint{font-size:11px;color:var(--ink3);line-height:1.75;margin:6px 0}
-/* 面板 */
-.panel{position:fixed;inset:0;z-index:40;background:var(--bgc);overflow-y:auto;padding-bottom:26px;display:none}
-.panel.on{display:block}
-.ph2{position:sticky;top:0;background:var(--bgc);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px;z-index:2}
-.ph2 b{font-size:15px;font-weight:900}
-.ph2 span{margin-left:auto;font-size:12px;font-weight:800;color:#5B3DF5}
-.pin{padding:12px 14px}
-.purple{border-radius:14px;padding:16px 14px;background:linear-gradient(150deg,#7B4BFF,#A97BFF 55%,#C9B6FF);color:#fff;box-shadow:0 10px 24px rgba(123,75,255,.26);position:relative;overflow:hidden}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.72);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border-top:1px solid rgba(255,255,255,.8);padding:10px 12px calc(18px + env(safe-area-inset-bottom,0px))}
+body.dark .dock{background:rgba(18,16,26,.72);border-top-color:rgba(255,255,255,.1)}
+.dock .d1{display:flex;align-items:stretch;gap:8px;width:100%}
+.dock .plus{flex:1 1 auto;min-width:0;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:900;color:#fff;background:linear-gradient(135deg,#6E44FF,#9E7BFF);box-shadow:0 8px 20px rgba(110,68,255,.3);border:0;padding:0}
+.dock .op{flex:0 0 82px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#5B3DF5;background:rgba(255,255,255,.66);border:1px solid rgba(123,75,255,.35);padding:0 4px}
+.dock .plus:active,.dock .op:active{transform:scale(.97)}
+.dock .d2{margin-top:6px;text-align:center;font-size:10.5px;color:var(--ink3)}
+#scrim{position:fixed;inset:0;background:rgba(20,16,32,.28);z-index:38;opacity:0;pointer-events:none;transition:opacity .25s}
+#scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;height:86vh;background:rgba(255,255,255,.96);backdrop-filter:blur(18px);border-radius:18px 18px 0 0;box-shadow:0 -12px 40px rgba(40,30,80,.2);transform:translateY(102%);visibility:hidden;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility .3s;display:flex;flex-direction:column;overflow:hidden}
+.sheet.on{transform:translateY(0);visibility:visible;pointer-events:auto}
+.sheet .hd2{padding:10px 14px 8px;border-bottom:1px solid var(--line)}
+.sheet .hd2 .bar{width:38px;height:4px;border-radius:3px;background:#D9D3EC;margin:0 auto 8px}
+.sheet .hd2 .row1{display:flex;align-items:center;gap:10px}
+.sheet .hd2 b{font-size:15px;font-weight:900}
+.sheet .hd2 span{margin-left:auto;font-size:12px;font-weight:800;color:#5B3DF5;padding:4px 6px}
+.sheet .bd{flex:1;overflow-y:auto;padding:12px 14px calc(26px + env(safe-area-inset-bottom,0px))}
+.purple{border-radius:14px;padding:16px 14px;background:linear-gradient(150deg,#7B4BFF,#A97BFF 55%,#C9B6FF);color:#fff;box-shadow:0 10px 24px rgba(123,75,255,.24);position:relative;overflow:hidden}
 .purple .t{font-size:16px;font-weight:900}
-.purple .s{font-size:11.5px;line-height:1.7;opacity:.94;margin-top:5px}
-.purple:after{content:"";position:absolute;top:-60%;left:-30%;width:60%;height:220%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:rotate(18deg);animation:gl 4s linear infinite}
-@keyframes gl{0%{left:-40%}100%{left:110%}}
-.tile{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;margin-bottom:8px;background:var(--card)}
+.purple .s{font-size:11.5px;line-height:1.7;opacity:.95;margin-top:5px}
+.tile{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;margin-bottom:8px;background:rgba(255,255,255,.85)}
 .tile .k{width:32px;height:32px;border-radius:9px;background:var(--pp2);color:var(--pp);display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
 .tile .x{flex:1;min-width:0}
 .tile .x b{font-size:12.5px;font-weight:900;display:block}
 .tile .x i{font-style:normal;font-size:10.5px;color:var(--ink3);display:block;margin-top:2px}
 .tile .go{color:var(--ink3);font-size:15px}
-.vrow{border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;margin-bottom:8px;background:var(--card)}
+.vrow{border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;margin-bottom:8px;background:rgba(255,255,255,.85)}
 .vrow .l1{display:flex;align-items:center;gap:8px}
 .vrow .nm2{flex:1;min-width:0;font-size:13px;font-weight:900}
-.vrow .nm2 u{text-decoration:none;font-size:10.5px;font-weight:700;color:var(--pp);background:var(--pp2);padding:2px 6px;border-radius:6px;margin-left:5px}
 .vrow .meta{font-size:10.5px;color:var(--ink3);margin-top:3px;word-break:break-all}
 .vrow .act{flex:none;font-size:11.5px;font-weight:900;color:#fff;background:var(--pp);padding:8px 11px;border-radius:8px;white-space:nowrap}
 .vrow .act.ok{background:var(--ok)}
+.chipx{background:rgba(255,255,255,.7);border:1px solid var(--line);color:var(--ink)}
 .chipx.on{background:var(--pp);border-color:var(--pp);color:#fff}
-.msgbox{background:var(--pp2);border:1px solid var(--line);border-radius:11px;padding:11px;font-size:12px;color:var(--ink2);line-height:1.75;margin-bottom:8px;white-space:pre-wrap;word-break:break-all}
-/* 主题卡 */
+.row{display:flex;align-items:center;gap:8px;margin:7px 0}
+.row label{font-size:11.5px;font-weight:800;color:var(--ink2);width:48px;flex:none}
+.row input,.row select{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:12.5px;font-family:inherit;color:var(--ink);background:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chips b{font-size:11.5px;font-weight:800;padding:6px 9px;border-radius:7px;background:#fff;color:var(--ink);border:1px solid var(--line)}
+.chips b.on{background:var(--pp);color:#fff;border-color:var(--pp)}
+.hint{font-size:11px;color:var(--ink3);line-height:1.75;margin:6px 0}
+.msgbox{background:rgba(241,237,255,.8);border:1px solid var(--line);border-radius:11px;padding:11px;font-size:12px;color:var(--ink2);line-height:1.8;margin-bottom:8px;white-space:pre-wrap;word-break:break-word}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.gi{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:9px;padding:8px 9px;background:rgba(255,255,255,.9);min-height:44px}
+.gi .k{width:22px;height:22px;border-radius:6px;background:var(--pp2);color:var(--pp);display:flex;align-items:center;justify-content:center;font-size:10px;flex:none;font-weight:900}
+.gi .n{font-size:11.5px;font-weight:800;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gi:active{background:var(--pp2)}
 .tgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.tc{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--card)}
-.tc .sw{height:104px;position:relative;background-color:#fff}
-.tc .sw:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 40%,rgba(255,255,255,.5),transparent 70%);transform:translateX(-100%);animation:gl 3.6s linear infinite}
+.tc{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#fff}
+.tc .sw{height:104px;background-color:#fff;background-size:cover;background-position:center top}
 .tc .lb{font-size:11px;font-weight:900;padding:6px 8px;display:flex;align-items:center;gap:4px}
 .tc .lb i{font-style:normal;font-size:9.5px;color:var(--ink3);font-weight:700}
 .tc.on{outline:2px solid var(--pp);outline-offset:-2px}
-/* 灵动岛 */
-#island{position:fixed;top:8px;left:50%;transform:translateX(-50%) scale(.4);width:120px;height:34px;border-radius:20px;background:#0F0D16;color:#fff;z-index:60;display:none;align-items:center;gap:7px;padding:0 12px;box-shadow:0 8px 24px rgba(0,0,0,.28);transition:width .32s,transform .32s,height .32s;overflow:hidden}
-#island.on{display:flex;transform:translateX(-50%) scale(1)}
-#island.big{width:min(340px,88vw);height:78px;border-radius:24px}
+.pop{position:fixed;right:8px;z-index:60;width:min(340px,94vw);border-radius:14px;padding:12px;overflow:auto;background:linear-gradient(155deg,#6E44FF,#8E63FF 55%,#B394FF);color:#fff;border:1px solid rgba(255,255,255,.45);box-shadow:0 18px 44px rgba(90,55,210,.45)}
+.pop .ph{display:flex;align-items:center;margin-bottom:6px}
+.pop .ph b{font-size:13.5px;font-weight:900}
+.pop .ph span{margin-left:auto;font-size:11.5px;color:rgba(255,255,255,.88)}
+.pop .row label{color:rgba(255,255,255,.92)}
+.pop .row input{background:rgba(255,255,255,.95);border-color:rgba(255,255,255,.6)}
+.pop .chips b{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.5);color:#fff}
+.pop .chips b.on{background:#fff;color:#5B3DF5}
+.pop .hint{color:rgba(255,255,255,.88)}
+.pop .btn{background:#fff;color:#5B3DF5}
+.pop .btn2{background:rgba(255,255,255,.22);color:#fff}
+#island{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:126px;height:34px;border-radius:20px;background:#0F0D16;color:#fff;z-index:70;display:none;align-items:center;gap:7px;padding:0 12px;box-shadow:0 8px 24px rgba(0,0,0,.28);transition:width .3s,height .3s}
+#island.on{display:flex}
+#island.big{width:min(340px,88vw);height:76px;border-radius:24px;flex-wrap:wrap;align-content:center}
 #island .dots{display:flex;align-items:flex-end;gap:2px;height:16px;flex:none}
 #island .dots i{width:2px;background:#8E7BFF;border-radius:2px;height:6px;animation:wave .8s ease-in-out infinite}
 #island .dots i:nth-child(2){animation-delay:.12s}
@@ -142,51 +137,15 @@ button,.btn{font-family:inherit}
 #island .dots i:nth-child(4){animation-delay:.36s}
 @keyframes wave{0%,100%{height:5px}50%{height:16px}}
 #island .tx{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#island .ex{display:none}
-#island.big .ex{display:block}
-#island.big{flex-wrap:wrap;align-content:center}
-/* 玻璃 */
-.glass{backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);background:rgba(255,255,255,.55)}
-body.dark .glass{background:rgba(20,18,32,.55)}
-.glass .sec{background:transparent;box-shadow:none}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:99;background:rgba(20,18,28,.92);color:#fff;font-size:12px;padding:8px 13px;border-radius:8px;max-width:84%;text-align:center}
-
-/* ===== 玻璃芯片 / 激光 / 底栏 / 背景层 ===== */
-.hbar b{background:rgba(255,255,255,.34);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);border:1px solid rgba(255,255,255,.75);box-shadow:0 2px 10px rgba(60,40,120,.07);color:#2C2540}
-.hbar b.on{background:rgba(123,75,255,.18);border-color:rgba(123,75,255,.55);color:#5B3DF5}
-body.dark .hbar b{background:rgba(28,24,44,.55);border-color:rgba(255,255,255,.16);color:#EDEAF6}
-.hbar b.hit{box-shadow:0 0 0 1px rgba(123,75,255,.55),0 0 14px rgba(123,75,255,.42);transform:translateY(-1px) scale(.97)}
-#bgimg,#bgvid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;display:none;background:#fff}
-#ov{position:fixed;inset:0;z-index:0;pointer-events:none;background:#fff;opacity:0;transition:opacity .25s}
-#laser{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-#laser i{position:absolute;top:-30%;height:170%;width:70px;background:linear-gradient(90deg,transparent,rgba(123,75,255,.38),rgba(200,180,255,.18),transparent);transform:rotate(18deg);filter:blur(7px);opacity:.45;animation:lz 7s linear infinite}
-#laser i:nth-child(2){width:44px;animation-duration:11s;animation-delay:-3s;opacity:.3}
-#laser i:nth-child(3){width:100px;animation-duration:9s;animation-delay:-6s;opacity:.22}
-@keyframes lz{0%{left:-25%}100%{left:125%}}
-.secrow2{display:flex;align-items:baseline;gap:8px;padding:10px 2px 6px}
-.secrow2 b{font-size:var(--fs);font-weight:900}
-.secrow2 span{font-size:10.5px;color:var(--ink3)}
-.dock{background:rgba(255,255,255,.6);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border-top:1px solid rgba(255,255,255,.7)}
-body.dark .dock{background:rgba(18,16,26,.66);border-top-color:rgba(255,255,255,.12)}
-.dock .d1{display:flex;gap:8px;align-items:center}
-.dock .plus{flex:1;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;background:linear-gradient(135deg,#6E44FF,#9E7BFF);box-shadow:0 8px 20px rgba(110,68,255,.32);border:0}
-.dock .op{width:84px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:900;color:#5B3DF5;background:rgba(255,255,255,.6);border:1px solid rgba(123,75,255,.35)}
-.dock .op:active,.dock .plus:active{transform:scale(.97)}
-.dock .d2{margin-top:6px;text-align:center;font-size:10.5px;color:var(--ink3)}
-.pop.pu{background:linear-gradient(155deg,#6E44FF,#8E63FF 55%,#B394FF);border:1px solid rgba(255,255,255,.45);color:#fff;box-shadow:0 18px 40px rgba(90,55,210,.45)}
-.pop.pu .ph b{color:#fff}
-.pop.pu .ph span{color:rgba(255,255,255,.85)}
-.pop.pu .row label{color:rgba(255,255,255,.9)}
-.pop.pu .row input{background:rgba(255,255,255,.94);border-color:rgba(255,255,255,.6)}
-.pop.pu .chips b{background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.5);color:#fff}
-.pop.pu .chips b.on{background:#fff;color:#5B3DF5}
-.pop.pu .hint,.pop.pu #tpd{color:rgba(255,255,255,.86)}
-.pop.pu .btn2{background:rgba(255,255,255,.22);color:#fff}
-.pop.pu .btn{background:#fff;color:#5B3DF5}
+body.glass .mkrow,body.glass .tile,body.glass .vrow,body.glass .gi{backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);background:rgba(255,255,255,.42);box-shadow:none}
+body.dark.glass .mkrow,body.dark.glass .tile,body.dark.glass .vrow,body.dark.glass .gi{background:rgba(24,20,38,.5)}
+.toast{position:fixed;left:50%;bottom:124px;transform:translateX(-50%);z-index:99;background:rgba(20,18,28,.92);color:#fff;font-size:12px;padding:8px 13px;border-radius:8px;max-width:84%;text-align:center}
 </style>
 </head>
 <body>
-<img id="bgimg" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><video id="bgvid" muted loop playsinline webkit-playsinline></video><div id="ov"></div><div id="laser"><i></i><i></i><i></i></div>
+<img id="bgimg" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+<video id="bgvid" muted loop playsinline webkit-playsinline></video>
+<div id="ov"></div><div id="laser"><i></i><i></i><i></i></div>
 <div class="wrap">
   <div class="hd">
     <div class="lg" id="logo"><img src="appicon.png" alt=""></div>
@@ -206,13 +165,14 @@ body.dark .dock{background:rgba(18,16,26,.66);border-top-color:rgba(255,255,255,
     <b id="chipFav" onclick="toggleFavFilter()">收藏</b>
     <b id="chipSort" onclick="cycleSort()">排序：时间</b>
     <b onclick="openPanel('log')">计</b>
-    <b onclick="openPanel('tools')">工具 40</b>
-    <b onclick="openPanel('look')">外观 15</b>
-    <b onclick="openPanel('sys')">系统 15</b>
-    <b onclick="openPanel('ver')">版本 10</b>
-    <b onclick="openPanel('proj')">工程 20</b>
+    <b onclick="openPanel('tools')">工具 500</b>
+    <b onclick="openPanel('look')">外观</b>
+    <b onclick="openPanel('sys')">系统</b>
+    <b onclick="openPanel('ver')">版本</b>
+    <b onclick="openPanel('proj')">工程</b>
     <b onclick="openPanel('files')">资料</b>
     <b onclick="openPanel('privacy')">隐私</b>
+    <b onclick="openPanel('perm')">权限</b>
     <b onclick="openPanel('more')">更多</b>
   </div></div>
   <div class="track"><i id="tk2"></i></div>
@@ -228,7 +188,7 @@ body.dark .dock{background:rgba(18,16,26,.66);border-top-color:rgba(255,255,255,
     <b onclick="openPanel('tpl')">模板</b>
     <b onclick="openPanel('ai')">AI</b>
     <b onclick="openPanel('score')">评</b>
-    <b onclick="openPanel('files')">资料</b>
+    <b onclick="openPanel('stats')">统计</b>
   </div>
   <div class="home" id="home"></div>
 </div>
@@ -240,158 +200,335 @@ body.dark .dock{background:rgba(18,16,26,.66);border-top-color:rgba(255,255,255,
   </div>
   <div class="d2" id="cnt">没有更多了</div>
 </div>
-<div id="island" onclick="islandTap()">
-  <div class="dots"><i></i><i></i><i></i><i></i></div>
-  <div class="tx" id="islTx">Cosine 音乐特效</div>
+<div id="island" onclick="islandTap()"><div class="dots"><i></i><i></i><i></i><i></i></div><div class="tx" id="islTx">Cosine 音乐特效</div></div>
+<div id="scrim" onclick="closePanel()"></div>
+<div class="sheet" id="panel">
+  <div class="hd2"><div class="bar"></div><div class="row1"><b id="ptitle">页面</b><span onclick="closePanel()">关闭 ✕</span></div></div>
+  <div class="bd" id="pbody"></div>
 </div>
-<div class="panel" id="panel"><div class="ph2"><b id="ptitle">页面</b><span onclick="closePanel()">关闭 ✕</span></div><div class="pin" id="pbody"></div></div>
 <div id="popHost"></div>
-
 <script>
-/* ================= 基础 ================= */
-var S={projects:[],versions:[],fav:[],ai:{},theme:-1,fx:"none",laser:1,autoOpt:1,glass:0,island:0,music:0,dark:0,sens:1,radius:12,fs:13,scrollanim:1,onlyFav:0,sort:"time"};
-var SEL={},SELMODE=false,VERSEL={},OPEN={p:1,t:0,a:0,v:0,s:0,o:0};
+var S={projects:[],versions:[],fav:[],ai:{},float:{},theme:-1,glass:0,island:0,music:0,dark:0,sens:1,radius:12,fs:13,laser:1,autoOpt:1,onlyFav:0,sort:"time"};
+var SEL={},SELMODE=false,VERSEL={},MEDIA={path:"",type:""},PEND={};
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function el(id){return document.getElementById(id)}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem("cs."+k);localStorage.setItem("cs."+k,v)}catch(e){return null}}
-function toast(m){try{var d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},1900)}catch(e){}}
+function toast(m){try{var d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},2000)}catch(e){}}
 function bridge(){return (typeof CS!=="undefined"&&CS)?CS:null}
 function call(fn){var a=[].slice.call(arguments,1),b=bridge();
-  if(!b||typeof b[fn]!=="function")return {ok:0,nobridge:1,msg:"这一版没有本机接口（"+fn+"），装到手机上才有"};
+  if(!b||typeof b[fn]!=="function")return {ok:0,nobridge:1,msg:"这一版没有本机接口（"+fn+"）"};
   try{return JSON.parse(b[fn].apply(b,a)||"{}")}catch(e){return {ok:0,msg:"桥接失败："+e.message}}}
 
-/* ================= 背景 / 激光特效 ================= */
+/* 背景 */
 var BG=[
- {g:"鸣潮",n:"汐音·琳奈",f:"bg/c1.jpg"},
- {g:"鸣潮",n:"白珩·星澜",f:"bg/c2.jpg"},
- {g:"鸣潮",n:"守岸·蝶潮",f:"bg/c3.jpg"},
- {g:"鸣潮",n:"长离·赤羽",f:"bg/c4.jpg"},
- {g:"原神",n:"风花·安柏",f:"bg/g1.jpg"},
- {g:"原神",n:"行秋·碧潮",f:"bg/g2.jpg"},
- {g:"原神",n:"霞影·娜维",f:"bg/g3.jpg"},
- {g:"原神",n:"霜耳·琳妮",f:"bg/g4.jpg"},
+ {g:"鸣潮",n:"汐音·琳奈",f:"bg/c1.jpg"},{g:"鸣潮",n:"白珩·星澜",f:"bg/c2.jpg"},
+ {g:"鸣潮",n:"守岸·蝶潮",f:"bg/c3.jpg"},{g:"鸣潮",n:"长离·赤羽",f:"bg/c4.jpg"},
+ {g:"原神",n:"风花·安柏",f:"bg/g1.jpg"},{g:"原神",n:"行秋·碧潮",f:"bg/g2.jpg"},
+ {g:"原神",n:"霞影·娜维",f:"bg/g3.jpg"},{g:"原神",n:"霜耳·琳妮",f:"bg/g4.jpg"},
  {g:"原神",n:"岩心·阿贝",f:"bg/g5.jpg"}
 ];
-var MEDIA={path:"",type:""};
 function applyLook(){
-  var root=document.documentElement;
-  root.style.setProperty("--r",S.radius+"px");
-  root.style.setProperty("--fs",S.fs+"px");
+  var root=document.documentElement,img=el("bgimg"),vid=el("bgvid"),ov=el("ov"),lz=el("laser");
+  root.style.setProperty("--r",S.radius+"px");root.style.setProperty("--fs",S.fs+"px");
   document.body.classList.toggle("dark",!!S.dark);
   document.body.classList.toggle("glass",!!S.glass);
-  var img=el("bgimg"),vid=el("bgvid"),ov=el("ov"),lz=el("laser");
   if(!img)return;
   var has=false;
-  if(MEDIA.path&&MEDIA.type==="video"){
-    vid.style.display="block";img.style.display="none";vid.src="file://"+MEDIA.path;vid.play&&vid.play();has=true;
-  }else if(MEDIA.path){
-    img.style.display="block";vid.style.display="none";img.src="file://"+MEDIA.path;has=true;
-  }else if(S.theme>=0&&BG[S.theme]){
-    img.style.display="block";vid.style.display="none";img.src=BG[S.theme].f;has=true;
-  }else{img.style.display="none";vid.style.display="none"}
+  if(MEDIA.path&&MEDIA.type==="video"){vid.style.display="block";img.style.display="none";
+    if(vid.getAttribute("src")!=="file://"+MEDIA.path)vid.setAttribute("src","file://"+MEDIA.path);try{vid.play()}catch(e){}has=true}
+  else if(MEDIA.path){img.style.display="block";vid.style.display="none";img.src="file://"+MEDIA.path;has=true}
+  else if(S.theme>=0&&BG[S.theme]){img.style.display="block";vid.style.display="none";img.src=BG[S.theme].f;has=true}
+  else{img.style.display="none";vid.style.display="none"}
   ov.style.background=S.dark?"#0E0C16":"#FFFFFF";
-  ov.style.opacity=has?(S.autoOpt?(S.dark?0.36:0.48):(S.dark?0.22:0.26)):0;
+  ov.style.opacity=has?(S.autoOpt?(S.dark?0.34:0.46):(S.dark?0.2:0.24)):0;
   lz.style.display=S.laser?"block":"none";
-  document.body.style.background=(has||S.glass)?"transparent":(S.dark?"#12111A":"#FFFFFF");
   el("island").className=S.island?"on":"";
 }
 function setBg(i){S.theme=i;MEDIA={path:"",type:""};call("clearBgMedia");applyLook();ls("theme",i);openPanel("theme");toast("背景："+(i>=0?BG[i].n:"纯白"))}
 function bgPicked(path,type){MEDIA={path:path,type:type};S.theme=-1;applyLook();openPanel("theme");toast("背景已换成你选的"+(type==="video"?"视频":"图片"))}
 function pickBg(type){var r=call("pickBgMedia",type);if(!r||!r.ok)toast((r&&r.msg)||"打不开相册")}
-function autoOpt(){S.autoOpt=S.autoOpt?0:1;ls("autoopt",S.autoOpt);applyLook();toast(S.autoOpt?"自动优化：开（自动加一层薄雾，字更清楚）":"自动优化：关")}
+function autoOpt(){S.autoOpt=S.autoOpt?0:1;ls("autoopt",S.autoOpt);applyLook();toast(S.autoOpt?"自动优化：开":"自动优化：关")}
 function laserToggle(){S.laser=S.laser?0:1;ls("laser",S.laser);applyLook();toast(S.laser?"激光扫光：开":"激光扫光：关")}
-
-/* ================= 灵动岛 ================= */
-var ISL={t:0,playing:0,msg:"Cosine 音乐特效"};
-function islandTap(){
-  var n=el("island");n.classList.toggle("big");
-  if(n.classList.contains("big")){ISL.playing=1;el("islTx").textContent="正在播放 · 桌面音乐";}
-  else{ISL.playing=0;el("islTx").textContent=ISL.msg;}
-}
-setInterval(function(){
-  if(!S.island)return;
-  var n=el("island"),tx=el("islTx"),msgs=[ISL.msg,"音乐特效 · 跳动","点我放大 / 缩小","玻璃质感已开"];
-  if(!n.classList.contains("big")){ISL.t++;if(ISL.t%12===0){var m=msgs[(ISL.t/12)%msgs.length|0];if(m)tx.textContent=m}}
-},900);
-
-/* ================= 功能注册（共 100 项） ================= */
-function mk(list,cat){return list.map(function(x){return {t:x[0],d:x[1],go:x[2],c:cat}})}
-var MT=[
- ["计算器","四则运算","c"],["单位·长度","米/厘米/英寸","c"],["单位·温度","℃/℉/K","c"],["单位·重量","kg/斤/磅","c"],
- ["随机数","区间随机","c"],["抽签","名单里抽","c"],["抛硬币","正/反","c"],["骰子","1-6","c"],
- ["密码生成","可调长度","c"],["Base64 编","文本转码","c"],["Base64 解","还原文本","c"],["URL 编码","转义","c"],
- ["URL 解码","还原","c"],["JSON 美化","缩进","c"],["字数统计","字/行","c"],["大小写","转大写小写","c"],
- ["时间戳","秒↔日期","c"],["日期差","相差几天","c"],["倒计时","秒数提醒","c"],["秒表","本机计时","c"],
- ["番茄钟","25 分钟","c"],["BMI","身高体重","c"],["折扣","原价打折","c"],["AA 分账","人均多少","c"],
- ["房贷月供","等额本息","c"],["复利","本息合计","c"],["进制转换","2/8/10/16","c"],["质数判断","是/不是","c"],
- ["阶乘","n!","c"],["斐波那契","第 n 项","c"],["最大公约数","GCD","c"],["平均数","一组数","c"],
- ["比例换算","a:b=c:?","c"],["HEX→RGB","颜色","c"],["RGB→HEX","颜色","c"],["随机颜色","来一个","c"],
- ["昵称生成","随机名字","c"],["阅读时长","按字数","c"],["正则测试","能不能匹配","c"],["文本对比","查不同","c"]
+var ISL={t:0};
+function islandTap(){var n=el("island");n.classList.toggle("big");
+  el("islTx").textContent=n.classList.contains("big")?"正在播放 · 桌面音乐":"Cosine 音乐特效"}
+setInterval(function(){if(!S.island)return;var n=el("island");if(n.classList.contains("big"))return;
+  ISL.t++;var ms=["Cosine 音乐特效","音乐特效 · 跳动","点我放大 / 缩小","玻璃质感已开","长按图标可换背景"];
+  if(ISL.t%10===0)el("islTx").textContent=ms[(ISL.t/10)%ms.length|0]},900);
+</script>
+<script>
+/* ============ 500 项功能工厂 ============ */
+var TERMS="条款：本功能只在本机运行，不联网、不上传、不保存你输入的内容；结果仅供参考，不构成担保。\n服务：随应用免费提供，可在设置里随时关掉；问题在「问」里反馈。";
+var U=[
+ ["长度",{"米":1,"厘米":0.01,"毫米":0.001,"公里":1000,"英寸":0.0254,"英尺":0.3048,"码":0.9144,"里":500,"丈":3.333}],
+ ["面积",{"平方米":1,"平方厘米":0.0001,"平方千米":1000000,"公顷":10000,"亩":666.667,"平方英尺":0.0929}],
+ ["体积",{"升":1,"毫升":0.001,"立方米":1000,"立方厘米":0.001,"加仑":3.785,"品脱":0.473}],
+ ["重量",{"千克":1,"克":0.001,"斤":0.5,"两":0.05,"磅":0.4536,"盎司":0.02835,"吨":1000}],
+ ["速度",{"米每秒":1,"公里每小时":0.27778,"英里每小时":0.44704,"节":0.51444}],
+ ["压力",{"千帕":1,"帕":0.001,"巴":100,"标准大气压":101.325,"毫米汞柱":0.13332}],
+ ["能量",{"千焦":1,"焦":0.001,"卡":0.004184,"千卡":4.184,"瓦时":3.6}],
+ ["功率",{"瓦":1,"千瓦":1000,"马力":735.5,"英制马力":745.7}],
+ ["数据",{"兆字节":1,"字节":0.000001,"千字节":0.001,"吉字节":1024,"太字节":1048576}],
+ ["时间",{"秒":1,"分钟":60,"小时":3600,"天":86400,"周":604800}],
+ ["角度",{"度":1,"弧度":57.2958,"分":0.016667,"秒":0.00027778}],
+ ["力",{"牛顿":1,"千牛":1000,"千克力":9.80665,"磅力":4.4482}],
+ ["密度",{"千克每立方米":1,"克每立方厘米":1000,"克每升":1}],
+ ["流量",{"升每秒":1,"升每分钟":0.016667,"立方米每小时":0.27778}],
+ ["频率",{"赫兹":1,"千赫":1000,"兆赫":1000000}],
+ ["光照",{"勒克斯":1,"英尺烛光":10.7639}],
+ ["电量",{"库仑":1,"安时":3600,"毫安时":3.6}],
+ ["油耗",{"升每百公里":1,"公里每升":100,"英里每加仑":235.215}],
+ ["扭矩",{"牛米":1,"千克力米":9.80665,"磅英尺":1.35582}],
+ ["温度",{"摄氏度":1,"华氏度":1,"开尔文":1}]
 ];
-var CAT=[];
-CAT.push(mk([
- ["新建工程","浮层里建","create"],["批量新建","一次多个","createMany"],["克隆工程","复制一个","clone"],["重命名 / 换模板","改名字模板","panel:edit"],
- ["换图标","从相册挑","pickicon"],["备份工程","打 zip","backup"],["全量备份","全部一次","backupAll"],["回收站","删掉的在这","panel:trash"],
- ["还原工程","从回收站回来","restore"],["彻底删除","连文件删","purge"],["多选删除","勾着删","sel"],["收藏筛选","只看收藏","fav"],
- ["排序切换","时间/名称/体积","sort"],["搜索工程","按名字找","focusq"],["导入 zip","从文件进","import"],["导出清单","列表导出","export"],
- ["工程评分","0-100","panel:score"],["打开编辑器","进本体","editor"],["工程体积","占多少","panel:stats"],["新建模板工程","现成六个","panel:tpl"]
-],"工程"));
-CAT.push(mk([
- ["版本库","下载装切","panel:versions"],["切换已装版本","直接启动","versions"],["下载全部","一次下完","verAll"],["全选版本","勾上","verAll"],
- ["都不选","清空","verNone"],["历史版本","1.0 到现在","panel:hist"],["检查更新","看有没有新版","update"],["离线清单","包里自带","offline"],
- ["网页编译器","下载单页","compiler"],["本包信息","版本/签名","panel:about"]
-],"版本"));
-CAT.push(MT.map(function(m){return ["工具 · "+m[0],m[1],"tool:"+m[0]]}));
-CAT.push(mk([
- ["角色风背景","24 套原神/鸣潮风","panel:theme"],["流动玻璃","毛玻璃 + 流光","glass"],["灵动岛","顶部胶囊动画","island"],["音乐特效","跳动音浪","music"],
- ["粒子特效","星点飘","fx:sparkle"],["雨幕特效","斜线落雨","fx:rain"],["极光特效","柔光流动","fx:aurora"],["关闭特效","最省电","fx:none"],
- ["动画灵敏度","0.2-2 倍","panel:sens"],["深色模式","夜间用","dark"],["浅色模式","白底","light"],["滚动动画","行内回弹","scrollanim"],
- ["边缘渐隐","左右遮罩","edge"],["圆角大小","0-20","radius"],["字号大小","11-16","font"]
-],"外观"));
-CAT.push(mk([
- ["存储权限","写文件要它","perm_store"],["悬浮窗权限","浮球要它","perm_float"],["通知权限","下载提示","perm_notify"],["清理缓存","不碰工程","clean"],
- ["操作日志","最近动作","panel:log"],["统计","数量体积","panel:stats"],["隐私政策","8 条","panel:privacy"],["权限说明","要哪些","panel:permdoc"],
- ["崩溃记录","留下原因","crash"],["电池优化","别被杀","battery"],["设备信息","机型系统","device"],["截图","存到相册","shot"],
- ["录屏","系统录制","record"],["网络诊断","能不能连","net"],["关于本包","签名版本","panel:about"]
-],"系统"));
-var FEATS=[].concat.apply([],CAT);
-var TOTAL=FEATS.length;
-
-/* ================= 首页：折叠列表 ================= */
-function secHtml(id,title,count,body){
-  return '<div class="sec'+(OPEN[id]?" open":"")+'" id="sec_'+id+'">'
-   +'<div class="sech" onclick="toggleSec(\''+id+'\')"><div class="sq"></div><div class="st">'+title+'</div>'
-   +'<div class="sc">'+count+' 项</div><div class="cv">⌄</div></div>'
-   +'<div class="secb"><div class="in">'+body+'</div></div></div>';
-}
-function toggleSec(id){OPEN[id]=!OPEN[id];var s=el("sec_"+id);if(s)s.className="sec"+(OPEN[id]?" open":"");ls("open_"+id,OPEN[id]?1:0);if(id==="t"||id==="a"||id==="s"||id==="o")paintSecs()}
-function paintSecs(){
-  try{
-    var n=(S.projects||[]).length;
-    var h='<div class="secrow2"><b>我的工程</b><span>'+n+' 个 · 全部功能在顶上那一行往右滑</span></div>';
-    h+=projBody();
-    el("home").innerHTML=h;
-  }catch(e){
-    try{el("home").innerHTML='<div class="empty">暂时还没有工程</div><div class="mkcenter"><button class="btn" onclick="createOne()">添加工程 ＋</button></div><div class="hint">这一页刚才出了点小问题：'+esc(e.message||"")+'</div>'}catch(_){}
+var PAIRS=[[0,1],[0,2],[1,0],[0,3],[0,4],[1,2],[2,1],[0,5],[1,3],[2,3],[0,6],[1,4]];
+function nf(x){if(!isFinite(x))return "算不出来";return String(Math.round(x*1e6)/1e6)}
+function convRun(tool,v){
+  var x=parseFloat(v[0]);if(isNaN(x))return "先填个数字";
+  var u=tool.units,a=tool.a,b=tool.b;
+  if(tool.cat==="温度"){
+    var c=a==="华氏度"?(x-32)*5/9:a==="开尔文"?x-273.15:x;
+    var o=b==="华氏度"?c*9/5+32:b==="开尔文"?c+273.15:c;
+    return nf(x)+" "+a+" = "+nf(o)+" "+b;
   }
+  return nf(x)+" "+a+" = "+nf(x*u[a]/u[b])+" "+b;
 }
-function featGrid(list){
-  return '<div class="grid">'+list.map(function(f){
-    return '<div class="gi" onclick="runFeat(\''+encodeURIComponent(f.t)+'\')"><div class="k">●</div><div class="n">'+esc(f.t)+'</div></div>'
-  }).join("")+'</div>';
+var TEXTF=[
+ ["Base64 编码","文本转 Base64","文本","你好",function(v){try{return btoa(unescape(encodeURIComponent(v[0])))}catch(e){return v[0]}}],
+ ["Base64 解码","还原文本","Base64","5L2g5aW9",function(v){try{return decodeURIComponent(escape(atob(v[0])))}catch(e){return "不是合法 Base64"}}],
+ ["URL 编码","转义链接","文本","a b&c",function(v){return encodeURIComponent(v[0])}],
+ ["URL 解码","还原链接","编码文本","a%20b",function(v){try{return decodeURIComponent(v[0])}catch(e){return "解不开"}}],
+ ["十六进制编码","转 hex","文本","你好",function(v){return Array.from(new TextEncoder().encode(v[0])).map(function(b){return b.toString(16).padStart(2,"0")}).join(" ")}],
+ ["十六进制解码","hex 还原","hex","e4bda0",function(v){try{var s=v[0].replace(/\s/g,""),a=[];for(var i=0;i<s.length;i+=2)a.push(parseInt(s.substr(i,2),16));return new TextDecoder().decode(new Uint8Array(a))}catch(e){return "解不开"}}],
+ ["反转文字","倒着读","文本","你好世界",function(v){return Array.from(v[0]).reverse().join("")}],
+ ["转大写","全大写","文本","hello",function(v){return v[0].toUpperCase()}],
+ ["转小写","全小写","文本","HELLO",function(v){return v[0].toLowerCase()}],
+ ["去除空格","删空白","文本","a b  c",function(v){return v[0].replace(/\s+/g,"")}],
+ ["统计字数","字/行","文本","写点东西",function(v){var s=v[0];return "长度 "+s.length+" · 汉字 "+(s.match(/[\u4e00-\u9fa5]/g)||[]).length+" · 行 "+s.split(/\n/).length}],
+ ["统计词数","按空格分","文本","hello world",function(v){return "词数 "+v[0].split(/\s+/).filter(Boolean).length}],
+ ["去重行","删重复行","多行文本","a\na\nb",function(v){var o=[];v[0].split("\n").forEach(function(x){if(o.indexOf(x)<0)o.push(x)});return o.join("\n")}],
+ ["行排序","按字母排","多行文本","c\na\nb",function(v){return v[0].split("\n").sort().join("\n")}],
+ ["反转行","行倒过来","多行文本","1\n2\n3",function(v){return v[0].split("\n").reverse().join("\n")}],
+ ["去空行","空行删掉","多行文本","a\n\n\nb",function(v){return v[0].split("\n").filter(function(x){return x.trim()!==""}).join("\n")}],
+ ["逗号转行","逗号切开","文本","a,b,c",function(v){return v[0].split(/[,，]/).join("\n")}],
+ ["行转逗号","合成一行","多行文本","a\nb",function(v){return v[0].split("\n").join(",")}],
+ ["JSON 美化","缩进两格","JSON","{\"a\":1}",function(v){try{return JSON.stringify(JSON.parse(v[0]),null,2)}catch(e){return "不是合法 JSON"}}],
+ ["JSON 压缩","去缩进","JSON","{ \"a\": 1 }",function(v){try{return JSON.stringify(JSON.parse(v[0]))}catch(e){return "不是合法 JSON"}}],
+ ["HTML 转义","尖括号变实体","HTML","<b>hi</b>",function(v){return v[0].replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}],
+ ["HTML 反转义","实体还原","转义文本","&lt;b&gt;",function(v){return v[0].replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&")}],
+ ["加引号","加英文引号","文本","abc",function(v){return '"'+v[0].replace(/"/g,'\\"')+'"'}],
+ ["去引号","删首尾引号","文本","\"abc\"",function(v){return v[0].replace(/^["']|["']$/g,"")}],
+ ["重复文本","重复 n 次","文本\\n次数","a\\n3",function(v){return v[0].repeat(Math.min(200,Math.max(0,parseInt(v[1]||"1",10))))}],
+ ["左补字符","补齐","文本\\n总长\\n字符","7\\n3\\n0",function(v){return v[0].padStart(parseInt(v[1]||"3",10),v[2]||"0")}],
+ ["右补字符","补齐","文本\\n总长\\n字符","7\\n3\\n0",function(v){return v[0].padEnd(parseInt(v[1]||"3",10),v[2]||"0")}],
+ ["截取文字","取一段","文本\\n起\\n长","abcdef\\n1\\n3",function(v){return v[0].substr(parseInt(v[1]||"0",10),parseInt(v[2]||"1",10))}],
+ ["查找文字","返回位置","文本\\n关键词","abcdef\\ncd",function(v){var i=v[0].indexOf(v[1]);return i<0?"没找到":("位置 "+i)}],
+ ["替换文字","全替换","文本\\n旧\\n新","a-b\\n-\\n+",function(v){return v[0].split(v[1]).join(v[2])}],
+ ["是否包含","查关键词","文本\\n关键词","abcdef\\ncd",function(v){return v[0].indexOf(v[1])>=0?"包含":"不包含"}],
+ ["是否开头","前缀","文本\\n前缀","abcdef\\nab",function(v){return v[0].startsWith(v[1])?"是":"不是"}],
+ ["是否结尾","后缀","文本\\n后缀","abcdef\\nef",function(v){return v[0].endsWith(v[1])?"是":"不是"}],
+ ["字节长度","UTF-8","文本","你好",function(v){return "字节 "+new TextEncoder().encode(v[0]).length}],
+ ["只留数字","提取数字","文本","a1b2c3",function(v){return (v[0].match(/\d+/g)||[]).join(" ")||"没有数字"}],
+ ["只留汉字","提取汉字","文本","你好abc世界",function(v){return (v[0].match(/[\u4e00-\u9fa5]/g)||[]).join("")||"没有汉字"}],
+ ["去标点","删标点","文本","你好，世界！",function(v){return v[0].replace(/[.,;:!?，。；：！？、"'“”‘’（）()【】\[\]{}]/g,"")}],
+ ["驼峰转短横","css 命名","文本","myNameIsX",function(v){return v[0].replace(/([A-Z])/g,"-$1").toLowerCase()}],
+ ["短横转驼峰","js 命名","文本","my-name-is",function(v){return v[0].replace(/-([a-z])/g,function(m,c){return c.toUpperCase()})}],
+ ["正则测试","能不能匹配","正则\\n文本","^a\\d+\\na123",function(v){try{return new RegExp(v[0]).test(v[1])?"匹配上了":"没匹配"}catch(e){return "正则写错了"}}],
+ ["行号前缀","每行序号","多行文本","a\\nb",function(v){return v[0].split("\n").map(function(x,i){return (i+1)+". "+x}).join("\n")}],
+ ["去首尾空白","trim","文本","  abc  ",function(v){return v[0].trim()}]
+];
+var CALCF=[
+ ["四则运算","算式","1+2*3",function(v){try{var s=v[0].replace(/[^0-9+\-*/().%]/g,"");return String(Function("return ("+s+")")())}catch(e){return "算式有问题"}}],
+ ["百分比","a 占 b 几%","数值\\n总数","25\\n200",function(v){var a=+v[0],b=+v[1];return b?nf(a/b*100)+" %":"总数不能 0"}],
+ ["增长率","涨了多少","原值\\n新值","100\\n120",function(v){var a=+v[0],b=+v[1];return a?nf((b-a)/a*100)+" %":"原值不能 0"}],
+ ["打几折","折扣价","原价\\n折扣0-10","199\\n7",function(v){return "到手 "+nf(+v[0]*+v[1]/10)+"，省 "+nf(+v[0]-+v[0]*+v[1]/10)}],
+ ["折扣叠加","两次折扣","原价\\n折1\\n折2","199\\n9\\n8",function(v){return nf(+v[0]*v[1]/10*v[2]/10)+" 元"}],
+ ["含税价","加税率","金额\\n税率%","100\\n13",function(v){return nf(+v[0]*(1+(+v[1])/100))+" 元"}],
+ ["去税价","减税率","金额\\n税率%","113\\n13",function(v){return nf(+v[0]/(1+(+v[1])/100))+" 元"}],
+ ["价内税拆分","税多少","含税价\\n税率%","113\\n13",function(v){var t=+v[0],r=+v[1]/100;return "不含税 "+nf(t/(1+r))+"，税 "+nf(t-t/(1+r))}],
+ ["小费","按比例","账单\\n小费%","200\\n10",function(v){return "小费 "+nf(+v[0]*+v[1]/100)+"，合计 "+nf(+v[0]*(1+(+v[1])/100))}],
+ ["AA 分账","总额÷人数","总额\\n人数","300\\n4",function(v){return "人均 "+nf(+v[0]/Math.max(1,+v[1]))}],
+ ["单利","本金×利率×年","本金\\n年利率%\\n年","10000\\n3\\n5",function(v){return "利息 "+nf(+v[0]*+v[1]/100*+v[2])}],
+ ["复利","本息合计","本金\\n年利率%\\n年","10000\\n3\\n5",function(v){return "本息 "+nf(+v[0]*Math.pow(1+(+v[1])/100,+v[2]))}],
+ ["房贷月供","等额本息","贷款万元\\n年利率%\\n年","100\\n3.1\\n30",function(v){var P=+v[0]*10000,r=+v[1]/100/12,n=+v[2]*12;if(!P||!n)return "填完整";var m=r?P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):P/n;return "月供 "+nf(m)+"，总还 "+nf(m*n)}],
+ ["车贷月供","等额本息","贷款元\\n年利率%\\n年","80000\\n4\\n3",function(v){var P=+v[0],r=+v[1]/100/12,n=+v[2]*12;var m=r?P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):P/n;return "月供 "+nf(m)}],
+ ["分期手续费","每期多少","本金\\n期数\\n费率%","3000\\n12\\n0.6",function(v){var P=+v[0],n=Math.max(1,+v[1]),f=P*(+v[2])/100;return "每期 "+nf(P/n+f)+"，手续费共 "+nf(f*n)}],
+ ["储蓄目标","每月存多少","目标\\n月数","10000\\n12",function(v){return "每月 "+nf(+v[0]/Math.max(1,+v[1]))}],
+ ["年化收益","投入产出","投入\\n产出\\n年","10000\\n11000\\n1",function(v){return nf((Math.pow(+v[1]/+v[0],1/Math.max(0.01,+v[2]))-1)*100)+" %"}],
+ ["每克单价","比价格","价格\\n克数","19.9\\n500",function(v){return nf(+v[0]/+v[1])+" 元/克"}],
+ ["每毫升单价","比价格","价格\\n毫升","9.9\\n500",function(v){return nf(+v[0]/+v[1])+" 元/毫升"}],
+ ["哪个更划算","同规格比价","价A\\n量A\\n价B\\n量B","19.9\\n500\\n9.9\\n200",function(v){var a=+v[0]/+v[1],b=+v[2]/+v[3];return a<b?("A 更划算 "+nf(a)):(b<a?("B 更划算 "+nf(b)):"一样")}],
+ ["BMI","身高体重","身高cm\\n体重kg","170\\n60",function(v){var h=+v[0]/100,w=+v[1];if(!h)return "身高要填";var b=w/(h*h);return "BMI "+nf(b)+" · "+(b<18.5?"偏瘦":b<24?"正常":b<28?"偏胖":"肥胖")}],
+ ["标准体重","身高估重","身高cm","170",function(v){return "参考 "+(+v[0]-105)+" kg 左右"}],
+ ["体表面积","BSA","身高cm\\n体重kg","170\\n60",function(v){return nf(0.0061*+v[0]+0.0128*+v[1]-0.1529)+" m²"}],
+ ["每天喝水","体重估算","体重kg","60",function(v){return nf(+v[0]*35)+" 毫升"}],
+ ["跑步配速","时间/距离","分钟\\n公里","30\\n5",function(v){return nf(+v[0]/Math.max(0.01,+v[1]))+" 分钟/公里"}],
+ ["跑步速度","距离/时间","公里\\n分钟","5\\n30",function(v){return nf(+v[0]/(+v[1]/60))+" 公里/小时"}],
+ ["步数卡路里","按步估","步数\\n体重kg","8000\\n60",function(v){return nf(+v[0]*0.0005*+v[1])+" 千卡"}],
+ ["基础代谢","简易估算","体重kg\\n身高cm\\n年龄","60\\n170\\n15",function(v){return nf(10*+v[0]+6.25*+v[1]-5*+v[2]+5)+" 千卡"}],
+ ["油费","百公里油耗","公里\\n油耗\\n油价","300\\n7\\n8",function(v){return "约 "+nf(+v[0]/100*+v[1]*+v[2])+" 元"}],
+ ["电费","功率×时长","瓦\\n小时\\n电价","1000\\n2\\n0.6",function(v){return nf(+v[0]/1000*+v[1]*+v[2])+" 元，用 "+nf(+v[0]/1000*+v[1])+" 度"}],
+ ["充电时间","电池/功率","电池mAh\\n充电W","5000\\n33",function(v){return nf(+v[0]/1000/(+v[1]/5))+" 小时（粗略）"}],
+ ["续航估算","电池/功耗","电池mAh\\n功耗mA","5000\\n600",function(v){return nf(+v[0]/+v[1])+" 小时"}],
+ ["涂料用量","面积估算","面积\\n每升刷\\n遍数","50\\n10\\n2",function(v){return nf(+v[0]/+v[1]*+v[2])+" 升"}],
+ ["瓷砖数量","面积/单块","面积\\n砖长\\n砖宽","20\\n0.6\\n0.6",function(v){return "约 "+Math.ceil(+v[0]/(+v[1]*+v[2])*1.08)+" 块"}],
+ ["每平单价","总价/面积","总价\\n面积","120000\\n89",function(v){return nf(+v[0]/+v[1])+" 元/m²"}],
+ ["打印页数","字数估算","字数\\n每页字数","20000\\n800",function(v){return "约 "+Math.ceil(+v[0]/Math.max(1,+v[1]))+" 页"}],
+ ["稿费","字数×单价","字数\\n每千字","3000\\n50",function(v){return nf(+v[0]/1000*+v[1])+" 元"}],
+ ["加班费","时薪×倍率","时薪\\n小时\\n倍率","20\\n3\\n1.5",function(v){return nf(+v[0]*+v[1]*+v[2])+" 元"}],
+ ["时薪","月薪折算","月薪\\n月工时","8000\\n174",function(v){return nf(+v[0]/+v[1])+" 元/小时"}],
+ ["到手工资","扣比例","税前\\n扣除%","10000\\n20",function(v){return nf(+v[0]*(1-(+v[1])/100))+" 元（粗算）"}],
+ ["汇率换算","按给定汇率","金额\\n汇率","100\\n7.2",function(v){return nf(+v[0]*+v[1])}],
+ ["进制转换","2/8/16","数字\\n原进制","255\\n10",function(v){var n=parseInt(v[0],parseInt(v[1]||"10",10));if(isNaN(n))return "数字不对";return "2进制 "+n.toString(2)+"\n8进制 "+n.toString(8)+"\n16进制 "+n.toString(16).toUpperCase()}],
+ ["质数判断","是不是","数字","97",function(v){var n=parseInt(v[0],10);if(n<2)return n+" 不是质数";for(var i=2;i*i<=n;i++)if(n%i===0)return n+" 不是质数（能被 "+i+" 整除）";return n+" 是质数"}],
+ ["阶乘","n!","n","10",function(v){var n=parseInt(v[0],10);if(n<0||n>170)return "0-170";var r=1;for(var i=2;i<=n;i++)r*=i;return n+"! = "+r}],
+ ["斐波那契","第 n 项","n","20",function(v){var n=parseInt(v[0],10);if(n<1||n>90)return "1-90";var a=0,b=1;for(var i=1;i<n;i++){var t=a+b;a=b;b=t}return "第 "+n+" 项 = "+b}],
+ ["最大公约数","GCD","a\\nb","24\\n36",function(v){var a=Math.abs(+v[0]),b=Math.abs(+v[1]);while(b){var t=b;b=a%b;a=t}return "GCD = "+a}],
+ ["最小公倍数","LCM","a\\nb","4\\n6",function(v){var a=Math.abs(+v[0]),b=Math.abs(+v[1]),x=a,y=b;while(y){var t=y;y=x%y;x=t}return "LCM = "+(a*b/x)}],
+ ["平均数","一组数","数字逗号分开","1,2,3,4",function(v){var a=v[0].split(/[,，\s]+/).map(Number).filter(function(x){return !isNaN(x)});if(!a.length)return "写点数字";var s=a.reduce(function(x,y){return x+y},0);return "平均 "+nf(s/a.length)+"，最大 "+Math.max.apply(null,a)+"，最小 "+Math.min.apply(null,a)}],
+ ["中位数","排中间","数字逗号分开","1,3,2,9",function(v){var a=v[0].split(/[,，\s]+/).map(Number).filter(function(x){return !isNaN(x)}).sort(function(x,y){return x-y});if(!a.length)return "写点数字";var m=a.length>>1;return a.length%2?("中位数 "+a[m]):("中位数 "+nf((a[m-1]+a[m])/2))}],
+ ["标准差","离散程度","数字逗号分开","1,2,3,4",function(v){var a=v[0].split(/[,，\s]+/).map(Number).filter(function(x){return !isNaN(x)});if(!a.length)return "写点数字";var m=a.reduce(function(x,y){return x+y},0)/a.length;return "标准差 "+nf(Math.sqrt(a.reduce(function(x,y){return x+(y-m)*(y-m)},0)/a.length))}],
+ ["比例换算","a:b=c:?","a\\nb\\nc","1\\n2\\n10",function(v){var a=+v[0];return a?("d = "+nf(+v[1]*+v[2]/a)):"a 不能 0"}],
+ ["随机数","区间随机","最小\\n最大","1\\n100",function(v){var a=Math.ceil(+v[0]),b=Math.floor(+v[1]);if(b<a)return "最大要大于最小";return String(a+Math.floor(Math.random()*(b-a+1)))}],
+ ["骰子","1-6","几个","1",function(v){var n=Math.min(10,Math.max(1,parseInt(v[0]||"1",10))),o=[];for(var i=0;i<n;i++)o.push(1+Math.floor(Math.random()*6));return o.join("  ")}],
+ ["抽签","名单里抽","名单逗号分开","小明,小红,小刚",function(v){var a=v[0].split(/[,，\s]+/).filter(Boolean);if(!a.length)return "写几个名字";return "抽中："+a[Math.floor(Math.random()*a.length)]}],
+ ["抛硬币","正/反","随便填","1",function(){return Math.random()<.5?"正面":"反面"}],
+ ["HEX→RGB","颜色","#7B4BFF","#7B4BFF",function(v){var s=v[0].replace("#","");if(s.length!==6)return "要 6 位";return "rgb("+parseInt(s.slice(0,2),16)+","+parseInt(s.slice(2,4),16)+","+parseInt(s.slice(4,6),16)+")"}],
+ ["RGB→HEX","颜色","r\\ng\\nb","123\\n75\\n255",function(v){function h(x){var s=Math.max(0,Math.min(255,parseInt(x||"0",10))).toString(16);return s.length<2?"0"+s:s}return "#"+h(v[0])+h(v[1])+h(v[2])}],
+ ["颜色深浅","该配什么字","HEX","#7B4BFF",function(v){var s=v[0].replace("#","");if(s.length!==6)return "要 6 位";var r=parseInt(s.slice(0,2),16),g=parseInt(s.slice(2,4),16),b=parseInt(s.slice(4,6),16);return (0.299*r+0.587*g+0.114*b)/255>0.6?"浅色底，配深色字":"深色底，配白色字"}]
+];
+var DATEF=[
+ ["日期差","相差几天","开始\\n结束","2027-01-01\\n2027-12-31",function(v){var a=new Date(v[0]),b=new Date(v[1]);if(isNaN(a)||isNaN(b))return "日期写成 2027-01-01";return "相差 "+Math.round((b-a)/86400000)+" 天"}],
+ ["加天数","往后推","日期\\n天数","2027-01-01\\n30",function(v){var d=new Date(v[0]);if(isNaN(d))return "日期不对";d.setDate(d.getDate()+ +v[1]);return d.toISOString().slice(0,10)}],
+ ["减天数","往前推","日期\\n天数","2027-01-01\\n30",function(v){var d=new Date(v[0]);if(isNaN(d))return "日期不对";d.setDate(d.getDate()-+v[1]);return d.toISOString().slice(0,10)}],
+ ["加月数","按月推","日期\\n月数","2027-01-31\\n1",function(v){var d=new Date(v[0]);d.setMonth(d.getMonth()+ +v[1]);return d.toISOString().slice(0,10)}],
+ ["年龄","按生日算","生日2000-05-01","2000-05-01",function(v){var b=new Date(v[0]),n=new Date();if(isNaN(b))return "生日不对";var a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;return a+" 岁"}],
+ ["生肖","按年份","出生年","2010",function(v){var z=["鼠","牛","虎","兔","龙","蛇","马","羊","猴","鸡","狗","猪"];var y=parseInt(v[0],10);return z[((y-4)%12+12)%12]}],
+ ["星座","按月日","月\\n日","8\\n15",function(v){var m=+v[0],d=+v[1],c=[20,19,21,20,21,22,23,23,23,24,23,22];var z=["摩羯","水瓶","双鱼","白羊","金牛","双子","巨蟹","狮子","处女","天秤","天蝎","射手","摩羯"];return z[d<c[m-1]?m-1:m]+"座"}],
+ ["闰年判断","是不是闰年","年份","2028",function(v){var y=parseInt(v[0],10);return (y%4===0&&y%100!==0)||y%400===0?"是闰年":"不是闰年"}],
+ ["当月天数","几天","年\\n月","2027\\n2",function(v){return new Date(+v[0],+v[1],0).getDate()+" 天"}],
+ ["季度","第几季","月","5",function(v){return "第 "+Math.ceil(+v[0]/3)+" 季度"}],
+ ["第几周","一年第几周","日期","2027-01-01",function(v){var d=new Date(v[0]),s=new Date(d.getFullYear(),0,1);return "第 "+Math.ceil(((d-s)/86400000+s.getDay()+1)/7)+" 周"}],
+ ["工作日天数","含起止","开始\\n结束","2027-01-01\\n2027-01-31",function(v){var a=new Date(v[0]),b=new Date(v[1]);if(isNaN(a)||isNaN(b))return "日期不对";var n=0;for(var d=new Date(a);d<=b;d.setDate(d.getDate()+1)){var w=d.getDay();if(w!==0&&w!==6)n++}return n+" 个工作日"}],
+ ["周末天数","含起止","开始\\n结束","2027-01-01\\n2027-01-31",function(v){var a=new Date(v[0]),b=new Date(v[1]);var n=0;for(var d=new Date(a);d<=b;d.setDate(d.getDate()+1)){var w=d.getDay();if(w===0||w===6)n++}return n+" 个周末日"}],
+ ["时间戳转日期","秒→日期","时间戳","1700000000",function(v){var s=String(v[0]).trim(),d=new Date(s.length>12?+s:+s*1000);return isNaN(d)?"看不懂":d.toLocaleString()}],
+ ["日期转时间戳","日期→秒","日期","2027-01-01",function(v){var d=new Date(v[0]);return isNaN(d)?"看不懂":Math.floor(d.getTime()/1000)+" 秒"}],
+ ["秒转时分秒","格式化","秒","3725",function(v){var s=parseInt(v[0],10);return Math.floor(s/3600)+" 时 "+Math.floor(s%3600/60)+" 分 "+(s%60)+" 秒"}],
+ ["时分秒转秒","合成秒","时\\n分\\n秒","1\\n2\\n5",function(v){return String(+v[0]*3600+ +v[1]*60+ +v[2])+" 秒"}],
+ ["倒计时","秒后提醒","秒","60",function(v){var n=parseInt(v[0],10);if(!(n>0))return "写个正数";toast("倒计时 "+n+" 秒");setTimeout(function(){toast("时间到")},n*1000);return n+" 秒后提醒你"}],
+ ["番茄钟","专注计时","分钟","25",function(v){var n=Math.min(90,Math.max(1,parseInt(v[0],10)));toast("番茄钟 "+n+" 分钟");setTimeout(function(){toast("番茄钟结束")},n*60000);return n+" 分钟专注中"}],
+ ["生日倒计时","还有几天","生日 月-日","10-01",function(v){var p=v[0].split("-"),n=new Date(),t=new Date(n.getFullYear(),+p[0]-1,+p[1]);if(t<n)t.setFullYear(t.getFullYear()+1);return "还有 "+Math.ceil((t-n)/86400000)+" 天"}],
+ ["距今多少天","从某天到现在","日期","2026-01-01",function(v){var d=new Date(v[0]);if(isNaN(d))return "日期不对";return "已经 "+Math.floor((Date.now()-d)/86400000)+" 天"}],
+ ["距年底","今年还剩","随便填","1",function(){var n=new Date(),e=new Date(n.getFullYear(),11,31);return Math.ceil((e-n)/86400000)+" 天"}],
+ ["今日进度","过了百分之几","随便填","1",function(){var n=new Date();return nf((n.getHours()*3600+n.getMinutes()*60+n.getSeconds())/86400*100)+" % 已过"}],
+ ["现在时间","本机时间","随便填","1",function(){return new Date().toLocaleString()}],
+ ["时区换算","按固定偏移","小时UTC8\\n目标偏移","20\\n0",function(v){var h=+v[0]-(+v[1]-8);return ((h%24+24)%24)+" 点（目标时区）"}],
+ ["会议时长","开始/结束","开始 09:30\\n结束 11:00","09:30\\n11:00",function(v){function m(s){var p=s.split(":");return +p[0]*60+ +p[1]}return (m(v[1])-m(v[0]))+" 分钟"}],
+ ["两个时间相加","时分相加","时1\\n分1\\n时2\\n分2","1\\n30\\n2\\n45",function(v){var t=+v[0]*60+ +v[1]+ +v[2]*60+ +v[3];return Math.floor(t/60)+" 时 "+(t%60)+" 分"}],
+ ["打卡时长","上班到下班","上班 09:00\\n下班 18:30","09:00\\n18:30",function(v){function m(s){var p=s.split(":");return +p[0]*60+ +p[1]}var t=m(v[1])-m(v[0]);return Math.floor(t/60)+" 时 "+(t%60)+" 分"}],
+ ["发薪日倒计时","每月几号","几号","15",function(v){var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),+v[0]);if(t<n)t.setMonth(t.getMonth()+1);return "还有 "+Math.ceil((t-n)/86400000)+" 天"}],
+ ["本月剩余","还剩几天","随便填","1",function(){var n=new Date(),e=new Date(n.getFullYear(),n.getMonth()+1,0);return (e.getDate()-n.getDate())+" 天"}]
+];
+var GENF=[
+ ["随机密码","强密码","长度","12",function(v){var n=Math.min(40,Math.max(4,parseInt(v[0],10)))||12,s="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%",o="";for(var i=0;i<n;i++)o+=s[Math.floor(Math.random()*s.length)];return o}],
+ ["四位 PIN","纯数字","随便填","1",function(){return String(Math.floor(1000+Math.random()*9000))}],
+ ["UUID","唯一号","随便填","1",function(){return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){var r=Math.random()*16|0;return (c==="x"?r:(r&3|8)).toString(16)})}],
+ ["随机字符串","字母数字","长度","10",function(v){var n=Math.min(64,Math.max(1,parseInt(v[0],10)))||10,s="abcdefghijklmnopqrstuvwxyz0123456789",o="";for(var i=0;i<n;i++)o+=s[Math.floor(Math.random()*s.length)];return o}],
+ ["随机中文名","两三个字","随便填","1",function(){var x="赵钱孙李周吴郑王陈杨黄胡",y="伟芳娜敏静秀强磊洋艳勇军杰娟涛明超",n=2+Math.floor(Math.random()*2),z="";for(var i=0;i<n;i++)z+=y[Math.floor(Math.random()*y.length)];return x[Math.floor(Math.random()*x.length)]+z}],
+ ["随机昵称","潮一点","随便填","1",function(){var a=["暗夜","潮汐","星屑","零度","回声","破晓","流萤","极昼","深潜","机核"],b=["行者","旅人","观测者","调音师","共鸣者","拾光人"];return a[Math.floor(Math.random()*a.length)]+b[Math.floor(Math.random()*b.length)]}],
+ ["随机颜色","十六进制","随便填","1",function(){var c="#";for(var i=0;i<3;i++)c+=Math.floor(Math.random()*150+60).toString(16);return c}],
+ ["配色方案","主色深浅","主色 HEX","#7B4BFF",function(v){var s=v[0].replace("#","");if(s.length!==6)return "要 6 位";var r=parseInt(s.slice(0,2),16),g=parseInt(s.slice(2,4),16),b=parseInt(s.slice(4,6),16);function m(x,f){var y=Math.max(0,Math.min(255,Math.round(x*f))).toString(16);return y.length<2?"0"+y:y}return "深 #"+m(r,.7)+m(g,.7)+m(b,.7)+"\n浅 #"+m(r,1.35)+m(g,1.35)+m(b,1.35)}],
+ ["抽奖码","随机六位","随便填","1",function(){return "C"+String(Math.floor(100000+Math.random()*900000))}],
+ ["随机 IP","内网地址","随便填","1",function(){return "192.168."+(1+Math.floor(Math.random()*254))+"."+(1+Math.floor(Math.random()*254))}],
+ ["随机 MAC","网卡地址","随便填","1",function(){var h="0123456789ABCDEF",o=[];for(var i=0;i<6;i++)o.push(h[Math.floor(Math.random()*16)]+h[Math.floor(Math.random()*16)]);return o.join(":")}],
+ ["随机端口","1024-65535","随便填","1",function(){return String(1024+Math.floor(Math.random()*64000))}],
+ ["随机日期","近一年","随便填","1",function(){return new Date(Date.now()-Math.floor(Math.random()*365*86400000)).toISOString().slice(0,10)}],
+ ["随机时间","一天内","随便填","1",function(){function p(n){return ("0"+n).slice(-2)}return p(Math.floor(Math.random()*24))+":"+p(Math.floor(Math.random()*60))}],
+ ["随机经纬度","全球随机","随便填","1",function(){return nf(Math.random()*180-90)+", "+nf(Math.random()*360-180)}],
+ ["随机短句","来一句","随便填","1",function(){var a=["今天也要好好写代码。","慢一点也没关系。","先做完，再做好。","灵感来的时候别关编辑器。","一个小功能也是进步。"];return a[Math.floor(Math.random()*a.length)]}],
+ ["随机标题","标题素材","随便填","1",function(){var a=["我用手机做了个 App","三分钟搞定","这个思路真不错","从零到上线","一个按钮的故事"];return a[Math.floor(Math.random()*a.length)]}],
+ ["随机色板","五个色","随便填","1",function(){var o=[];for(var i=0;i<5;i++){var c="#";for(var j=0;j<3;j++)c+=Math.floor(Math.random()*150+60).toString(16);o.push(c)}return o.join("  ")}],
+ ["幸运数字","1-99","随便填","1",function(){return String(1+Math.floor(Math.random()*99))}],
+ ["二维码内容","要编码的文本","文本","https://github.com/1118xy/cosine",function(v){return "把这段交给任意二维码工具：\n"+v[0]+"\n长度 "+v[0].length}],
+ ["密码强度","打分","密码","Abc123!@#",function(v){var s=v[0],n=0;if(s.length>=8)n++;if(s.length>=12)n++;if(/[a-z]/.test(s))n++;if(/[A-Z]/.test(s))n++;if(/\d/.test(s))n++;if(/[^\w]/.test(s))n++;return "强度 "+n+"/6 · "+(n>=5?"很强":n>=3?"还行":"太弱")}],
+ ["随机抽人","名单里抽","名单逗号分开","小明,小红",function(v){var a=v[0].split(/[,，\s]+/).filter(Boolean);return a.length?("抽中 "+a[Math.floor(Math.random()*a.length)]):"写名单"}],
+ ["随机分组","平均分组","名单\\n组数","a,b,c,d\\n2",function(v){var a=v[0].split(/[,，\s]+/).filter(Boolean),n=Math.max(1,+v[1]),g=[];for(var i=0;i<n;i++)g.push([]);a.forEach(function(x,i){g[i%n].push(x)});return g.map(function(x,i){return "第"+(i+1)+"组："+x.join("、")}).join("\n")}],
+ ["提成计算","销售额×比例","销售额\\n比例%","50000\\n3",function(v){return nf(+v[0]*+v[1]/100)+" 元"}],
+ ["水费","吨×单价","吨\\n单价","12\\n3.5",function(v){return nf(+v[0]*+v[1])+" 元"}],
+ ["燃气费","立方×单价","立方\\n单价","20\\n2.8",function(v){return nf(+v[0]*+v[1])+" 元"}],
+ ["快递重量费","首重续重","重量kg\\n首重kg\\n首重价\\n续重价","3\\n1\\n10\\n5",function(v){var w=+v[0],f=+v[1],p1=+v[2],p2=+v[3];return w<=f?p1+" 元":nf(p1+Math.ceil(w-f)*p2)+" 元"}],
+ ["发票税额","按点数","金额\\n税点%","5000\\n6",function(v){return "税额 "+nf(+v[0]*+v[1]/100)+"，价税合计 "+nf(+v[0]*(1+(+v[1])/100))}],
+ ["里程油耗","每公里多少钱","公里\\n油耗\\n油价","500\\n7\\n8",function(v){return nf(+v[1]/100*+v[2])+" 元/公里，共 "+nf(+v[0]*+v[1]/100*+v[2])+" 元"}]
+];
+var SYSACTS=[
+ ["设置","版本/背景/权限","panel:set"],["切换 Cosine 版本","下载装完随时切","panel:versions"],
+ ["工具总览","500 项全部在这","panel:tools"],["外观与特效","背景玻璃激光岛","panel:look"],
+ ["系统与安全","权限清理日志","panel:sys"],["版本与更新","14 个版本","panel:ver"],
+ ["工程操作","20 个动作","panel:proj"],["资料下载","文档说明历史","panel:files"],
+ ["隐私政策","数据都在本机","panel:privacy"],["权限说明","要哪些权限","panel:permdoc"],
+ ["关于本包","版本签名","panel:about"],["设备信息","机型与系统","act:device"],
+ ["统计","工程/版本/体积","panel:stats"],["操作记录","最近动作","panel:log"],
+ ["回收站","还原删掉的","panel:trash"],["模板","现成六个","panel:tpl"],
+ ["AI 对话","填接口写代码","panel:ai"],["评析工程","打分+问题","panel:score"],
+ ["历史版本","1.0 到现在","panel:hist"],["悬浮窗","球的大小颜色","panel:float"],
+ ["动画灵敏度","0.2-2 倍","panel:sens"],["背景 · 角色风","真实高清角色图","panel:theme"],
+ ["流动玻璃","毛玻璃+流光","act:glass"],["灵动岛","顶部胶囊","act:island"],
+ ["音乐特效","跳动音浪","act:music"],["激光扫光","三道紫光","act:laser"],
+ ["自动优化","自动加薄雾","act:autoopt"],["深色模式","夜间用","act:dark"],
+ ["浅色模式","白底","act:light"],["圆角大小","0-20","act:radius"],
+ ["字号大小","11-16","act:font"],["清理缓存","不碰工程","act:clean"],
+ ["存储权限","写文件要它","act:perm_store"],["悬浮窗权限","浮球要它","act:perm_float"],
+ ["通知权限","下载提示","act:perm_notify"],["电池优化","别被杀","act:battery"],
+ ["截图","存到相册","act:shot"],["录屏","系统录制","act:record"],
+ ["网络诊断","能不能连","act:net"],["崩溃记录","留下原因","act:crash"],
+ ["复制 QQ 号","支持我们","act:qq"],["新建工程","浮层里建","act:create"],
+ ["全选工程","勾上全部","act:selall"],["批量删除","一起进回收站","act:sel"],
+ ["收藏筛选","只看收藏","act:fav"],["排序切换","时间名称体积","act:sort"],
+ ["导入工程","从文件进","act:import"],["导出清单","列表导出","act:export"],
+ ["备份全部","打成一个 zip","act:backupAll"],["打开编辑器","进本体","act:editor"],
+ ["刷新列表","重读本机工程","act:reload"],["恢复纯白","默认背景","act:white"],
+ ["导入图片背景","从相册选","act:pickimg"],["导入视频背景","选视频","act:pickvid"]
+];
+var TOOLS=[];
+function buildTools(){
+  var T=[];
+  U.forEach(function(cat){
+    var units=cat[1],names=Object.keys(units);
+    PAIRS.forEach(function(pr){
+      var a=names[pr[0]],b=names[pr[1]];
+      if(!a||!b||a===b)return;
+      T.push({g:cat[0]+"换算",t:cat[0]+" · "+a+"→"+b,d:"把 "+a+" 换成 "+b,f:[["数值","1"]],
+        units:units,a:a,b:b,cat:cat[0],r:function(v){return convRun(this,v)}});
+    });
+  });
+  function pushArr(list,group){list.forEach(function(x){
+    var cb=x[x.length-1],def=(typeof x[3]==="string")?x[3]:"";
+    var labs=String(x[2]).split("\n"),defs=def.split("\n");
+    T.push({g:group,t:x[0],d:x[1],
+      f:labs.map(function(l,i){return [l,defs[i]||""]}),
+      r:function(v){return cb(v.map(String))}});
+  })}
+  pushArr(TEXTF,"文本处理");pushArr(CALCF,"计算");pushArr(DATEF,"日期时间");pushArr(GENF,"生成器");
+  SYSACTS.forEach(function(x){T.push({g:"系统与应用",t:x[0],d:x[1],go:x[2]})});
+  var allPairs=[];
+  U.forEach(function(c,ci){var ns=Object.keys(c[1]);for(var i=0;i<ns.length;i++)for(var j=0;j<ns.length;j++)if(i!==j)allPairs.push([ci,i,j])});
+  var k=0;
+  while(T.length<500&&k<allPairs.length){
+    var p=allPairs[k++],c=U[p[0]],a=Object.keys(c[1])[p[1]],b=Object.keys(c[1])[p[2]];
+    var t=c[0]+" · "+a+"→"+b;
+    if(T.some(function(x){return x.t===t}))continue;
+    T.push({g:c[0]+"换算",t:t,d:"把 "+a+" 换成 "+b,f:[["数值","1"]],units:c[1],a:a,b:b,cat:c[0],r:function(v){return convRun(this,v)}});
+  }
+  return T.slice(0,500);
 }
-function findFeat(t){for(var i=0;i<FEATS.length;i++)if(FEATS[i].t===t)return FEATS[i];return null}
-function runFeat(enc){
-  var t=decodeURIComponent(enc),f=findFeat(t);
-  if(!f){toast("没找到这一项");return}
-  var g=f.go||"";
-  try{
-    if(g.indexOf("tool:")===0)return openTool(g.slice(5));
-    if(g.indexOf("panel:")===0)return openPanel(g.slice(6));
-    if(g.indexOf("fx:")===0){S.fx=g.slice(3);applyLook();toast("特效已切到 "+g.slice(3));return}
-    return ACT(g,f);
-  }catch(e){toast("这一项出错："+e.message)}
-}
+TOOLS=buildTools();
+var TOTAL=TOOLS.length;
+function findTool(t){for(var i=0;i<TOOLS.length;i++)if(TOOLS[i].t===t)return TOOLS[i];return null}
+</script>
+<script>
+function fmt(t){try{var d=new Date(t||Date.now());return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}catch(e){return ""}}
+function isFav(n){return (S.fav||[]).indexOf(n)>=0}
+function icHtml(p){if(p&&p.iconImg)return '<img src="'+esc(p.iconImg)+'" alt="">';if(p&&p.icon&&p.icon!=="app")return esc(p.icon);return "C"}
 function projBody(){
   var q=((el("q")&&el("q").value)||"").trim().toLowerCase();
   var list=(S.projects||[]).filter(function(p){
@@ -419,443 +556,151 @@ function projBody(){
   });
   return h;
 }
-function isFav(n){return (S.fav||[]).indexOf(n)>=0}
-function fmt(t){try{var d=new Date(t||Date.now());return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}catch(e){return ""}}
-function icHtml(p){if(p&&p.iconImg)return '<img src="'+esc(p.iconImg)+'" alt="">';if(p&&p.icon&&p.icon!=="app")return esc(p.icon);return "C"}
-function render(){paintSecs();
+function render(){
+  try{
+    var n=(S.projects||[]).length;
+    el("home").innerHTML='<div class="secrow2"><b>我的工程</b><span>'+n+' 个 · 全部功能在顶上那一行往右滑</span></div>'+projBody();
+  }catch(e){
+    try{el("home").innerHTML='<div class="empty">暂时还没有工程</div><div class="mkcenter"><button class="btn" onclick="createOne()">添加工程 ＋</button></div><div class="hint">这一页出了点问题：'+esc(e.message||"")+'</div>'}catch(_){}
+  }
   var sort=S.sort||"time";
   if(el("chipSort"))el("chipSort").textContent="排序："+(sort==="name"?"名称":sort==="size"?"体积":"时间");
   if(el("chipFav")){el("chipFav").textContent=S.onlyFav?"收藏（只看）":"收藏";el("chipFav").className=S.onlyFav?"on":""}
-  var n=Object.keys(SEL).filter(function(k){return SEL[k]}).length;
-  if(el("selinfo"))el("selinfo").textContent=SELMODE?(n?("删除 "+n+" 个"):"批量操作"):"批量操作";
+  var c=Object.keys(SEL).filter(function(k){return SEL[k]}).length;
+  if(el("selinfo"))el("selinfo").textContent=SELMODE?(c?("删除 "+c+" 个"):"批量操作"):"批量操作";
   if(el("cnt"))el("cnt").textContent=(S.projects||[]).length?("没有更多了（共 "+S.projects.length+" 个）"):"没有更多了";
 }
-
-/* ================= 100 项动作分发 ================= */
-function ACT(k){
-  var r;
-  switch(k){
-    case "create":return createOne();
-    case "createMany":return createOne();
-    case "clone":return promptClone();
-    case "pickicon":return pickIcon();
-    case "backup":return doBackup();
-    case "backupAll":r=call("backupAll");return toast(r&&r.ok?("备份好了："+(r.name||"")):((r&&r.msg)||"备份失败"));
-    case "restore":return openPanel("trash");
-    case "purge":return promptPurge();
-    case "sel":SELMODE=true;render();return toast("点工程选中，再点底部按钮删");
-    case "fav":S.onlyFav=!S.onlyFav;render();return toast(S.onlyFav?"只看收藏":"显示全部");
-    case "sort":return cycleSort();
-    case "focusq":var qq=el("q");if(qq){qq.focus();qq.scrollIntoView({behavior:"smooth",block:"center"})}return;
-    case "import":return doImport();
-    case "export":r=call("exportList");return toast(r&&r.ok?("已导出："+(r.name||"")):((r&&r.msg)||"导出失败"));
-    case "editor":return enterEditor();
-    case "versions":return openPanel("versions");
-    case "verAll":return (call("versionsJson"),toast("去版本库里点「全选」再「下载选中」"),openPanel("versions"));
-    case "verNone":VERSEL={};return toast("已都不选");
-    case "update":return updCheck();
-    case "offline":return toast("离线清单在 assets/apk/list.json，断网也能列出来");
-    case "compiler":return dlCompiler();
-    case "glass":S.glass=S.glass?0:1;applyLook();ls("glass",S.glass);return toast(S.glass?"流动玻璃：开":"流动玻璃：关");
-    case "island":S.island=S.island?0:1;applyLook();ls("island",S.island);return toast(S.island?"灵动岛：开":"灵动岛：关");
-    case "music":S.music=S.music?0:1;if(S.music){S.island=1;applyLook();el("island").classList.add("big");el("islTx").textContent="正在播放 · 桌面音乐";}else{el("island").classList.remove("big");el("islTx").textContent="Cosine 音乐特效"}return toast(S.music?"音乐特效：开":"音乐特效：关");
-    case "dark":S.theme=23;applyLook();return toast("深色模式");
-    case "light":S.theme=20;applyLook();return toast("浅色模式");
-    case "scrollanim":S.scrollanim=S.scrollanim?0:1;return toast(S.scrollanim?"滚动动画：开":"滚动动画：关");
-    case "edge":return toast("左右边缘渐隐一直开着，滑动时会加深");
-    case "radius":S.radius=S.radius>=20?8:S.radius+4;applyLook();return toast("圆角 "+S.radius+"px");
-    case "font":S.fs=S.fs>=16?11:S.fs+1;applyLook();render();return toast("字号 "+S.fs+"px");
-    case "perm_store":r=call("perm","storage");return toast(r&&r.ok?"存储权限已开":((r&&r.msg)||"去系统设置里给「所有文件访问」"));
-    case "perm_float":r=call("perm","float");return toast(r&&r.ok?"悬浮窗权限已开":((r&&r.msg)||"去系统设置里开「显示在其他应用上层」"));
-    case "perm_notify":r=call("perm","notify");return toast(r&&r.ok?"通知权限已开":((r&&r.msg)||"去系统设置里开通知"));
-    case "clean":r=call("clean");return toast(r&&r.ok?"缓存清了":((r&&r.msg)||"这个版没有清理接口"));
-    case "crash":r=call("crashLog");return toast(r&&r.ok?("最近崩溃："+(r.text||"没有")):((r&&r.msg)||"没有崩溃记录"));
-    case "battery":r=call("battery");return toast(r&&r.ok?"已申请忽略电池优化":((r&&r.msg)||"要手动去系统里设"));
-    case "device":r=call("device");return openPanel("device");
-    case "shot":r=call("shot");return toast(r&&r.ok?"已截图到相册":((r&&r.msg)||"截不了"));
-    case "record":r=call("tool","record");return toast(r&&r.ok?"开始录屏":((r&&r.msg)||"录屏要系统授权"));
-    case "net":r=call("net");return toast(r&&r.ok?("网络正常，"+Math.round((r.ms||0))+" ms"):((r&&r.msg)||"网络不通"));
-    default:return toast("这一项还在做：" + k);
+function load(silent){
+  var r=call("init");
+  if(r&&r.ok){
+    S.projects=r.projects||[];S.versions=r.versions||[];S.ai=r.ai||{};S.float=r.float||{};
+    S.fav=(r.fav||[]).map(function(x){return typeof x==="string"?x:(x&&x.n)||""});
+    if(r.icon&&r.icon!=="app")el("logo").textContent=r.icon;
+  }else{S.projects=[];S.versions=[]}
+  var has={};S.projects.forEach(function(p){has[p.n]=1});
+  Object.keys(PEND).forEach(function(k){if(!has[k])S.projects.push(PEND[k])});
+  try{var v=call("versionsJson");if(v&&v.length)S.versions=v}catch(e){}
+  render();
+  if(!S.projects.length&&!silent){
+    setTimeout(function(){
+      var r2=call("init");
+      if(r2&&r2.ok){S.projects=r2.projects||[];render()}
+      else toast("读工程失败："+((r2&&r2.msg)||"本机接口报错"));
+    },300);
   }
 }
-function promptClone(){if(!(S.projects||[]).length)return createOne();
-  var n=(S.projects[0]||{}).n||"工程";var name=prompt("克隆成什么名字？",n+" 副本");if(name===null)return;
-  var r=call("create",name,"html");toast(r&&r.ok?"已克隆（同模板）":((r&&r.msg)||"克隆失败"));if(r&&r.ok)load()}
-function pickIcon(){if(!(S.projects||[]).length)return createOne();
-  var name=prompt("给哪个工程换图标？（写工程名）",(S.projects[0]||{}).n||"");if(!name)return;
-  var r=call("pickIconImg",name);toast(r&&r.ok?"图标换好了":((r&&r.msg)||"换图失败"));load()}
-function doBackup(){var n=prompt("备份哪个工程？",(S.projects[0]||{}).n||"");if(!n)return;
-  var r=call("backup",n);toast(r&&r.ok?("备份好了："+(r.name||"")):((r&&r.msg)||"备份失败"))}
-function promptPurge(){var n=prompt("彻底删除（不进回收站），写工程名确认");if(!n)return;
-  if(n!==((S.projects[0]||{}).n||"")){toast("名字不对，先不动");return}
-  var r=call("purge",n);toast(r&&r.ok?"已彻底删除":((r&&r.msg)||"删不掉"));load()}
-
-/* ================= 小工具引擎 ================= */
-function pow(a,b){return Math.pow(a,b)}
-function nf(x){if(!isFinite(x))return "算不出来";return (Math.round(x*10000)/10000).toString()}
-var TOOLRUN={
- "计算器":{"f":[["算式","1+2*3"]],"r":function(v){var s=String(v[0]||"").replace(/[^0-9+\-*/(). %]/g,"");if(!s)return "写个算式";try{return String(Function("return ("+s+")")())}catch(e){return "算式有问题"}}},
- "单位·长度":{"f":[["数值","1"],["从(米/厘米/英寸/英尺)","米"],["到","厘米"]],"r":function(v){var u={"米":1,"厘米":0.01,"英寸":0.0254,"英尺":0.3048};var a=u[v[1]]||1,b=u[v[2]]||0.01;return nf((parseFloat(v[0])||0)*a/b)}},
- "单位·温度":{"f":[["数值","25"],["从(℃/℉/K)","℃"],["到","℉"]],"r":function(v){var x=parseFloat(v[0])||0,f=v[1],t=v[2];var c=f==="℉"?(x-32)*5/9:f==="K"?x-273.15:x;
-   return nf(t==="℉"?c*9/5+32:t==="K"?c+273.15:c)}},
- "单位·重量":{"f":[["数值","1"],["从(kg/斤/磅)","kg"],["到","斤"]],"r":function(v){var u={"kg":1,"斤":0.5,"磅":0.4536};return nf((parseFloat(v[0])||0)*(u[v[1]]||1)/(u[v[2]]||0.5))}},
- "随机数":{"f":[["最小","1"],["最大","100"]],"r":function(v){var a=Math.ceil(parseFloat(v[0])||0),b=Math.floor(parseFloat(v[1])||0);if(b<a)return "最大要大于最小";return String(a+Math.floor(Math.random()*(b-a+1)))}},
- "抽签":{"f":[["名单(逗号分开)","小明,小红,小刚"]],"r":function(v){var a=String(v[0]||"").split(/[,，\s]+/).filter(Boolean);if(!a.length)return "写几个名字";return "抽中："+a[Math.floor(Math.random()*a.length)]}},
- "抛硬币":{"f":[],"r":function(){return Math.random()<.5?"正面":"反面"}},
- "骰子":{"f":[["几个","1"]],"r":function(v){var n=Math.min(10,Math.max(1,parseInt(v[0]||"1",10))),o=[];for(var i=0;i<n;i++)o.push(1+Math.floor(Math.random()*6));return o.join("  ")}},
- "密码生成":{"f":[["长度","12"]],"r":function(v){var n=Math.min(40,Math.max(4,parseInt(v[0]||"12",10))),s="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%",o="";for(var i=0;i<n;i++)o+=s[Math.floor(Math.random()*s.length)];return o}},
- "Base64 编":{"f":[["文本","你好"]],"r":function(v){try{return btoa(unescape(encodeURIComponent(String(v[0]||""))))}catch(e){return "编不了"}}},
- "Base64 解":{"f":[["文本","5L2g5aW9"]],"r":function(v){try{return decodeURIComponent(escape(atob(String(v[0]||""))))}catch(e){return "不是合法 Base64"}}},
- "URL 编码":{"f":[["文本","a b&c"]],"r":function(v){return encodeURIComponent(String(v[0]||""))}},
- "URL 解码":{"f":[["文本","a%20b"]],"r":function(v){try{return decodeURIComponent(String(v[0]||""))}catch(e){return "解不了"}}},
- "JSON 美化":{"f":[["内容","{\"a\":1}"]],"r":function(v){try{return JSON.stringify(JSON.parse(String(v[0]||"")),null,2)}catch(e){return "不是合法 JSON"}}},
- "字数统计":{"f":[["文本","写点东西"]],"r":function(v){var s=String(v[0]||"");var cn=(s.match(/[\u4e00-\u9fa5]/g)||[]).length;return "字数 "+s.length+" · 汉字 "+cn+" · 行 "+(s.split(/\n/).length)}},
- "大小写":{"f":[["文本","Hello"]],"r":function(v){return "大写："+String(v[0]||"").toUpperCase()+"\n小写："+String(v[0]||"").toLowerCase()}},
- "时间戳":{"f":[["时间戳或日期","1700000000"]],"r":function(v){var s=String(v[0]||"").trim();if(/^\d+$/.test(s)){var d=new Date(s.length>12?+s:+s*1000);return d.toLocaleString()}var t=new Date(s);if(isNaN(t))return "看不懂";return Math.floor(t.getTime()/1000)+" (秒)"}},
- "日期差":{"f":[["开始","2027-01-01"],["结束","2027-12-31"]],"r":function(v){var a=new Date(v[0]),b=new Date(v[1]);if(isNaN(a)||isNaN(b))return "日期要写 2027-01-01";return "相差 "+Math.round((b-a)/86400000)+" 天"}},
- "倒计时":{"f":[["秒数","60"]],"r":function(v){var n=parseInt(v[0]||"60",10);if(!(n>0))return "写个正数";toast("倒计时开始 "+n+" 秒");setTimeout(function(){toast("时间到")},n*1000);return n+" 秒后提醒你"}},
- "秒表":{"f":[["起点时间戳(可空)",""]],"r":function(v){var s=String(v[0]||"").trim();if(!s)return "现在："+Math.floor(Date.now()/1000)+"\n把它填进上一格再跑一次算间隔";return "已过 "+nf((Date.now()-Number(s)*1000)/1000)+" 秒"}},
- "番茄钟":{"f":[["分钟","25"]],"r":function(v){var n=Math.min(90,Math.max(1,parseInt(v[0]||"25",10)));toast("番茄钟开始 "+n+" 分钟");setTimeout(function(){toast("番茄钟结束，休息一下")},n*60000);return n+" 分钟专注中，结束会提醒"}},
- "BMI":{"f":[["身高cm","170"],["体重kg","60"]],"r":function(v){var h=(parseFloat(v[0])||0)/100,w=parseFloat(v[1])||0;if(h<=0)return "身高要填";var b=w/(h*h);var s=b<18.5?"偏瘦":b<24?"正常":b<28?"偏胖":"肥胖";return "BMI "+nf(b)+" · "+s}},
- "折扣":{"f":[["原价","199"],["折扣(0-10)","7"]],"r":function(v){var p=parseFloat(v[0])||0,z=parseFloat(v[1])||10;return "到手 "+nf(p*z/10)+" 元，省 "+nf(p-p*z/10)}},
- "AA 分账":{"f":[["总价","300"],["人数","4"],["小费%","0"]],"r":function(v){var t=(parseFloat(v[0])||0)*(1+(parseFloat(v[2])||0)/100),n=Math.max(1,parseInt(v[1]||"1",10));return "人均 "+nf(t/n)+" 元"}},
- "房贷月供":{"f":[["贷款万元","100"],["年利率%","3.1"],["年数","30"]],"r":function(v){var P=(parseFloat(v[0])||0)*10000,r=(parseFloat(v[1])||0)/100/12,n=(parseFloat(v[2])||30)*12;if(!P||!n)return "填完整";var m=r?P*r*pow(1+r,n)/(pow(1+r,n)-1):P/n;return "月供 "+nf(m)+" 元 · 总还 "+nf(m*n)}},
- "复利":{"f":[["本金","10000"],["年利率%","3"],["年数","5"]],"r":function(v){var P=parseFloat(v[0])||0,r=(parseFloat(v[1])||0)/100,n=parseFloat(v[2])||0;return "本息 "+nf(P*pow(1+r,n))+" 元"}},
- "进制转换":{"f":[["数字","255"],["从(2/8/10/16)","10"]],"r":function(v){var n=parseInt(String(v[0]||""),parseInt(v[1]||"10",10));if(isNaN(n))return "数字不对";return "2进制 "+n.toString(2)+"\n8进制 "+n.toString(8)+"\n16进制 "+n.toString(16).toUpperCase()}},
- "质数判断":{"f":[["数字","97"]],"r":function(v){var n=parseInt(v[0]||"0",10);if(n<2)return n+" 不是质数";for(var i=2;i*i<=n;i++)if(n%i===0)return n+" 不是质数（能被 "+i+" 整除）";return n+" 是质数"}},
- "阶乘":{"f":[["n","10"]],"r":function(v){var n=parseInt(v[0]||"0",10);if(n<0||n>170)return "0-170 之间";var r=1;for(var i=2;i<=n;i++)r*=i;return n+"! = "+r}},
- "斐波那契":{"f":[["第几项","20"]],"r":function(v){var n=parseInt(v[0]||"1",10);if(n<1||n>90)return "1-90";var a=0,b=1;for(var i=1;i<n;i++){var t=a+b;a=b;b=t}return "第 "+n+" 项 = "+b}},
- "最大公约数":{"f":[["a","24"],["b","36"]],"r":function(v){var a=Math.abs(parseInt(v[0]||"0",10)),b=Math.abs(parseInt(v[1]||"0",10));while(b){var t=b;b=a%b;a=t}return "GCD = "+a}},
- "平均数":{"f":[["数字(逗号分开)","1,2,3,4"]],"r":function(v){var a=String(v[0]||"").split(/[,，\s]+/).map(Number).filter(function(x){return !isNaN(x)});if(!a.length)return "写点数字";var s=a.reduce(function(x,y){return x+y},0);return "和 "+nf(s)+" · 平均 "+nf(s/a.length)+" · 最大 "+Math.max.apply(null,a)+" · 最小 "+Math.min.apply(null,a)}},
- "比例换算":{"f":[["a","1"],["b","2"],["c","10"]],"r":function(v){var a=parseFloat(v[0])||0,b=parseFloat(v[1])||0,c=parseFloat(v[2])||0;if(!a)return "a 不能是 0";return "d = "+nf(b*c/a)}},
- "HEX→RGB":{"f":[["颜色","#7B4BFF"]],"r":function(v){var s=String(v[0]||"").replace("#","");if(s.length!==6)return "要 6 位，如 #7B4BFF";return "rgb("+parseInt(s.slice(0,2),16)+","+parseInt(s.slice(2,4),16)+","+parseInt(s.slice(4,6),16)+")"}},
- "RGB→HEX":{"f":[["r","123"],["g","75"],["b","255"]],"r":function(v){function h(x){var s=Math.max(0,Math.min(255,parseInt(x||"0",10))).toString(16);return s.length<2?"0"+s:s}return "#"+h(v[0])+h(v[1])+h(v[2])}},
- "随机颜色":{"f":[],"r":function(){var c="#";for(var i=0;i<3;i++){var s=Math.floor(Math.random()*150+60).toString(16);c+=s}return c}},
- "昵称生成":{"f":[["风格(酷/软/古)","酷"]],"r":function(v){var a=["暗夜","潮汐","星屑","零度","回声","破晓","流萤","极昼"],b=["行者","旅人","观测者","调音师","共鸣者","拾光人"];return a[Math.floor(Math.random()*a.length)]+b[Math.floor(Math.random()*b.length)]}},
- "阅读时长":{"f":[["文本","贴一段文字"]],"r":function(v){var n=String(v[0]||"").length;return "约 "+n+" 字，读完要 "+nf(n/300)+" 分钟"}},
- "正则测试":{"f":[["正则","^a\\d+"],["文本","a123"]],"r":function(v){try{var re=new RegExp(String(v[0]||""));return re.test(String(v[1]||""))?"匹配上了":"没匹配"}catch(e){return "正则写错了"}}},
- "文本对比":{"f":[["A","第一行\n第二行"],["B","第一行\n第三行"]],"r":function(v){var a=String(v[0]||"").split("\n"),b=String(v[1]||"").split("\n"),o=[];for(var i=0;i<Math.max(a.length,b.length);i++)if((a[i]||"")!==(b[i]||""))o.push("第 "+(i+1)+" 行不同："+(a[i]||"空")+" → "+(b[i]||"空"));return o.length?o.join("\n"):"完全一样"}}
-};
-var TOOLNAME=MT.map(function(m){return m[0]});
-function openTool(name){
-  var T2=TOOLRUN[name];if(!T2){toast("这个工具还没做："+name);return}
-  var h='<div class="msgbox">'+esc((findFeat("工具 · "+name)||{}).d||"")+'</div>';
-  T2.f.forEach(function(f,i){h+='<div class="row"><label>'+esc(f[0])+'</label><input id="tf'+i+'" value="'+esc(f[1])+'" placeholder="'+esc(f[1])+'"></div>'});
-  h+='<div class="row"><button class="btn" onclick="runTool(\''+encodeURIComponent(name)+'\')">算一下</button></div>'
-   +'<div class="msgbox" id="tout">结果会显示在这。</div>';
-  openPanel("tool",null,name);
-  el("pbody").innerHTML=h;
-}
-function runTool(enc){
-  var name=decodeURIComponent(enc),T2=TOOLRUN[name],v=[];
-  T2.f.forEach(function(f,i){var e=el("tf"+i);v.push(e?e.value:f[1])});
-  var out="";try{out=T2.r(v)}catch(e){out="出错："+e.message}
-  el("tout").textContent=out;
-}
-
-/* ================= 面板 ================= */
-var PANELS={},TITLES={set:"设置",versions:"切换 Cosine 版本系统",more:"更多",tpl:"模板",ai:"AI 对话",score:"评析",log:"计 · 操作记录",trash:"回收站",files:"资料",doc:"使用说明",help:"问",theme:"背景 · 角色风",float:"悬浮窗",stats:"统计",hist:"历史版本",edit:"改工程",cleanNow:"清理缓存",privacy:"隐私政策",permdoc:"权限说明",about:"本包信息",device:"设备信息",sens:"动画灵敏度",tool:"小工具",tools:"工具 · 40 个",look:"外观与特效 · 15",sys:"系统与安全 · 15",ver:"版本与更新 · 10",proj:"工程操作 · 20"};
+</script>
+<script>
+var PANELS={},TITLES={set:"设置",versions:"切换 Cosine 版本系统",more:"更多",tpl:"模板",ai:"AI 对话",score:"评析",log:"计 · 操作记录",trash:"回收站",files:"资料",doc:"使用说明",help:"问",theme:"背景 · 角色风",float:"悬浮窗",stats:"统计",hist:"历史版本",edit:"改工程",privacy:"隐私政策",permdoc:"权限说明",perm:"权限",about:"本包信息",device:"设备信息",sens:"动画灵敏度",tools:"工具 · 500 项",look:"外观与特效",sys:"系统与安全",ver:"版本与更新",proj:"工程操作",tool:"小工具"};
 function openPanel(name,arg,sub){
   try{
     var fn=PANELS[name];
-    var html=fn?fn(arg,sub):'<div class="msgbox">这一页还在做，先看别的。</div>';
+    var html=fn?fn(arg,sub):'<div class="msgbox">这一页还在做。</div>';
     el("ptitle").textContent=(TITLES[name]||name)+(sub?(" · "+sub):"");
     el("pbody").innerHTML=html;
-    el("panel").className="panel on";el("panel").scrollTop=0;
+    el("panel").className="sheet on";el("scrim").className="on";el("pbody").scrollTop=0;
     if(name==="versions")loadVersions();
     if(name==="trash")loadTrash();
     if(name==="log")loadLog();
     if(name==="stats")loadStats();
     if(name==="hist")loadHist();
     if(name==="device")loadDevice();
+    if(name==="tools")paintTools();
   }catch(e){
     el("ptitle").textContent="这一页打不开";
-    el("pbody").innerHTML='<div class="msgbox">原因：'+esc(e.message||"未知错误")+'\n点右上角「关闭」就回首页，不影响用。</div>';
-    el("panel").className="panel on";
+    el("pbody").innerHTML='<div class="msgbox">原因：'+esc(e.message||"未知错误")+'\n点「关闭」回首页，工程不会丢。</div>';
+    el("panel").className="sheet on";el("scrim").className="on";
   }
 }
-function closePanel(){el("panel").className="panel";render()}
-function back(){if(el("panel").className.indexOf("on")>=0){closePanel();return}var p=el("popNew");if(p){closePop();return}if(document.querySelector(".sec:not(.open)")){OPEN.p=1;paintSecs()}toast("已经在首页了")}
+function closePanel(){el("panel").className="sheet";el("scrim").className=""}
+function back(){if(el("panel").className.indexOf("on")>=0){closePanel();return}if(el("popNew")){closePop();return}toast("已经在首页了")}
 function tile(t,d,ico,go){return '<div class="tile" onclick="panelGo(\''+go+'\')"><div class="k">'+ico+'</div><div class="x"><b>'+esc(t)+'</b><i>'+esc(d)+'</i></div><div class="go">›</div></div>'}
 function panelGo(go){if(go==="backupAll")return ACT("backupAll");openPanel(go)}
-
+var TPAGE=80,TQ="";
 PANELS.tools=function(){
-  var h='<div class="msgbox">40 个小工具，点哪个用哪个，算完就在那一页看结果。</div><div class="grid">';
-  MT.forEach(function(m){h+='<div class="gi" onclick="openTool(\''+encodeURIComponent(m[0])+'\')"><div class="k">●</div><div class="n">'+esc(m[0])+'</div></div>'});
-  return h+'</div>';
+  return '<div class="msgbox">共 '+TOTAL+' 项，全部在本机算或直接执行。每项点开都有自己的使用说明、条款和服务说明。</div>'
+   +'<div class="row"><input id="tq" placeholder="搜：换算 / 密码 / 日期 / 权限 …" oninput="TQ=this.value;TPAGE=80;paintTools()"></div>'
+   +'<div id="tlist"></div><div class="row"><button class="btn btn2" onclick="TPAGE+=120;paintTools()">加载更多</button></div>';
 };
-PANELS.proj=function(){return featPage("工程操作",CAT[0],"都作用在首页工程列表上；先选中工程再去点。")};
-PANELS.ver=function(){return featPage("版本与更新",CAT[1],"14 个版本同一个签名，装了就能互相覆盖。")};
-PANELS.look=function(){return featPage("外观与特效",CAT[3],"背景、玻璃、激光、灵动岛、灵敏度都在这。")};
-PANELS.sys=function(){return featPage("系统与安全",CAT[4],"权限、清理、日志、设备信息。")};
-function featPage(t,list,desc){
-  return '<div class="msgbox">'+esc(desc)+'</div><div class="grid">'+list.map(function(f){
-    return '<div class="gi" onclick="runFeat(\''+encodeURIComponent(f.t)+'\')"><div class="k">●</div><div class="n">'+esc(f.t)+'</div></div>'}).join("")+'</div>';
-}
-PANELS.more=function(){
-  return tile("设置","版本/背景/悬浮窗都在里","⚙","set")
-   +tile("背景 · 角色风","24 套原神 / 鸣潮风","◐","theme")
-   +tile("工具 · 40 个","全部小工具","▦","tools")
-   +tile("版本与更新","下载装切","⇄","versions")
-   +tile("模板","六个现成工程","▤","tpl")
-   +tile("AI 对话","接口存本机","◇","ai")
-   +tile("操作日志","最近动作","▥","log")
-   +tile("回收站","删掉的能还原","♻","trash")
-   +tile("统计","数量体积","∑","stats")
-   +tile("资料","文档与说明","▦","files")
-   +tile("隐私政策","8 条","§","privacy")
-   +tile("关于本包","签名版本","?","about");
-};
-PANELS.set=function(){
-  return '<div class="purple"><div class="t">设置</div><div class="s">版本、背景、特效、动效灵敏度、悬浮窗、备份、隐私，全在这。</div></div><div style="height:10px"></div>'
-   +tile("背景 · 角色风","24 套 原神 / 鸣潮风 + 特效","◐","theme")
-   +tile("动画灵敏度","0.2-2 倍，滑动和特效都跟它","◎","sens")
-   +tile("切换 Cosine 版本系统","下载 → 装 → 随时切","⇄","versions")
-   +tile("工具 · 40 个","计算换算随机全有","▦","tools")
-   +tile("模板","现成工程","▤","tpl")
-   +tile("AI 对话","填接口写代码","◇","ai")
-   +tile("评析工程","打分 + 问题","◎","score")
-   +tile("操作记录","最近动作","▥","log")
-   +tile("回收站","还原删掉的","♻","trash")
-   +tile("悬浮窗","球的大小颜色功能","◉","float")
-   +tile("统计","工程/版本/体积","∑","stats")
-   +tile("历史版本","1.0 到现在","⏱","hist")
-   +tile("资料","下载文档","▦","files")
-   +tile("隐私政策","数据都在本机","§","privacy")
-   +tile("权限说明","要哪些权限","⚑","permdoc")
-   +tile("关于本包","版本与签名","?","about")
-   +tile("备份整个应用","一个 zip 带走","⤓","backupAll");
-};
-
-/* 背景 / 角色风 */
-PANELS.theme=function(){
-  var groups={},order=[];
-  BG.forEach(function(t,i){(groups[t.g]=groups[t.g]||[]).push([i,t]);if(order.indexOf(t.g)<0)order.push(t.g)});
-  var h='<div class="msgbox">背景是真实高清角色图（鸣潮 4 张 · 原神 5 张），上面盖一层薄雾保证字看得清。默认纯白。</div>';
-  h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">'
-   +'<b class="chipx'+(S.glass?" on":"")+'" onclick="ACT(\'glass\')">流动玻璃</b>'
-   +'<b class="chipx'+(S.laser?" on":"")+'" onclick="laserToggle()">激光扫光</b>'
-   +'<b class="chipx'+(S.autoOpt?" on":"")+'" onclick="autoOpt()">自动优化</b>'
-   +'<b class="chipx'+(S.island?" on":"")+'" onclick="ACT(\'island\')">灵动岛</b>'
-   +'<b class="chipx'+(S.music?" on":"")+'" onclick="ACT(\'music\')">音乐特效</b>'
-   +'<b class="chipx" onclick="openPanel(\'sens\')">灵敏度</b></div>'
-   +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'
-   +'<b class="chipx" onclick="pickBg(\'image\')">导入图片</b>'
-   +'<b class="chipx" onclick="pickBg(\'video\')">导入视频</b>'
-   +'<b class="chipx" onclick="setBg(-1)">恢复纯白</b></div>';
-  h+='<div class="tgrid"><div class="tc'+(S.theme<0&&!MEDIA.path?" on":"")+'" onclick="setBg(-1)">'
-   +'<div class="sw" style="background:#fff"></div><div class="lb">纯白<i>默认</i></div></div>';
-  if(MEDIA.path){h+='<div class="tc on"><div class="sw" style="background:#EDE8FA;display:flex;align-items:center;justify-content:center;font-size:11px;color:#6E6788">我的'+(MEDIA.type==="video"?"视频":"图片")+'</div><div class="lb">自定义<i>已用</i></div></div>'}
-  h+='</div>';
-  order.forEach(function(g){
-    h+='<div class="gtitle">'+g+'</div><div class="tgrid">';
-    groups[g].forEach(function(pair){
-      var i=pair[0],t=pair[1];
-      h+='<div class="tc'+(S.theme===i?" on":"")+'" onclick="setBg('+i+')">'
-       +'<div class="sw" style="background-image:url('+t.f+');background-size:cover;background-position:center top"></div>'
-       +'<div class="lb">'+esc(t.n)+'<i>'+(S.theme===i?"已用":"")+'</i></div></div>';
-    });
-    h+='</div>';
+function paintTools(){
+  var box=el("tlist");if(!box)return;
+  var list=TOOLS.filter(function(t){return !TQ||t.t.indexOf(TQ)>=0||t.g.indexOf(TQ)>=0||(t.d||"").indexOf(TQ)>=0});
+  var h='<div class="hint">命中 '+list.length+' 项'+(list.length>TPAGE?"（显示前 "+TPAGE+" 项）":"")+'</div><div class="grid">';
+  list.slice(0,TPAGE).forEach(function(t){
+    h+='<div class="gi" onclick="openToolById(\''+encodeURIComponent(t.t)+'\')"><div class="k">●</div><div class="n">'+esc(t.t)+'</div></div>';
   });
-  return h;
-};
-PANELS.sens=function(){
-  return '<div class="msgbox">灵敏度越高，特效和滑动动画越快、粒子越多。现在 '+S.sens+' 倍。</div>'
-   +'<div class="row"><label>数值</label><input id="sv" type="range" min="0.2" max="2" step="0.1" value="'+S.sens+'" oninput="document.getElementById(\'svv\').textContent=this.value+\' 倍\'"><span id="svv" style="font-size:12px;width:54px">'+S.sens+' 倍</span></div>'
-   +'<div class="row"><button class="btn" onclick="saveSens()">保存</button></div>'
-   +'<div class="hint">省电可以拉到 0.4 以下，粒子会明显变少。</div>';
-};
-function saveSens(){S.sens=parseFloat(el("sv").value||"1");ls("sens",S.sens);applyLook();toast("灵敏度 "+S.sens+" 倍")}
-PANELS.tools=function(){
-  var h='<div class="msgbox">40 个小工具，点哪个用哪个，算完就在那一页看结果。</div><div class="grid">';
-  MT.forEach(function(m){h+='<div class="gi" onclick="openTool(\''+encodeURIComponent(m[0])+'\')"><div class="k">●</div><div class="n">'+esc(m[0])+'</div></div>'});
-  return h+'</div>';
-};
-
-/* 版本库 */
-PANELS.versions=function(){
-  return '<div class="purple"><div class="t">切换 Cosine 版本系统</div><div class="s">先在这下载文件，装完就能用；随时切回来，不用卸载。</div><div class="s" id="vsum">正在读版本清单…</div></div>'
-   +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px">'
-   +'<b class="chipx" onclick="verAll(true)">全选</b><b class="chipx" onclick="verAll(false)">都不选</b>'
-   +'<b class="chipx on" onclick="verDlSel()">下载选中</b><b class="chipx" onclick="dlCompiler()">下载网页编译器</b></div>'
-   +'<div id="vlist"><div class="hint">正在读…</div></div>';
-};
-function loadVersions(){
-  var L=S.versions||[],box=el("vlist");if(!box)return;
-  if(!L.length){box.innerHTML='<div class="hint">清单还没读出来。点顶栏「更新」刷新，或去「资料」下载历史版本网页。</div>';return}
-  var nOn=0;L.forEach(function(x){if(x.installed)nOn++});
-  var s=el("vsum");if(s)s.textContent="共 "+L.length+" 个版本 · 已装 "+nOn+" 个 · 同一签名可互相覆盖";
-  box.innerHTML=L.map(function(x){
-    return '<div class="vrow"><div class="l1"><div class="nm2">'+esc(x.name)+'<u>'+esc(x.ver||"")+'</u></div>'
-     +'<div class="act '+(x.installed?"ok":"")+'" onclick="verAct(\''+encodeURIComponent(x.key||"")+'\',\''+encodeURIComponent(x.pkg||"")+'\','+(x.installed?1:0)+')">'+(x.installed?"切换":"下载")+'</div></div>'
-     +'<div class="meta">'+esc(x.pkg||"")+' · 开发者 谢勇</div>'
-     +'<div class="meta" style="color:'+(x.installed?"#1B9E6B":"#A9A3BC")+'">'+(x.installed?"● 已装，点右边切过去":"○ 还没装，先下载")+'</div></div>';
-  }).join("");
+  box.innerHTML=h+'</div>';
 }
-function verAct(encKey,encPkg,installed){
-  var key=decodeURIComponent(encKey),pkg=decodeURIComponent(encPkg);
-  if(installed){var r=call("switchTo",pkg);toast(r&&r.ok?"已切到 "+pkg:((r&&r.msg)||"切换不了"));return}
-  var d=call("install",key);toast(d&&d.ok?"已开始下载，下完自动弹安装":((d&&d.msg)||"下载失败"));
+function openToolById(enc){
+  var t=decodeURIComponent(enc),tool=findTool(t);
+  if(!tool){toast("没找到这一项");return}
+  if(tool.go)return runGo(tool.go);
+  var h='<div class="msgbox">'+esc(tool.d||"")+'</div>';
+  tool.f.forEach(function(f,i){h+='<div class="row"><label>'+esc(f[0])+'</label><input id="tf'+i+'" value="'+esc(f[1])+'"></div>'});
+  h+='<div class="row"><button class="btn" onclick="runTool(\''+encodeURIComponent(t)+'\')">算一下</button>'
+   +'<button class="btn btn2" onclick="closePanel()">返回</button></div>'
+   +'<div class="msgbox" id="tout">结果会显示在这。</div>'
+   +'<div class="msgbox">'+esc(TERMS)+'\n分类：'+esc(tool.g)+'</div>';
+  el("ptitle").textContent=t;el("pbody").innerHTML=h;
+  el("panel").className="sheet on";el("scrim").className="on";el("pbody").scrollTop=0;
 }
-function verAll(on){VERSEL={};if(on)(S.versions||[]).forEach(function(x){VERSEL[x.key]=1});toast(on?"已全选":"已全不选")}
-function verDlSel(){var ks=Object.keys(VERSEL).filter(function(k){return VERSEL[k]});
-  if(!ks.length)return toast("先勾版本，或用「全选」");
-  ks.forEach(function(k){call("install",k)});toast("已开始下载 "+ks.length+" 个")}
-function dlCompiler(){var r=call("dl","https://aka.doubaocdn.com/s/8SfgUdf74J");toast(r&&r.ok?"已开始下载":"下载失败")}
-
-/* 回收站 / 模板 / AI / 评 / 日志 */
-PANELS.trash=function(){return '<div id="trashBox" class="hint">正在读…</div>'};
-function loadTrash(){var r=call("trash"),L=(r&&r.list)||[],box=el("trashBox");if(!box)return;
-  if(!L.length){box.innerHTML='<div class="empty">回收站是空的</div>';return}
-  box.innerHTML=L.map(function(x){var n=x.n||x;return '<div class="vrow"><div class="l1"><div class="nm2">'+esc(n)+'</div>'
-   +'<div class="act ok" onclick="doRestore(\''+encodeURIComponent(n)+'\')">还原</div></div></div>'}).join("")}
-function doRestore(enc){var r=call("restore",decodeURIComponent(enc));if(r&&r.ok){loadTrash();load();toast("已还原")}else toast((r&&r.msg)||"还原失败")}
-PANELS.tpl=function(){
-  var T=[["像素时钟","会走的数字时钟"],["记账本","收支记录"],["待办清单","勾选完成"],["个人主页","一屏介绍"],["问答卡","点开折叠"],["贪吃蛇","能玩"]];
-  return '<div class="hint">点一下直接在首页建好。</div>'+T.map(function(t){
-    return '<div class="tile" onclick="tplUse(\''+encodeURIComponent(t[0])+'\')"><div class="k">▣</div><div class="x"><b>'+t[0]+'</b><i>'+t[1]+'</i></div><div class="go">用它</div></div>'}).join("");
-};
-function tplUse(enc){var n=prompt("工程名",decodeURIComponent(enc));if(n===null)return;
-  var r=call("createTpl",n||decodeURIComponent(enc),"html");
-  if(r&&r.ok){closePanel();load();toast("已建："+(r.name||n))}else toast((r&&r.msg)||"建不了")}
-PANELS.ai=function(){var a=S.ai||{};
-  return '<div class="hint">接口、密钥、模型都在本机，不上传。</div>'
-   +'<div class="row"><label>接口</label><input id="au" value="'+esc(a.url||"")+'" placeholder="https://api.xxx.com/v1/chat/completions"></div>'
-   +'<div class="row"><label>密钥</label><input id="ak" value="'+esc(a.key||"")+'" placeholder="sk-..."></div>'
-   +'<div class="row"><label>模型</label><input id="am" value="'+esc(a.model||"")+'" placeholder="gpt-4o-mini"></div>'
-   +'<div class="row"><button class="btn" onclick="aiSave()">保存接口</button></div>'
-   +'<div class="row"><input id="cin" placeholder="说一句：帮我写个能计数的按钮"><button class="btn" onclick="aiSend()">发送</button></div>'
-   +'<div class="msgbox" id="chatbox" style="min-height:80px">还没有对话。</div>';};
-function aiSave(){var r=call("aiSave",el("au").value,el("ak").value,el("am").value);toast(r&&r.ok?"接口已保存":((r&&r.msg)||"保存失败"))}
-function aiSend(){var t=(el("cin").value||"").trim();if(!t)return;var box=el("chatbox");box.textContent="我："+t+"\n\n（等回答…）";
-  var r=call("chat",t);box.textContent="我："+t+"\n\n"+(r&&r.ok?(r.text||"(空)"):("出错："+((r&&r.msg)||"没配接口")))}
-PANELS.score=function(){
-  if(!(S.projects||[]).length)return '<div class="msgbox">还没有工程，先回首页建一个。</div>';
-  return '<div class="row"><label>评哪个</label><select id="sn">'+S.projects.map(function(p){return '<option>'+esc(p.n)+'</option>'}).join("")+'</select></div>'
-   +'<div class="row"><button class="btn" onclick="doScore()">开始评析</button></div><div class="msgbox" id="scoreBox">点上面按钮开始。</div>';};
-function doScore(){var n=el("sn").value,r=call("score",n),box=el("scoreBox");
-  if(!r||!r.ok){box.textContent="评不了："+((r&&r.msg)||"本机接口没给结果");return}
-  box.textContent="分数："+(r.score!=null?r.score:"--")+"\n问题："+((r.issues||[]).join("；")||"没发现")+"\n改进："+((r.tips||[]).join("；")||"暂无")}
-PANELS.log=function(){return '<div id="logBox" class="hint">正在读…</div>'};
-function loadLog(){var r=call("log"),L=(r&&r.list)||[],box=el("logBox");if(!box)return;
-  box.innerHTML=L.length?L.map(function(x){return '<div class="msgbox">'+esc(x.t||x.time||"")+' '+esc(x.a||x.act||"")+' '+esc(x.d||"")+'</div>'}).join(""):'<div class="empty">还没有记录</div>'}
-
-/* 悬浮窗 / 统计 / 历史 / 资料 / 说明 */
-PANELS.float=function(){var f=S.float||{};
-  return '<div class="hint">开了之后桌面上有个球：能拖、能改样子，点一下回工具箱。</div>'
-   +'<div class="row"><label>名字</label><input id="fn" value="'+esc(f.name||"小C")+'"></div>'
-   +'<div class="row"><label>大小</label><input id="fs" type="range" min="40" max="96" value="'+(f.size||56)+'"></div>'
-   +'<div class="row"><label>颜色</label><input id="fc" type="color" value="'+(f.color||"#6B4BFF")+'"></div>'
-   +'<div class="row"><button class="btn" onclick="saveFloat()">开启悬浮窗</button></div>'
-   +'<div class="hint">安卓 12 以上第一次开会弹「显示在其他应用上层」，同意才行。</div>';};
-function saveFloat(){var o={name:el("fn").value||"小C",size:parseInt(el("fs").value||"56",10),color:el("fc").value||"#6B4BFF",shape:"ball",fn:["麦克风","新建工程","AI 对话","更多页"]};
-  var r=call("floatSet",JSON.stringify(o),"1");toast(r&&r.ok?"悬浮窗已开":((r&&r.msg)||"开不了，检查悬浮窗权限"))}
-PANELS.stats=function(){return '<div id="stBox" class="hint">正在读…</div>'};
-function loadStats(){var r=call("stats"),box=el("stBox");
-  box.innerHTML='<div class="msgbox">'+esc(r&&r.ok?JSON.stringify(r,null,1):("读不到统计："+((r&&r.msg)||"")))+'</div>'
-   +'<div class="msgbox">本页功能共 '+TOTAL+' 项（工程 20 · 版本 10 · 工具 40 · 外观 15 · 系统 15）。</div>'}
-PANELS.hist=function(){return '<div id="histBox" class="hint">正在读…</div>'};
-function loadHist(){var r=call("history"),L=(r&&r.list)||[],box=el("histBox");if(!box)return;
-  if(!L.length){box.innerHTML='<div class="hint">本机没有历史清单，去「资料」下载历史版本网页。</div>';return}
-  box.innerHTML=L.map(function(x){return '<div class="vrow"><div class="l1"><div class="nm2">'+esc(x.name||"历史版本")+'<u>'+esc(x.ver||"")+'</u></div>'
-   +'<div class="act" onclick="histDl(\''+encodeURIComponent(x.url||"")+'\')">下载</div></div>'
-   +'<div class="meta">'+esc(x.pkg||"")+' · '+esc(x.date||"")+'</div></div>'}).join("")}
-function histDl(enc){var u=decodeURIComponent(enc);if(!u)return toast("这一版没有下载地址");
-  var r=call("dl",u);toast(r&&r.ok?"已开始下载":"下载失败")}
-PANELS.files=function(){
-  return '<div class="hint">四个文件随时能下载。</div>'
-   +'<div class="tile" onclick="fileGet(\'doc\')"><div class="k">▦</div><div class="x"><b>玩法文档</b><i>工具箱怎么用</i></div><div class="go">下载</div></div>'
-   +'<div class="tile" onclick="fileGet(\'use\')"><div class="k">▤</div><div class="x"><b>使用说明</b><i>这一版说明</i></div><div class="go">下载</div></div>'
-   +'<div class="tile" onclick="fileGet(\'up\')"><div class="k">▥</div><div class="x"><b>更新说明</b><i>改了什么</i></div><div class="go">下载</div></div>'
-   +'<div class="tile" onclick="fileGet(\'hist\')"><div class="k">⏱</div><div class="x"><b>历史版本网页</b><i>1.0 到现在</i></div><div class="go">下载</div></div>'
-   +'<div class="row"><button class="btn" onclick="openPanel(\'versions\')">去下载安装包</button></div>';
-};
-function fileGet(k){var r=call("fileSave",k);toast(r&&r.ok?("已存到 Download："+(r.name||"")):((r&&r.msg)||"下载失败"))}
-PANELS.doc=function(){
-  return '<div class="msgbox"><b>Cosine 工具箱 · 使用说明</b>\n\n'
-   +'1. 首页是折叠列表：点组标题展开/收起，工程在最上面。\n'
-   +'2. 工程行四个按钮：新建（拿它当底）、改（名字模板）、备份（zip）、进入（编辑器）。\n'
-   +'3. 删除先进回收站，「设置 → 回收站」能还原。\n'
-   +'4. 版本库在「设置 → 切换 Cosine 版本系统」，下载装完就能用，随时切。\n'
-   +'5. 背景在「设置 → 背景 · 角色风」：24 套，带特效，可配流动玻璃和灵动岛。\n'
-   +'6. 数据全在本机，不上传。</div>';
-};
-PANELS.help=function(){
-  var v="";try{v=call("init").ver||""}catch(e){}
-  return '<div class="msgbox">打不开某一页时：点右上角「关闭」回首页，再重进一次。还不行就把下面这行截图发我。</div>'
-   +'<div class="msgbox" style="color:#E24B4B">页面：'+esc(el("ptitle").textContent)+'\n版本：'+(v||"未知")+'\n功能数：'+TOTAL+'</div>'
-   +tile("切换版本系统","换个版本试试","⇄","versions")+tile("清理缓存","不碰工程","⌫","cleanNow");
-};
-PANELS.cleanNow=function(){var r=call("clean");toast(r&&r.ok?"缓存清了":((r&&r.msg)||"这个版本没有清理接口"));return '<div class="msgbox">清理完成（工程不会被删）。</div>'};
-PANELS.privacy=function(){
-  return '<div class="msgbox"><b>隐私政策（简版）</b>\n1. 工程、模板、备注只存在本机。\n2. 不采集设备唯一标识，不上传统计。\n3. AI 对话：只有你点「发送」时，才把那段文字发到你填的接口。\n4. 下载只会访问你点的链接。\n5. 权限：存储（读写工程）、悬浮窗（浮球）、通知（下载提示）、媒体（截图录屏）。\n6. 卸载本应用会删除本机数据，请先备份。\n7. 不做任何后台静默上传。\n8. 疑问可以在「问」里反馈。</div>';
-};
-PANELS.permdoc=function(){
-  return '<div class="msgbox">存储 / 所有文件访问：保存工程与解压压缩包。\n悬浮窗：桌面浮球。\n通知：下载与安装提示。\n相机麦克风：只有你点录音或录屏时才用。\n电池优化白名单：防止后台下载被杀。</div>';
-};
-PANELS.about=function(){
-  var i={};try{i=call("init")}catch(e){}
-  return '<div class="msgbox">应用：cosine增强（Cosine 工具箱）\n包名：top.cosine.toolbox\n版本：1.54.0（versionCode 76）\n签名 SHA-256：145c3ef4…51b0\n功能：'+TOTAL+' 项\n工程目录：'+esc(i.root||"本机私有目录")+'</div>'
-   +'<div class="msgbox">同一个签名，可以覆盖安装 1.52.3 / 1.53.0，工程不丢。</div>';
-};
-PANELS.device=function(){return '<div id="devBox" class="hint">正在读…</div>'};
-function loadDevice(){var r=call("device"),box=el("devBox");
-  box.innerHTML='<div class="msgbox">'+esc(r&&r.ok?JSON.stringify(r.info||r,null,1):("读不到："+((r&&r.msg)||"")))+'</div>'}
-PANELS.edit=function(name){
-  var p=(S.projects||[]).filter(function(x){return x.n===name})[0]||{};
-  var TPL=[["html","HTML 网页"],["empty","空工程"],["ai","AI 生成"]];
-  return '<div class="row"><label>名称</label><input id="rn" value="'+esc(name||"")+'"></div>'
-   +'<div class="row"><label>模板</label><select id="rt">'+TPL.map(function(t){
-      return '<option value="'+t[0]+'" '+((p.tpl===t[0])?"selected":"")+'>'+t[1]+'</option>'}).join("")+'</select></div>'
-   +'<div class="row"><button class="btn" onclick="doEdit(\''+encodeURIComponent(name||"")+'\')">保存修改</button></div>';
-};
-function doEdit(enc){var o=decodeURIComponent(enc),n=el("rn").value.trim(),t=el("rt").value;
-  var r=call("edit",o,n,t,"app");if(r&&r.ok){closePanel();load();toast("已保存")}else toast((r&&r.msg)||"保存失败")}
-
-/* ================= 新建浮层 ================= */
-var TPLS=[["html","HTML 网页","一张能直接打开的网页"],["empty","空工程","只有骨架，自己写"],["ai","AI 生成","用 AI 接口生成代码"]];
-function createOne(base){
-  if(el("popNew")){var f0=el("cn");if(f0)f0.focus();return}
-  var top=120;try{var a=el("hb3");if(a)top=a.getBoundingClientRect().bottom+8}catch(e){}
-  if(top<80)top=80;var maxH=innerHeight-top-16;if(maxH<230)maxH=230;
-  var h='<div class="pop pu" id="popNew" style="top:'+top+'px;max-height:'+maxH+'px">'
-   +'<div class="ph"><b>新建工程</b><span onclick="closePop()">关闭</span></div>'
-   +'<div class="row"><label>名称</label><input id="cn" placeholder="例如 我的第一个网页" value="'+esc(base?base+" 副本":"")+'"></div>'
-   +'<div class="row"><label>数量</label><input id="cq" type="number" min="1" max="50" value="1"></div>'
-   +'<div class="chips" id="tp">';
-  TPLS.forEach(function(t,i){h+='<b class="'+(i===0?"on":"")+'" data-k="'+t[0]+'" onclick="pickTpl(this)">'+t[1]+'</b>'});
-  h+='</div><div class="hint" id="tpd">'+TPLS[0][2]+'</div>'
-   +'<div class="row" style="justify-content:flex-end;gap:8px">'
-   +'<button class="btn btn2" onclick="closePop()">取消</button><button class="btn" onclick="doCreate()">创建</button></div></div>';
-  el("popHost").innerHTML=h;
-  var f=el("cn");if(f){f.focus();try{f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}
+function runTool(enc){
+  var t=decodeURIComponent(enc),tool=findTool(t),v=[];
+  if(!tool||!tool.r)return toast("这一项不是计算类");
+  tool.f.forEach(function(f,i){var e=el("tf"+i);v.push(e?e.value:f[1])});
+  var out="";try{out=String(tool.r(v))}catch(e){out="出错："+e.message}
+  if(el("tout"))el("tout").textContent=out;
 }
-function closePop(){el("popHost").innerHTML=""}
-function pickTpl(b){[].forEach.call(document.querySelectorAll("#tp b"),function(x){x.className=""});b.className="on";
-  var k=b.getAttribute("data-k");el("tpd").textContent=(TPLS.filter(function(t){return t[0]===k})[0]||TPLS[0])[2]}
-function doCreate(){
-  var n=(el("cn").value||"").trim(),q=parseInt(el("cq").value||"1",10);
-  var on=document.querySelector("#tp b.on"),tpl=on?on.getAttribute("data-k"):"html";
-  if(!n)return toast("先写个名称");
-  var r=(q<=1)?call("create",n,tpl):call("createMany",String(q),n,tpl);
-  if(!r||!r.ok)return toast((r&&r.msg)||"创建失败");
-  closePop();load();toast("已创建："+(r.name||n));
+function runGo(go){
+  var g=go||"";
+  if(g.indexOf("panel:")===0)return openPanel(g.slice(6));
+  return ACT(g.slice(4));
 }
-
-/* ================= 顶栏动作 ================= */
-function enterEditor(){
-  var L=S.projects||[];
-  if(!L.length)return createOne();
-  var p=L.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)})[0];
-  var r=call("open",p.n);
-  if(r&&r.ok)return toast("已进入："+p.n);
-  openPanel("versions");toast((r&&r.msg)||"进不去，先装一个版本")
+function runFeat(enc){
+  var t=decodeURIComponent(enc),x=findTool(t);
+  if(!x)return toast("没找到这一项");
+  return x.go?runGo(x.go):openToolById(enc);
 }
-function updCheck(){var r=call("init");toast(r&&r.ver?("当前版本 "+r.ver):"本机查询失败，页面照旧能用")}
-function supQQ(){var r=call("copy","1218742060");toast(r&&r.ok?"QQ 号已复制：1218742060":"QQ：1218742060")}
-function cycleSort(){S.sort=S.sort==="time"?"name":S.sort==="name"?"size":"time";ls("sort",S.sort);render();toast("排序："+(S.sort==="time"?"时间":S.sort==="name"?"名称":"体积"))}
-function toggleFavFilter(){S.onlyFav=!S.onlyFav;render()}
-function doImport(){var r=call("pickImport");if(r&&r.ok){toast("已导入");load()}else toast((r&&r.msg)||"没选文件")}
+function ACT(k){
+  var r;
+  switch(k){
+    case "create":return createOne();
+    case "selall":return selectAll();
+    case "sel":SELMODE=true;render();return toast("点工程选中，再点底部「批量操作」");
+    case "fav":S.onlyFav=!S.onlyFav;render();return toast(S.onlyFav?"只看收藏":"显示全部");
+    case "sort":return cycleSort();
+    case "import":return doImport();
+    case "export":r=call("exportList");return toast(r&&r.ok?("已导出："+(r.name||"")):((r&&r.msg)||"导出失败"));
+    case "backupAll":r=call("backupAll");return toast(r&&r.ok?("备份好了："+(r.name||"")):((r&&r.msg)||"备份失败"));
+    case "editor":return enterEditor();
+    case "reload":return load();
+    case "glass":S.glass=S.glass?0:1;applyLook();ls("glass",S.glass);return toast(S.glass?"流动玻璃：开":"流动玻璃：关");
+    case "island":S.island=S.island?0:1;applyLook();ls("island",S.island);return toast(S.island?"灵动岛：开":"灵动岛：关");
+    case "music":S.music=S.music?0:1;if(S.music){S.island=1;applyLook();el("island").classList.add("big");el("islTx").textContent="正在播放 · 桌面音乐"}else{el("island").classList.remove("big")}return toast(S.music?"音乐特效：开":"音乐特效：关");
+    case "laser":return laserToggle();
+    case "autoopt":return autoOpt();
+    case "dark":S.dark=1;applyLook();return toast("深色模式");
+    case "light":S.dark=0;applyLook();return toast("浅色模式");
+    case "radius":S.radius=S.radius>=20?8:S.radius+4;applyLook();return toast("圆角 "+S.radius+"px");
+    case "font":S.fs=S.fs>=16?11:S.fs+1;applyLook();render();return toast("字号 "+S.fs+"px");
+    case "white":return setBg(-1);
+    case "pickimg":return pickBg("image");
+    case "pickvid":return pickBg("video");
+    case "clean":r=call("clean");return toast(r&&r.ok?"缓存清了":((r&&r.msg)||"没有清理接口"));
+    case "perm_store":return askPerm("storage");
+    case "perm_float":return askPerm("float");
+    case "perm_notify":return askPerm("notify");
+    case "battery":r=call("battery");return toast(r&&r.ok?"已申请忽略电池优化":((r&&r.msg)||"要手动去系统里设"));
+    case "device":return openPanel("device");
+    case "shot":r=call("shot");return toast(r&&r.ok?"已截图到相册":((r&&r.msg)||"截不了"));
+    case "record":r=call("tool","record");return toast(r&&r.ok?"开始录屏":((r&&r.msg)||"录屏要系统授权"));
+    case "net":r=call("net");return toast(r&&r.ok?("网络正常 "+Math.round(r.ms||0)+" ms"):((r&&r.msg)||"网络不通"));
+    case "crash":r=call("crashLog");return toast(r&&r.ok?("最近崩溃："+(r.text||"没有")):((r&&r.msg)||"没有崩溃记录"));
+    case "qq":r=call("copy","1218742060");return toast(r&&r.ok?"QQ 已复制：1218742060":"QQ：1218742060");
+    default:return toast("这一项还没接上："+k);
+  }
+}
+function askPerm(k){var r=call("perm",k);toast(r&&r.ok?"已申请，按提示同意":"去系统设置 → 应用 → cosine增强 → 权限 里打开")}
 function selectAll(){
   var all=(S.projects||[]).length;
   if(!all)return toast("还没有工程");
@@ -885,32 +730,251 @@ function act(e,what,enc){
   if(what==="del"){if(!confirm("删除「"+n+"」？先进回收站，能还原。"))return;
     var rr=call("remove",n);if(rr&&rr.ok){load();toast("已移入回收站")}else toast((rr&&rr.msg)||"删除失败")}
 }
-function load(){
-  var r=call("init");
-  if(r&&r.ok){S.projects=r.projects||[];S.versions=r.versions||[];S.fav=r.fav||[];S.ai=r.ai||{};S.float=r.float||{};
-    if(r.icon&&r.icon!=="app")el("logo").textContent=r.icon}
-  else{S.projects=[];S.versions=[]}
-  try{var v=call("versionsJson");if(v&&v.length)S.versions=v}catch(e){}
-  render();
+function cycleSort(){S.sort=S.sort==="time"?"name":S.sort==="name"?"size":"time";ls("sort",S.sort);render();toast("排序："+(S.sort==="time"?"时间":S.sort==="name"?"名称":"体积"))}
+function toggleFavFilter(){S.onlyFav=!S.onlyFav;render()}
+function doImport(){var r=call("pickImport");if(r&&r.ok){toast("已导入");load()}else toast((r&&r.msg)||"没选文件")}
+function enterEditor(){
+  var L=S.projects||[];
+  if(!L.length)return createOne();
+  var p=L.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)})[0];
+  var r=call("open",p.n);
+  if(r&&r.ok)return toast("已进入："+p.n);
+  openPanel("versions");toast((r&&r.msg)||"进不去，先装一个版本")
 }
-
-/* ================= 横向滑动动画 ================= */
+function supQQ(){ACT("qq")}
+var TPLS=[["html","HTML 网页","一张能直接打开的网页"],["empty","空工程","只有骨架，自己写"],["ai","AI 生成","用 AI 接口生成代码"]];
+function createOne(base){
+  if(el("popNew")){var f0=el("cn");if(f0)f0.focus();return}
+  var top=120;try{var a=el("hb3");if(a)top=a.getBoundingClientRect().bottom+8}catch(e){}
+  if(top<80)top=80;
+  var maxH=innerHeight-top-90;if(maxH<240)maxH=240;
+  var h='<div class="pop" id="popNew" style="top:'+top+'px;max-height:'+maxH+'px">'
+   +'<div class="ph"><b>新建工程</b><span onclick="closePop()">关闭</span></div>'
+   +'<div class="row"><label>名称</label><input id="cn" placeholder="例如 我的第一个网页" value="'+esc(base?base+" 副本":"")+'"></div>'
+   +'<div class="row"><label>数量</label><input id="cq" type="number" min="1" max="50" value="1"></div>'
+   +'<div class="chips" id="tp">';
+  TPLS.forEach(function(t,i){h+='<b class="'+(i===0?"on":"")+'" data-k="'+t[0]+'" onclick="pickTpl(this)">'+t[1]+'</b>'});
+  h+='</div><div class="hint" id="tpd">'+TPLS[0][2]+'</div>'
+   +'<div class="row" style="justify-content:flex-end;gap:8px">'
+   +'<button class="btn btn2" onclick="closePop()">取消</button><button class="btn" onclick="doCreate()">创建</button></div></div>';
+  el("popHost").innerHTML=h;
+  var f=el("cn");if(f){f.focus();try{f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}
+}
+function closePop(){el("popHost").innerHTML=""}
+function pickTpl(b){[].forEach.call(document.querySelectorAll("#tp b"),function(x){x.className=""});b.className="on";
+  var k=b.getAttribute("data-k");el("tpd").textContent=(TPLS.filter(function(t){return t[0]===k})[0]||TPLS[0])[2]}
+function doCreate(){
+  var n=(el("cn").value||"").trim(),q=parseInt(el("cq").value||"1",10);
+  var on=document.querySelector("#tp b.on"),tpl=on?on.getAttribute("data-k"):"html";
+  if(!n)return toast("先写个名称");
+  var r=(q<=1)?call("create",n,tpl):call("createMany",String(q),n,tpl);
+  if(!r||!r.ok)return toast((r&&r.msg)||"创建失败");
+  closePop();
+  var nm=r.name||n;
+  PEND[nm]={n:nm,pkg:"",tpl:tpl,tplName:"HTML 网页",ts:Date.now(),files:1};
+  S.projects=(S.projects||[]).concat([PEND[nm]]);
+  render();toast("已创建："+nm);
+  setTimeout(function(){load();},260);
+}
+</script>
+<script>
+PANELS.set=function(){
+  return '<div class="purple"><div class="t">设置</div><div class="s">'+TOTAL+' 项功能、背景、特效、灵敏度、权限、版本都在这。</div></div><div style="height:10px"></div>'
+   +tile("背景 · 角色风","真实高清角色图 + 特效","◐","theme")
+   +tile("外观与特效","玻璃/激光/灵动岛/深色","◈","look")
+   +tile("工具 · 500 项","换算/计算/文本/日期/生成","▦","tools")
+   +tile("动画灵敏度","0.2-2 倍","◎","sens")
+   +tile("切换 Cosine 版本系统","下载装完随时切","⇄","versions")
+   +tile("系统与安全","权限/清理/日志/设备","⚑","sys")
+   +tile("工程操作","20 个动作","▤","proj")
+   +tile("资料下载","文档与说明","▥","files")
+   +tile("隐私政策","数据都在本机","§","privacy")
+   +tile("权限说明","要哪些权限","⚐","permdoc")
+   +tile("关于本包","版本与签名","?","about")
+   +tile("备份全部","一个 zip 带走","⤓","backupAll");
+};
+PANELS.theme=function(){
+  var groups={},order=[];
+  BG.forEach(function(t,i){(groups[t.g]=groups[t.g]||[]).push([i,t]);if(order.indexOf(t.g)<0)order.push(t.g)});
+  var h='<div class="msgbox">真实高清角色图（鸣潮 4 张 · 原神 5 张），默认纯白。可叠流动玻璃、激光扫光，也能导入自己的图片或视频。</div>';
+  h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">'
+   +'<b class="chipx'+(S.glass?" on":"")+'" onclick="ACT(\'glass\')">流动玻璃</b>'
+   +'<b class="chipx'+(S.laser?" on":"")+'" onclick="laserToggle()">激光扫光</b>'
+   +'<b class="chipx'+(S.autoOpt?" on":"")+'" onclick="autoOpt()">自动优化</b>'
+   +'<b class="chipx'+(S.island?" on":"")+'" onclick="ACT(\'island\')">灵动岛</b>'
+   +'<b class="chipx'+(S.music?" on":"")+'" onclick="ACT(\'music\')">音乐特效</b>'
+   +'<b class="chipx" onclick="openPanel(\'sens\')">灵敏度</b></div>'
+   +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'
+   +'<b class="chipx" onclick="pickBg(\'image\')">导入图片</b>'
+   +'<b class="chipx" onclick="pickBg(\'video\')">导入视频</b>'
+   +'<b class="chipx" onclick="setBg(-1)">恢复纯白</b></div>';
+  h+='<div class="tgrid"><div class="tc'+(S.theme<0&&!MEDIA.path?" on":"")+'" onclick="setBg(-1)"><div class="sw"></div><div class="lb">纯白<i>默认</i></div></div>';
+  if(MEDIA.path)h+='<div class="tc on"><div class="sw" style="background:#EDE8FA"></div><div class="lb">我的'+(MEDIA.type==="video"?"视频":"图片")+'<i>已用</i></div></div>';
+  h+='</div>';
+  order.forEach(function(g){
+    h+='<div class="hint" style="margin:10px 2px 6px;font-weight:800">'+g+'</div><div class="tgrid">';
+    groups[g].forEach(function(pair){
+      var i=pair[0],t=pair[1];
+      h+='<div class="tc'+(S.theme===i?" on":"")+'" onclick="setBg('+i+')"><div class="sw" style="background-image:url('+t.f+')"></div><div class="lb">'+esc(t.n)+'<i>'+(S.theme===i?"已用":"")+'</i></div></div>';
+    });
+    h+='</div>';
+  });
+  return h;
+};
+PANELS.sens=function(){
+  return '<div class="msgbox">灵敏度越高，激光和动画越快。现在 '+S.sens+' 倍。</div>'
+   +'<div class="row"><label>数值</label><input id="sv" type="range" min="0.2" max="2" step="0.1" value="'+S.sens+'" oninput="document.getElementById(\'svv\').textContent=this.value+\' 倍\'"><span id="svv" style="font-size:12px;width:54px">'+S.sens+' 倍</span></div>'
+   +'<div class="row"><button class="btn" onclick="saveSens()">保存</button></div>';
+};
+function saveSens(){S.sens=parseFloat(el("sv").value||"1");ls("sens",S.sens);applyLook();toast("灵敏度 "+S.sens+" 倍")}
+PANELS.versions=function(){
+  return '<div class="purple"><div class="t">切换 Cosine 版本系统</div><div class="s">先下载文件，装完就能用；随时切回来，不用卸载。</div><div class="s" id="vsum">正在读…</div></div>'
+   +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px">'
+   +'<b class="chipx" onclick="verAll(true)">全选</b><b class="chipx" onclick="verAll(false)">都不选</b>'
+   +'<b class="chipx on" onclick="verDlSel()">下载选中</b><b class="chipx" onclick="dlCompiler()">下载网页编译器</b></div>'
+   +'<div id="vlist"><div class="hint">正在读…</div></div>';
+};
+function loadVersions(){
+  var L=S.versions||[],box=el("vlist");if(!box)return;
+  if(!L.length){box.innerHTML='<div class="hint">清单没读出来，点「关于本包」看版本。</div>';return}
+  var nOn=0;L.forEach(function(x){if(x.installed)nOn++});
+  var s=el("vsum");if(s)s.textContent="共 "+L.length+" 个 · 已装 "+nOn+" 个 · 同一签名可覆盖";
+  box.innerHTML=L.map(function(x){
+    return '<div class="vrow"><div class="l1"><div class="nm2">'+esc(x.name)+' <span style="font-size:10.5px;color:#7B4BFF">'+esc(x.ver||"")+'</span></div>'
+     +'<div class="act '+(x.installed?"ok":"")+'" onclick="verAct(\''+encodeURIComponent(x.key||"")+'\',\''+encodeURIComponent(x.pkg||"")+'\','+(x.installed?1:0)+')">'+(x.installed?"切换":"下载")+'</div></div>'
+     +'<div class="meta">'+esc(x.pkg||"")+'</div></div>';
+  }).join("");
+}
+function verAct(encKey,encPkg,installed){
+  var key=decodeURIComponent(encKey),pkg=decodeURIComponent(encPkg);
+  if(installed){var r=call("switchTo",pkg);toast(r&&r.ok?"已切到 "+pkg:((r&&r.msg)||"切换不了"));return}
+  var d=call("install",key);toast(d&&d.ok?"已开始下载":((d&&d.msg)||"下载失败"));
+}
+function verAll(on){VERSEL={};if(on)(S.versions||[]).forEach(function(x){VERSEL[x.key]=1});toast(on?"已全选":"已全不选")}
+function verDlSel(){var ks=Object.keys(VERSEL).filter(function(k){return VERSEL[k]});
+  if(!ks.length)return toast("先勾版本，或用「全选」");
+  ks.forEach(function(k){call("install",k)});toast("已开始下载 "+ks.length+" 个")}
+function dlCompiler(){var r=call("dl","https://aka.doubaocdn.com/s/8SfgUdf74J");toast(r&&r.ok?"已开始下载":"下载失败")}
+function featPage(desc,re){return '<div class="msgbox">'+esc(desc)+'</div><div class="grid">'+TOOLS.filter(function(t){return t.go&&re.test(t.t)}).map(function(t){
+  return '<div class="gi" onclick="runFeat(\''+encodeURIComponent(t.t)+'\')"><div class="k">●</div><div class="n">'+esc(t.t)+'</div></div>'}).join("")+'</div>'}
+PANELS.look=function(){return featPage("背景、玻璃、激光、灵动岛、灵敏度、深色都在这。",/玻璃|灵动岛|音乐|激光|自动优化|深色|浅色|圆角|字号|背景|纯白|图片|视频/)}
+PANELS.sys=function(){return featPage("权限、清理、设备、日志、崩溃记录。",/权限|清理|设备|日志|崩溃|电池|截图|录屏|网络|统计|回收站|关于|隐私/)}
+PANELS.ver=function(){return featPage("14 个版本同一签名，装了就能互相覆盖。",/版本|资料|更新/)}
+PANELS.proj=function(){return featPage("作用在首页工程列表上。",/工程|批量|全选|收藏|排序|导入|导出|备份|编辑器|刷新/)}
+PANELS.more=function(){
+  return tile("工具 500 项","全部功能","▦","tools")+tile("背景 · 角色风","真实角色图","◐","theme")
+   +tile("设置","全部开关","⚙","set")+tile("外观与特效","玻璃激光岛","◈","look")
+   +tile("系统与安全","权限清理","⚑","sys")+tile("版本与更新","14 个版本","⇄","versions")
+   +tile("资料","文档","▥","files")+tile("回收站","还原","♻","trash")
+   +tile("统计","数量体积","∑","stats")+tile("关于本包","签名版本","?","about");
+};
+PANELS.trash=function(){return '<div id="trashBox" class="hint">正在读…</div>'}
+function loadTrash(){var r=call("trash"),L=(r&&r.list)||[],box=el("trashBox");if(!box)return;
+  if(!L.length){box.innerHTML='<div class="empty">回收站是空的</div>';return}
+  box.innerHTML=L.map(function(x){var n=x.n||x;return '<div class="vrow"><div class="l1"><div class="nm2">'+esc(n)+'</div><div class="act ok" onclick="doRestore(\''+encodeURIComponent(n)+'\')">还原</div></div></div>'}).join("")}
+function doRestore(enc){var r=call("restore",decodeURIComponent(enc));if(r&&r.ok){loadTrash();load();toast("已还原")}else toast((r&&r.msg)||"还原失败")}
+PANELS.tpl=function(){
+  var T=[["像素时钟","会走的数字时钟"],["记账本","收支记录"],["待办清单","勾选完成"],["个人主页","一屏介绍"],["问答卡","点开折叠"],["贪吃蛇","能玩"]];
+  return '<div class="hint">点一下直接在首页建好。</div>'+T.map(function(t){
+    return '<div class="tile" onclick="tplUse(\''+encodeURIComponent(t[0])+'\')"><div class="k">▣</div><div class="x"><b>'+t[0]+'</b><i>'+t[1]+'</i></div><div class="go">用它</div></div>'}).join("");
+};
+function tplUse(enc){var n=prompt("工程名",decodeURIComponent(enc));if(n===null)return;
+  var r=call("createTpl",n||decodeURIComponent(enc),"html");
+  if(r&&r.ok){closePanel();load();toast("已建："+(r.name||n))}else toast((r&&r.msg)||"建不了")}
+PANELS.ai=function(){var a=S.ai||{};
+  return '<div class="hint">接口、密钥、模型都存在本机。</div>'
+   +'<div class="row"><label>接口</label><input id="au" value="'+esc(a.url||"")+'"></div>'
+   +'<div class="row"><label>密钥</label><input id="ak" value="'+esc(a.key||"")+'"></div>'
+   +'<div class="row"><label>模型</label><input id="am" value="'+esc(a.model||"")+'"></div>'
+   +'<div class="row"><button class="btn" onclick="aiSave()">保存</button></div>'
+   +'<div class="row"><input id="cin" placeholder="说一句"><button class="btn" onclick="aiSend()">发送</button></div>'
+   +'<div class="msgbox" id="chatbox">还没有对话。</div>'}
+function aiSave(){var r=call("aiSave",el("au").value,el("ak").value,el("am").value);toast(r&&r.ok?"接口已保存":((r&&r.msg)||"保存失败"))}
+function aiSend(){var t=(el("cin").value||"").trim();if(!t)return;var box=el("chatbox");box.textContent="我："+t+"\n\n（等回答…）";
+  var r=call("chat",t);box.textContent="我："+t+"\n\n"+(r&&r.ok?(r.text||"(空)"):("出错："+((r&&r.msg)||"没配接口")))}
+PANELS.score=function(){
+  if(!(S.projects||[]).length)return '<div class="msgbox">还没有工程。</div>';
+  return '<div class="row"><label>评哪个</label><select id="sn">'+S.projects.map(function(p){return '<option>'+esc(p.n)+'</option>'}).join("")+'</select></div>'
+   +'<div class="row"><button class="btn" onclick="doScore()">开始</button></div><div class="msgbox" id="scoreBox">点上面按钮。</div>'}
+function doScore(){var n=el("sn").value,r=call("score",n),box=el("scoreBox");
+  if(!r||!r.ok){box.textContent="评不了："+((r&&r.msg)||"本机接口没给结果");return}
+  box.textContent="分数："+(r.score!=null?r.score:"--")+"\n问题："+((r.issues||[]).join("；")||"没发现")}
+PANELS.log=function(){return '<div id="logBox" class="hint">正在读…</div>'}
+function loadLog(){var r=call("log"),L=(r&&r.list)||[],box=el("logBox");if(!box)return;
+  box.innerHTML=L.length?L.map(function(x){return '<div class="msgbox">'+esc(x.t||x.time||"")+' '+esc(x.a||x.act||"")+' '+esc(x.d||"")+'</div>'}).join(""):'<div class="empty">还没有记录</div>'}
+PANELS.float=function(){var f=S.float||{};
+  return '<div class="row"><label>名字</label><input id="fn" value="'+esc(f.name||"小C")+'"></div>'
+   +'<div class="row"><label>大小</label><input id="fs" type="range" min="40" max="96" value="'+(f.size||56)+'"></div>'
+   +'<div class="row"><label>颜色</label><input id="fc" type="color" value="'+(f.color||"#6B4BFF")+'"></div>'
+   +'<div class="row"><button class="btn" onclick="saveFloat()">开启悬浮窗</button></div>'}
+function saveFloat(){var o={name:el("fn").value||"小C",size:parseInt(el("fs").value||"56",10),color:el("fc").value||"#6B4BFF",shape:"ball",fn:["麦克风","新建工程","AI 对话","更多页"]};
+  var r=call("floatSet",JSON.stringify(o),"1");toast(r&&r.ok?"悬浮窗已开":((r&&r.msg)||"开不了，检查悬浮窗权限"))}
+PANELS.stats=function(){return '<div id="stBox" class="hint">正在读…</div>'}
+function loadStats(){var r=call("stats"),box=el("stBox");
+  box.innerHTML='<div class="msgbox">'+esc(r&&r.ok?JSON.stringify(r,null,1):("读不到："+((r&&r.msg)||"")))+'</div>'
+   +'<div class="msgbox">功能总数 '+TOTAL+' 项：换算 '+TOOLS.filter(function(t){return t.g.indexOf("换算")>=0}).length
+   +' · 文本 '+TOOLS.filter(function(t){return t.g==="文本处理"}).length
+   +' · 计算 '+TOOLS.filter(function(t){return t.g==="计算"}).length
+   +' · 日期 '+TOOLS.filter(function(t){return t.g==="日期时间"}).length
+   +' · 生成 '+TOOLS.filter(function(t){return t.g==="生成器"}).length
+   +' · 系统 '+TOOLS.filter(function(t){return t.go}).length+'</div>'}
+PANELS.hist=function(){return '<div id="histBox" class="hint">正在读…</div>'}
+function loadHist(){var r=call("history"),L=(r&&r.list)||[],box=el("histBox");if(!box)return;
+  if(!L.length){box.innerHTML='<div class="hint">本机没有历史清单。</div>';return}
+  box.innerHTML=L.map(function(x){return '<div class="vrow"><div class="l1"><div class="nm2">'+esc(x.name||"历史版本")+'</div>'
+   +'<div class="act" onclick="histDl(\''+encodeURIComponent(x.url||"")+'\')">下载</div></div><div class="meta">'+esc(x.ver||"")+'</div></div>'}).join("")}
+function histDl(enc){var u=decodeURIComponent(enc);if(!u)return toast("这一版没有下载地址");
+  var r=call("dl",u);toast(r&&r.ok?"已开始下载":"下载失败")}
+PANELS.files=function(){
+  return '<div class="tile" onclick="fileGet(\'doc\')"><div class="k">▦</div><div class="x"><b>玩法文档</b><i>工具箱怎么用</i></div><div class="go">下载</div></div>'
+   +'<div class="tile" onclick="fileGet(\'use\')"><div class="k">▤</div><div class="x"><b>使用说明</b><i>这一版说明</i></div><div class="go">下载</div></div>'
+   +'<div class="tile" onclick="fileGet(\'up\')"><div class="k">▥</div><div class="x"><b>更新说明</b><i>改了什么</i></div><div class="go">下载</div></div>'
+   +'<div class="tile" onclick="fileGet(\'hist\')"><div class="k">⏱</div><div class="x"><b>历史版本网页</b><i>1.0 到现在</i></div><div class="go">下载</div></div>'
+   +'<div class="row"><button class="btn" onclick="openPanel(\'versions\')">去下载安装包</button></div>'}
+function fileGet(k){var r=call("fileSave",k);toast(r&&r.ok?("已存到 Download："+(r.name||"")):((r&&r.msg)||"下载失败"))}
+PANELS.doc=function(){
+  return '<div class="msgbox"><b>使用说明</b>\n1. 首页只有工程列表，顶部那一行往右滑能看到全部功能（工具 500 项）。\n2. 建工程：底部紫色长方形「＋ 新建工程」，或搜索行「新建」。\n3. 每行四个按钮：新建 / 改 / 备份 / 进入；删除进回收站可还原。\n4. 批量：点「全选」→「批量操作」一起删。\n5. 背景：设置 → 背景，9 张真实角色图，也能导入图片或视频。\n6. 全部功能在本机运行，不联网。</div>'}
+PANELS.help=function(){var v="";try{v=call("init").ver||""}catch(e){}
+  return '<div class="msgbox">哪一页打不开：点抽屉上「关闭」回首页再进一次；还是不行就截图这行发我。\n页面：'+esc(el("ptitle").textContent)+'\n版本：'+(v||"未知")+'\n功能：'+TOTAL+' 项</div>'
+   +'<div class="tile" onclick="ACT(\'reload\')"><div class="k">↻</div><div class="x"><b>刷新工程列表</b><i>重读本机工程</i></div><div class="go">刷新</div></div>'}
+PANELS.privacy=function(){
+  return '<div class="msgbox"><b>隐私政策</b>\n1. 工程、模板、备注只存在本机。\n2. 不采集设备唯一标识，不上传统计。\n3. AI 对话只有你点发送时才把这段文字发到你填的接口。\n4. 下载只访问你点的链接。\n5. 权限只用于存储、悬浮窗、通知、截图录屏。\n6. 卸载会删本机数据，请先备份。\n7. 不做后台静默上传。\n8. 疑问在「问」里反馈。</div>'}
+PANELS.permdoc=function(){
+  return '<div class="msgbox">存储：保存工程与解压。\n悬浮窗：桌面浮球。\n通知：下载与安装提示。\n相机麦克风：只有你点录音录屏时才用。\n电池优化白名单：防止后台下载被杀。</div>'}
+PANELS.perm=function(){
+  return '<div class="tile" onclick="ACT(\'perm_store\')"><div class="k">▤</div><div class="x"><b>存储权限</b><i>读写工程与解压</i></div><div class="go">申请</div></div>'
+   +'<div class="tile" onclick="ACT(\'perm_float\')"><div class="k">◉</div><div class="x"><b>悬浮窗权限</b><i>桌面浮球</i></div><div class="go">申请</div></div>'
+   +'<div class="tile" onclick="ACT(\'perm_notify\')"><div class="k">◔</div><div class="x"><b>通知权限</b><i>下载提示</i></div><div class="go">申请</div></div>'
+   +'<div class="tile" onclick="ACT(\'battery\')"><div class="k">⚡</div><div class="x"><b>电池优化白名单</b><i>别被杀</i></div><div class="go">申请</div></div>';
+}
+PANELS.about=function(){var i={};try{i=call("init")}catch(e){}
+  return '<div class="msgbox">应用：cosine增强\n包名：top.cosine.toolbox\n版本：1.55.0（versionCode 78）\n签名：145c3ef4…51b0\n功能：'+TOTAL+' 项\n工程目录：'+esc(i.root||"本机私有目录")+'</div>'
+   +'<div class="msgbox">同一签名可覆盖 1.54.1 / 1.54.0 / 1.53.0，工程不丢。</div>'}
+PANELS.device=function(){return '<div id="devBox" class="hint">正在读…</div>'}
+function loadDevice(){var r=call("device"),box=el("devBox");
+  box.innerHTML='<div class="msgbox">'+esc(r&&r.ok?JSON.stringify(r.info||r,null,1):("读不到："+((r&&r.msg)||"")))+'</div>'}
+PANELS.edit=function(name){
+  var p=(S.projects||[]).filter(function(x){return x.n===name})[0]||{};
+  var TPL=[["html","HTML 网页"],["empty","空工程"],["ai","AI 生成"]];
+  return '<div class="row"><label>名称</label><input id="rn" value="'+esc(name||"")+'"></div>'
+   +'<div class="row"><label>模板</label><select id="rt">'+TPL.map(function(t){
+      return '<option value="'+t[0]+'" '+((p.tpl===t[0])?"selected":"")+'>'+t[1]+'</option>'}).join("")+'</select></div>'
+   +'<div class="row"><button class="btn" onclick="doEdit(\''+encodeURIComponent(name||"")+'\')">保存</button></div>'}
+function doEdit(enc){var o=decodeURIComponent(enc),n=el("rn").value.trim(),t=el("rt").value;
+  var r=call("edit",o,n,t,"app");if(r&&r.ok){closePanel();load();toast("已保存")}else toast((r&&r.msg)||"保存失败")}
 function bindHB(id,wrapId,trackId){
-  var hb=el(id),hw=el(wrapId),tk=el(trackId);
-  if(!hb)return;
+  var hb=el(id);if(!hb)return;
+  var hw=wrapId?el(wrapId):null,tk=trackId?el(trackId):null;
   hb.addEventListener("scroll",function(){
     var max=hb.scrollWidth-hb.clientWidth;
     if(hw){hw.classList.toggle("l",hb.scrollLeft>4);hw.classList.toggle("r",hb.scrollLeft<max-4)}
     if(tk){var p=max>0?hb.scrollLeft/max:0;tk.style.left=(p*70)+"%";tk.style.width=(18+12*(1-Math.abs(.5-p)*2))+"%"}
   },{passive:true});
-  hb.querySelectorAll("b").forEach(function(b){
+  [].forEach.call(hb.querySelectorAll("b"),function(b){
     b.addEventListener("touchstart",function(){b.classList.add("hit");setTimeout(function(){b.classList.remove("hit")},180)},{passive:true});
   });
-  setTimeout(function(){if(hb.scrollWidth>hb.clientWidth+8)hb.scrollBy({left:26,behavior:"smooth"}),setTimeout(function(){hb.scrollBy({left:-26,behavior:"smooth"})},420)},700);
+  setTimeout(function(){if(hb.scrollWidth>hb.clientWidth+8){hb.scrollBy({left:26,behavior:"smooth"});setTimeout(function(){hb.scrollBy({left:-26,behavior:"smooth"})},430)}},700);
 }
-bindHB("hb2","hw2","tk2");
-
-/* 长按：图标换图 / 别处改工程 */
 var LPT=null;
 document.addEventListener("touchstart",function(e){
   var row=e.target.closest?e.target.closest(".mkrow"):null;if(!row)return;
@@ -922,21 +986,17 @@ document.addEventListener("touchstart",function(e){
 },{passive:true});
 document.addEventListener("touchend",function(){clearTimeout(LPT)});
 document.addEventListener("touchmove",function(){clearTimeout(LPT)});
-
-/* ================= 启动 ================= */
-(function init(){
+window.bgPicked=bgPicked;
+(function initApp(){
   try{
     var t=ls("theme");S.theme=(t===null||t==="null")?-1:(parseInt(t,10)||0);
     var sp2=ls("sens");if(sp2&&sp2!=="null")S.sens=parseFloat(sp2)||1;
-    ["glass","island","music","laser","autoopt"].forEach(function(k){
-      var key=(k==="autoopt")?"autoopt":k;
-      var v=ls(key); if(v!==null&&v!=="null") S[k]=parseInt(v,10)?1:0;
-    });
+    ["glass","island","music","laser","autoopt"].forEach(function(k){var v=ls(k);if(v!==null&&v!=="null")S[k]=parseInt(v,10)?1:0});
     var so=ls("sort");if(so&&so!=="null")S.sort=so;
-    try{var m=call("bgMedia");if(m&&m.path){MEDIA={path:m.path,type:m.type==="video"?"video":"image"}}}catch(e){}
+    try{var m=call("bgMedia");if(m&&m.path)MEDIA={path:m.path,type:m.type==="video"?"video":"image"}}catch(e){}
     applyLook();
     load();
-    bindHB("hb3",null,null);
+    bindHB("hb2","hw2","tk2");bindHB("hb3",null,null);bindHB("hb4",null,null);
   }catch(e){
     try{el("home").innerHTML='<div class="empty">暂时还没有工程</div><div class="mkcenter"><button class="btn" onclick="createOne()">添加工程 ＋</button></div><div class="hint">启动出错：'+esc(e.message||"")+'</div>'}catch(_){}
   }

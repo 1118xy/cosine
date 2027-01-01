@@ -59,6 +59,7 @@ public class ToolboxActivity extends Activity {
     private static final int REQ_IMPORT = 7302;
     private static final int REQ_ICONIMG = 7303;
     private static final int REQ_BGMEDIA = 7304;
+    private static volatile int lastNetMs = 0;
     private String iconTarget = "";
 
     /** 十四个编辑器的真实下载地址（1.51.0，双架构）。 */
@@ -144,6 +145,23 @@ public class ToolboxActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        try {
+            final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+            Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+                public void uncaughtException(Thread t, Throwable e) {
+                    try {
+                        java.io.StringWriter sw = new java.io.StringWriter();
+                        e.printStackTrace(new java.io.PrintWriter(sw));
+                        String txt = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date()) + "\n" + sw.toString();
+                        FileOutputStream fo = new FileOutputStream(new File(getFilesDir(), "crash.log"));
+                        fo.write(txt.getBytes("UTF-8"));
+                        fo.close();
+                        sp().edit().putString("last_crash", txt.length() > 1500 ? txt.substring(0, 1500) : txt).apply();
+                    } catch (Throwable ignored) { }
+                    if (prev != null) prev.uncaughtException(t, e);
+                }
+            });
+        } catch (Throwable ignored) { }
         try {
             Ui.loadAccent(this);
             Ui.fullScreen(this);
@@ -415,8 +433,8 @@ public class ToolboxActivity extends Activity {
                 o.put("float", floatJson());
                 o.put("chat", chatJson());
                 o.put("versions", versionsJson());
-                o.put("fav", new JSONArray(sp().getString("fav", "[]")));
-                o.put("recent", new JSONArray(sp().getString("recent", "[]")));
+                o.put("fav", arrPref("fav"));
+                o.put("recent", arrPref("recent"));
                 o.put("histUrl", sp().getString("hist_url", ""));
                 o.put("bgMedia", sp().getString("bg_media", ""));
             } catch (Throwable t) {
@@ -1325,7 +1343,145 @@ public class ToolboxActivity extends Activity {
                 }
                 return "{\"ok\":1}";
             } catch (Throwable t) { return "{\"ok\":0,\"msg\":\"悬浮窗起不来\"}"; }
+        } // end floatSet
+
+        /* ---------- 权限 / 设备 / 网络 / 截图 / 崩溃（1.55.0 新增，HTML 里每个都点了有反应） ---------- */
+        @JavascriptInterface public String perm(String key) {
+            try {
+                String k = key == null ? "" : key.trim();
+                if ("float".equals(k)) {
+                    if (Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canDrawOverlays(ToolboxActivity.this)) {
+                        startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.parse("package:" + getPackageName())));
+                        return "{\"ok\":1,\"msg\":\"去打开『显示在其他应用上层』\"}";
+                    }
+                    return "{\"ok\":1}";
+                }
+                if (Build.VERSION.SDK_INT >= 23) {
+                    List<String> need = new ArrayList<>();
+                    if ("storage".equals(k)) {
+                        if (Build.VERSION.SDK_INT >= 33) {
+                            if (checkSelfPermission("android.permission.READ_MEDIA_IMAGES") != 0)
+                                need.add("android.permission.READ_MEDIA_IMAGES");
+                        } else if (checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != 0) {
+                            need.add(android.Manifest.permission.WRITE_EXTERNAL_STORAGE);
+                        }
+                    } else if ("notify".equals(k)) {
+                        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != 0)
+                            need.add("android.permission.POST_NOTIFICATIONS");
+                    }
+                    if (need.isEmpty()) return "{\"ok\":1}";
+                    requestPermissions(need.toArray(new String[0]), 7401);
+                }
+                return "{\"ok\":1,\"req\":1}";
+            } catch (Throwable t) { return "{\"ok\":0,\"msg\":\"申请不了：" + t.getClass().getSimpleName() + "\"}"; }
         }
+
+        @JavascriptInterface public String device() {
+            try {
+                JSONObject o = new JSONObject();
+                o.put("ok", 1);
+                JSONObject i = new JSONObject();
+                i.put("品牌", Build.MANUFACTURER == null ? "" : Build.MANUFACTURER);
+                i.put("机型", Build.MODEL == null ? "" : Build.MODEL);
+                i.put("系统", "Android " + Build.VERSION.RELEASE + "（SDK " + Build.VERSION.SDK_INT + "）");
+                i.put("ABI", Build.SUPPORTED_ABIS != null && Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "");
+                android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+                i.put("屏幕", dm.widthPixels + "×" + dm.heightPixels + " @" + dm.density + "x");
+                try {
+                    android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+                    i.put("应用版本", pi.versionName + "（" + pi.versionCode + "）");
+                } catch (Throwable ignored) { }
+                File rd = Store.activeProjectsDir(ToolboxActivity.this);
+                i.put("工程目录", rd.getAbsolutePath());
+                i.put("剩余空间", (rd.getUsableSpace() / 1048576L) + " MB");
+                o.put("info", i);
+                return o.toString();
+            } catch (Throwable t) { return "{\"ok\":0,\"msg\":\"读不到设备信息\"}"; }
+        }
+
+        @JavascriptInterface public String net() {
+            try {
+                String type = "离线";
+                android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+                if (cm != null) {
+                    android.net.NetworkInfo ni = cm.getActiveNetworkInfo();
+                    if (ni != null && ni.isConnected()) {
+                        int t = ni.getType();
+                        type = t == android.net.ConnectivityManager.TYPE_WIFI ? "WIFI" : (t == android.net.ConnectivityManager.TYPE_MOBILE ? "流量" : "已连接");
+                    }
+                }
+                if (lastNetMs == 0) new Thread(new Runnable() { public void run() {
+                    long t0 = System.currentTimeMillis();
+                    try { java.net.InetAddress.getByName("aka.doubaocdn.com"); lastNetMs = (int) (System.currentTimeMillis() - t0); }
+                    catch (Throwable e) { lastNetMs = -1; }
+                } }).start();
+                return "{\"ok\":1,\"type\":\"" + type + "\",\"ms\":" + (lastNetMs < 0 ? 0 : lastNetMs) + "}";
+            } catch (Throwable t) { return "{\"ok\":0,\"msg\":\"网络状态读不到\"}"; }
+        }
+
+        @JavascriptInterface public String shot() {
+            try {
+                android.view.View v = getWindow().getDecorView();
+                if (v.getWidth() <= 0 || v.getHeight() <= 0) return "{\"ok\":0,\"msg\":\"页面还没画好\"}";
+                android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(v.getWidth(), v.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
+                android.graphics.Canvas c = new android.graphics.Canvas(bm);
+                v.draw(c);
+                String name = "cosine-" + new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date()) + ".png";
+                if (Build.VERSION.SDK_INT >= 29) {
+                    android.content.ContentValues cv = new android.content.ContentValues();
+                    cv.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, name);
+                    cv.put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png");
+                    cv.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Cosine");
+                    Uri u = getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+                    if (u == null) return "{\"ok\":0,\"msg\":\"相册写不进去\"}";
+                    OutputStream os = getContentResolver().openOutputStream(u);
+                    bm.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, os);
+                    os.close();
+                } else {
+                    File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Cosine");
+                    if (!dir.exists()) dir.mkdirs();
+                    File f = new File(dir, name);
+                    FileOutputStream fo = new FileOutputStream(f);
+                    bm.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, fo);
+                    fo.close();
+                    sendBroadcast(new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE, Uri.fromFile(f)));
+                }
+                bm.recycle();
+                rec("截图 " + name);
+                return "{\"ok\":1,\"name\":\"" + name + "\"}";
+            } catch (Throwable t) { return "{\"ok\":0,\"msg\":\"截图失败：" + t.getClass().getSimpleName() + "\"}"; }
+        }
+
+        @JavascriptInterface public String crashLog() {
+            try {
+                String s = sp().getString("last_crash", "");
+                if (s != null && !s.trim().isEmpty()) return "{\"ok\":1,\"text\":" + JSONObject.quote(s) + "}";
+                File f = new File(getFilesDir(), "crash.log");
+                if (!f.exists()) return "{\"ok\":1,\"text\":\"没有崩溃记录\"}";
+                byte[] b = new byte[(int) Math.min(f.length(), 4096)];
+                FileInputStream in = new FileInputStream(f);
+                int n = in.read(b);
+                in.close();
+                return "{\"ok\":1,\"text\":" + JSONObject.quote(new String(b, 0, Math.max(0, n), "UTF-8")) + "}";
+            } catch (Throwable t) { return "{\"ok\":0,\"msg\":\"读不到崩溃记录\"}"; }
+        }
+
+    }
+
+    /** 宽松读数组：旧版本可能把 fav 存成 a|b 这种，一律兜住，别让 init 整体返回 ok:0 */
+    private JSONArray arrPref(String key) {
+        JSONArray a = new JSONArray();
+        try {
+            String raw = sp().getString(key, "[]");
+            if (raw == null || raw.trim().isEmpty()) return a;
+            try { return new JSONArray(raw); } catch (Throwable ignored) { }
+            for (String x : raw.split("[|,;\\s]+")) {
+                String t = x.trim();
+                if (!t.isEmpty()) a.put(t);
+            }
+        } catch (Throwable ignored) { }
+        return a;
     }
 
     private JSONObject bgJson() {
