@@ -170,6 +170,62 @@ body.dark.glass .mkrow,body.dark.glass .tile,body.dark.glass .vrow,body.dark.gla
 .islbox .isbtn{flex:1;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);
   border-radius:11px;padding:9px 0;font-size:12.5px;text-align:center}
 .islbox .isbtn.main{background:linear-gradient(135deg,#7A5CFF,#37E6FF);border:0}
+
+/* ---- 1.58.0 娱乐页 / 小游戏 ---- */
+.funhero{border-radius:18px;padding:14px;color:#fff;margin-bottom:10px;
+  background:linear-gradient(135deg,#FF6BD6 0%,#7A5CFF 55%,#2FB4FF 100%);box-shadow:0 10px 22px rgba(120,60,220,.28)}
+.funhero .ft{font-size:18px;font-weight:800}
+.funhero .fs{font-size:11.5px;opacity:.92;margin-top:4px;line-height:1.6}
+.fsec{background:#fff;border:1px solid #EFEDF8;border-radius:16px;padding:12px;margin-bottom:10px}
+.fhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.fhead b{font-size:14px}.fhead span{font-size:11.5px;color:#7A5CFF;font-weight:700}
+.frow{display:flex;gap:8px;margin:6px 0}.frow.wrap{flex-wrap:wrap}
+.fbtn{flex:1;text-align:center;background:linear-gradient(135deg,#7A5CFF,#37E6FF);color:#fff;
+  border-radius:11px;padding:10px 6px;font-size:12.5px;font-weight:700}
+.fbtn.ghost{background:#F4F2FE;color:#4A2BD6;border:1px solid #E5DFFF;font-weight:600}
+.fnow{margin-top:8px;background:#0C0C14;color:#B9F4FF;border-radius:11px;padding:9px 10px;font-size:12px}
+.fsearch{width:100%;border:1px solid #E7E3FA;border-radius:11px;padding:9px 10px;font-size:12.5px;margin-top:8px;background:#FAFAFF}
+.fsongs{max-height:270px;overflow:auto;margin-top:8px}
+.srow{display:flex;align-items:center;gap:8px;padding:9px 8px;border-bottom:1px solid #F2EFFB;font-size:12.5px}
+.srow .sn{flex:1;font-weight:700;color:#2B2350;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow .sa{width:34%;color:#8A84A8;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow .sd{color:#7A5CFF;font-size:11px;font-weight:700}
+.fempty{color:#9A94B4;font-size:12px;text-align:center;padding:14px 0}
+.fhint{color:#9A94B4;font-size:11px;margin-top:8px;line-height:1.6}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.gcard{position:relative;border-radius:14px;padding:12px 10px;color:#fff;overflow:hidden;
+  background:linear-gradient(135deg,var(--gc),rgba(0,0,0,.35));display:block}
+.gcard i{font-style:normal;font-size:15px;font-weight:800;letter-spacing:1px}
+.gcard em{display:block;font-style:normal;font-size:10.5px;opacity:.9;margin-top:3px}
+.ftoy{background:#F5F3FF;border:1px solid #E4DDFF;color:#4A2BD6;border-radius:11px;
+  padding:9px 11px;font-size:12px;font-weight:700}
+.gamebox{background:#fff;border:1px solid #EFEDF8;border-radius:16px;padding:12px}
+.gtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.gtop b{font-size:13.5px;color:#2B2350}.gtop span{font-size:12px;color:#7A5CFF;font-weight:700}
+.g2grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.g2grid i{display:flex;align-items:center;justify-content:center;height:62px;border-radius:10px;
+  background:#F3F1FB;color:#5B5580;font-style:normal;font-weight:800;font-size:16px}
+.g2grid i.c2{background:#EFEBFF;color:#5A3BE0}.g2grid i.c4{background:#E4DCFF;color:#4A2BD6}
+.g2grid i.c8{background:#D9CBFF;color:#3E1FB8}.g2grid i.c16{background:#C9B4FF;color:#fff}
+.g2grid i.c32{background:#B79BFF;color:#fff}.g2grid i.c64{background:#9A7BFF;color:#fff}
+.g2grid i.c128{background:#7A5CFF;color:#fff}.g2grid i.c256{background:#5B3BE0;color:#fff}
+.g2grid i.c512{background:#3E22C9;color:#fff}.g2grid i.c1024{background:#2FB4FF;color:#fff}
+.g2grid i.c2048{background:#FF6BD6;color:#fff}.g2grid i.c4096{background:#22C55E;color:#fff}
+.gcan{width:100%;max-width:300px;display:block;margin:0 auto;border-radius:12px;background:#0C0C14}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.mgrid.gw{grid-template-columns:repeat(3,1fr)}
+.mcard{height:62px;border-radius:11px;background:linear-gradient(135deg,#7A5CFF,#37E6FF);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:22px}
+.mcard.on{background:#F3F1FB;color:#2B2350}
+.hole{height:62px;border-radius:11px;background:#F3F1FB;display:flex;align-items:center;justify-content:center;font-size:24px}
+.hole.up{background:linear-gradient(135deg,#FFC46B,#FF8A5C)}
+.reactpad{border-radius:14px;padding:34px 12px;text-align:center;font-weight:800;font-size:14px;
+  background:#EDEBF6;color:#4A2BD6}
+.reactpad.wait{background:#F5A623;color:#fff}
+.reactpad.go{background:#22C55E;color:#fff}
+.reactpad.bad{background:#EF4E6A;color:#fff}
+.dpad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dpad .ftoy{text-align:center;padding:11px 4px}
 </style>
 </head>
 <body>
@@ -216,6 +272,7 @@ body.dark.glass .mkrow,body.dark.glass .tile,body.dark.glass .vrow,body.dark.gla
   <div class="hbar" id="hb4">
     <b onclick="openPanel('tools')" style="background:linear-gradient(135deg,#7A5CFF,#37E6FF);color:#fff;border:0">工具 1 万</b>
     <b onclick="openPanel('island')">灵动岛</b>
+    <b onclick="openPanel('fun')">娱乐</b>
     <b onclick="openPanel('theme')">背景</b>
     <b onclick="openPanel('tpl')">模板</b>
     <b onclick="openPanel('ai')">AI</b>
@@ -502,7 +559,7 @@ var SYSACTS=[
  ["统计","工程/版本/体积","panel:stats"],["操作记录","最近动作","panel:log"],
  ["回收站","还原删掉的","panel:trash"],["模板","现成六个","panel:tpl"],
  ["AI 对话","填接口写代码","panel:ai"],["评析工程","打分+问题","panel:score"],
- ["历史版本","1.0 到现在","panel:hist"],["灵动岛","听歌 + 激光线条","panel:island"],["悬浮窗","球的大小颜色","panel:float"],["工具 1 万","10000 项全在这","panel:tools"],
+ ["历史版本","1.0 到现在","panel:hist"],["灵动岛","听歌 + 激光线条","panel:island"],["娱乐","音乐库/小游戏/段子","panel:fun"],["悬浮窗","球的大小颜色","panel:float"],["工具 1 万","10000 项全在这","panel:tools"],
  ["动画灵敏度","0.2-2 倍","panel:sens"],["背景 · 角色风","真实高清角色图","panel:theme"],
  ["流动玻璃","毛玻璃+流光","act:glass"],["灵动岛","顶部胶囊","act:island"],
  ["音乐特效","跳动音浪","act:music"],["激光扫光","三道紫光","act:laser"],
@@ -1010,6 +1067,254 @@ for(var n2=1;n2<=120;n2++){
     })(z,price);
   });
 });
+/* ================= 娱乐：内容库 + 180 项可点功能（1.58.0） ================= */
+var FUN={
+ jin:[
+  ["我妈让我去买盐，我买回来一袋糖，她说算了，反正都是白的。","厨房・甜的咸的"],
+  ["同桌问我作业写完没，我说写完了，他说那借我抄，我说我写的是日记。","学校・小聪明"],
+  ["下雨天我没带伞，站在门口等雨停，结果雨停了，我作业也忘带了。","学校・倒霉"],
+  ["我爸说手机放桌上别玩，我说我没玩，我是在看时间，看了两个小时。","家里・嘴硬"],
+  ["老师说要举一反三，我举了手，反被叫到黑板前写三遍。","学校・翻车"],
+  ["弟弟说他长大要当医生，我问他为什么，他说打针的时候可以拿别人练手。","家里・童言"],
+  ["我减肥第一天，只吃了一个苹果，第二天，只吃了一个苹果派。","生活・自律"],
+  ["闹钟响了五次我都关了，第六次它没响，我迟到了。","生活・起床"],
+  ["朋友说这家店排队两小时也值得，我排了两小时，进去发现没有座位。","生活・排队"],
+  ["我把 Wi-Fi 名字改成“隔壁老王的网”，第二天全楼都在问密码。","网络・恶作剧"],
+  ["我妈问我为什么对着手机笑，我说在看段子，她说段子有妈好看吗，我说没有。","家里・求生欲"],
+  ["考试时我发现橡皮掉了，捡起来发现是前排的，他正在找。","学校・尴尬"],
+  ["我说我要早睡，然后刷到一个“早睡的好处”的视频，看完十二点了。","生活・真香"],
+  ["猫把我作业本撕了，我高兴了一秒，想起这是要交的。","宠物・乐极生悲"],
+  ["我爸让我少玩手机，我说你也少玩，他说我是在看新闻，屏幕上是斗地主。","家里・双标"],
+  ["跑步机上跑了十分钟，我看了下表，才过了两分钟。","生活・时间"],
+  ["新买的耳机音质真好，戴上之后我妈叫我三声我都没听见，然后耳机被没收了。","生活・代价"],
+  ["我哥说他小时候考试从没低于九十，我说那你现在怎么这样，他说那是小学一年级。","家里・吹牛"],
+  ["外卖备注“不要放香菜”，打开一看，满满一层香菜，还写了句“记得好评”。","生活・外卖"],
+  ["我把闹钟设成鸡叫，第二天全家都醒了，只有我没醒。","生活・闹钟"],
+  ["同学说他会做饭，我去他家，他煮了泡面还加了蛋，说这是加料版。","学校・厨艺"],
+  ["我攒钱买了个新本子，第一天写名字，第二天写日期，第三天找不到了。","生活・本子"],
+  ["我妈说吃完饭再写作业，我说写完再吃，结果饭凉了，作业也没写。","家里・拖延"],
+  ["天气预报说有雨，我带了伞，一天大太阳，第二天没带，淋成落汤鸡。","生活・天气"]
+ ],
+ mi:[
+  ["一座小房子，只有一扇门，里面住着一群白娃娃。","大蒜"],
+  ["身穿绿衣裳，肚里水汪汪，生的孩子多，个个黑脸膛。","西瓜"],
+  ["小时穿黑衣，大时穿绿袍，水里过日子，岸上来睡觉。","青蛙"],
+  ["有面没有口，有脚没有手，虽有四只脚，自己不会走。","桌子"],
+  ["一物生来强，每餐它先尝，酸甜苦辣味，都得它先尝。","筷子"],
+  ["远看像座山，近看不是山，脚踩白浪花，头顶艳阳天。","雪山"],
+  ["一个黑大汉，靠墙站一站，谁要碰一碰，他就一身汗。","铅笔"],
+  ["千条线，万条线，落到水里都不见。","雨"],
+  ["白天一起玩，晚上各自散，头上亮晶晶，夜里照人间。","星星"],
+  ["有嘴不会说，有脚不会走，天天陪着你，读书写字忙。","书桌"],
+  ["一座桥，地上架，走车不走马，人行两边过，桥下流水哗。","天桥"],
+  ["红口袋，绿口袋，有人怕，有人爱。","辣椒"],
+  ["上边毛，下边毛，中间一颗黑葡萄。","眼睛"],
+  ["一物真奇怪，有嘴不吃菜，天天张着嘴，专把信来揣。","信箱"],
+  ["五个兄弟，生在一起，有骨有肉，长短不齐。","手指"],
+  ["有头没有颈，有眼没有眉，无脚会走路，有翅不会飞。","鱼"],
+  ["青石板，石板青，青石板上钉银钉。","夜空"],
+  ["一匹马儿两人骑，这边高来那边低，马儿虽然不会跑，两人骑得笑嘻嘻。","跷跷板"],
+  ["圆圆一个球，人人离不开，白天挂天上，晚上照窗台。","太阳"],
+  ["细长身子穿花衣，头戴帽子不言语，写字画画都靠它，用完帽子要盖起。","彩笔"]
+ ],
+ brain:[
+  ["什么东西越洗越脏？","水"],
+  ["什么东西有头无脚？","火柴"],
+  ["小明的妈妈有三个孩子，大毛、二毛，第三个叫什么？","小明"],
+  ["什么东西你越给它，它越大？","洞"],
+  ["什么人每天靠运气赚钱？","运煤气的人"],
+  ["什么东西打破了大家都叫好？","纪录"],
+  ["什么车子寸步难行？","风车"],
+  ["什么东西别人请你吃，但你自己还是要付钱？","吃亏"],
+  ["一年四季都盛开的花是什么花？","塑料花"],
+  ["什么东西没吃的时候是绿的，吃的时候是红的，吐出来是黑的？","西瓜"],
+  ["什么蛋打不烂，煮不熟，更不能吃？","考试得的零蛋"],
+  ["什么东西只能加不能减？","年龄"],
+  ["什么水永远用不完？","泪水"],
+  ["什么东西晚上才长出尾巴？","流星"],
+  ["什么人最不怕冷？","雪人"],
+  ["什么东西越生气越大？","脾气"],
+  ["什么书在书店买不到？","秘书"],
+  ["什么东西力气再大也扛不起？","责任"],
+  ["什么门永远关不上？","球门"],
+  ["什么东西有风不动无风动？","扇子"]
+ ],
+ fact:[
+  ["蜂蜜放几千年都不会坏，考古学家在古墓里挖到过还能吃的蜂蜜。","食物"],
+  ["章鱼有三颗心脏，血是蓝色的。","动物"],
+  ["香蕉其实是浆果，草莓反而不是。","植物"],
+  ["人的骨头比钢还抗压，一小块骨头能扛住约 1.5 吨。","人体"],
+  ["闪电的温度比太阳表面还高，大约三万摄氏度。","自然"],
+  ["蚂蚁能举起自身体重 50 倍的东西，相当于人举起一辆小汽车。","动物"],
+  ["你的胃酸能溶解刀片（但别试，会伤胃）。","人体"],
+  ["地球上的沙子比宇宙里的星星还多？不，星星更多，可观测宇宙约有 2 万亿个星系。","宇宙"],
+  ["猫的呼噜声频率在 25–150 赫兹，被认为有助于骨骼恢复。","宠物"],
+  ["蜗牛可以睡三年不醒。","动物"],
+  ["一杯咖啡里约 98% 是水，剩下才是风味物质。","食物"],
+  ["人的眼睛能分辨约一千万种颜色。","人体"],
+  ["树木通过真菌网络互相“传消息”，科学家叫它“木联网”。","植物"],
+  ["手机屏幕上的细菌比马桶圈多，但不是致病菌为主。","生活"],
+  ["月球每年离地球远约 3.8 厘米。","宇宙"],
+  ["企鹅求婚会送一颗最圆的石头。","动物"],
+  ["新生儿的骨头有 300 块左右，成年后合并成 206 块。","人体"],
+  ["云的重量很惊人，一朵普通积云约 500 吨。","自然"],
+  ["喝冰水不会让脂肪变多，热量才是关键。","健康"],
+  ["一秒钟内，太阳发出的能量够全人类用 50 万年。","宇宙"],
+  ["橡皮擦最初是用面包屑擦铅笔字的。","历史"],
+  ["海獭睡觉会牵手，防止被水冲散。","动物"],
+  ["键盘上最脏的键通常是空格键，因为用得最多。","生活"],
+  ["西瓜按重量算，92% 都是水。","食物"]
+ ],
+ movie:[
+  ["《寻梦环游记》","记住一个人，他就还活着"],
+  ["《千与千寻》","别忘了自己的名字"],
+  ["《龙猫》","下雨天等公交，会等到一只大猫"],
+  ["《疯狂动物城》","慢慢来，也能当警察"],
+  ["《飞屋环游记》","一屋子气球，一场迟到的旅行"],
+  ["《头脑特工队》","难过也有它的用处"],
+  ["《天空之城》","云上的城，地上的心"],
+  ["《蜘蛛侠：平行宇宙》","谁都能戴上面具"],
+  ["《长安三万里》","诗在，长安就在"],
+  ["《深海》","把心里的海，画成颜色"],
+  ["《雄狮少年》","鼓点一响，就不算输"],
+  ["《哈尔的移动城堡》","爱是解药，也是房子"],
+  ["《机器人总动员》","两个机器人，扫出一颗星球"],
+  ["《怪兽电力公司》","笑声比尖叫更有能量"],
+  ["《功夫熊猫》","昨天是历史，明天是谜，今天是礼物"],
+  ["《海底总动员》","一直游，一直游"],
+  ["《你的名字》","隔着时间，也想找到你"],
+  ["《飞驰人生》","输赢之外，还有热爱"],
+  ["《唐探》系列","笑一笑，案子就破了"],
+  ["《流浪地球》","带着家，去更远的地方"]
+ ],
+ anime:[
+  ["《间谍过家家》","一家人各有秘密，却很暖"],
+  ["《灌篮高手》","教练，我想打篮球"],
+  ["《咒术回战》","最强也要会低头"],
+  ["《鬼灭之刃》","刀要快，心要稳"],
+  ["《排球少年》","球还没落地，就别放弃"],
+  ["《名侦探柯南》","真相只有一个"],
+  ["《进击的巨人》","自由的代价"],
+  ["《火影忍者》","说到做到，就是我的忍道"],
+  ["《海贼王》","我要成为海贼王"],
+  ["《死神》","守护该守护的"],
+  ["《夏目友人帐》","温柔也是一种力量"],
+  ["《四月是你的谎言》","春天会再来"],
+  ["《强风吹拂》","跑步是为了什么，跑着就知道了"],
+  ["《轻音少女》","放学后的乐队"],
+  ["《工作细胞》","你身体里有一群人在上班"],
+  ["《中华小当家》","料理会发光"]
+ ],
+ book:[
+  ["《小王子》","重要的东西用眼睛看不见"],
+  ["《夏洛的网》","一只蜘蛛，救了一头猪"],
+  ["《哈利·波特》","十一岁那年，信会从窗子飞进来"],
+  ["《西游记》","一路打怪，一路成长"],
+  ["《草房子》","童年是一片金色的屋顶"],
+  ["《窗边的小豆豆》","每个孩子都值得一间好学校"],
+  ["《活着》","活着本身，就是意义"],
+  ["《平凡的世界》","平凡的人，也能有不平凡的心"],
+  ["《三体》","不要回答，但人类还是回答了"],
+  ["《昆虫记》","草丛里有一个王国"],
+  ["《海底两万里》","海底也有天空"],
+  ["《城南旧事》","爸爸的花儿落了"],
+  ["《苏菲的世界》","你是谁，世界从哪来"],
+  ["《牧羊少年奇幻之旅》","当你真心想要，整个宇宙都会帮你"],
+  ["《追风筝的人》","为你，千千万万遍"],
+  ["《月亮与六便士》","抬头看月亮，也别忘了脚下的六便士"]
+ ],
+ playlist:[
+  ["写作业专用","轻钢琴 + 白噪音，不吵不困"],
+  ["跑步冲刺","BPM 150 以上，越跑越上头"],
+  ["雨天发呆","慢歌 + 雨声，配一杯热水"],
+  ["睡前放松","低音量，20 分钟内睡着"],
+  ["起床唤醒","前奏就要亮，别放慢歌"],
+  ["坐车看窗外","有故事感的歌，适合发呆"],
+  ["打扫房间","节奏强，一小时干完"],
+  ["写代码专注","纯音乐，没有歌词干扰"],
+  ["心情不好","先听两首丧的，再听一首燃的"],
+  ["和朋友聚会","大家一起会唱的，别放冷门"],
+  ["背单词","循环 20 分钟，别超时"],
+  ["做饭","轻快一点，切菜都变快"]
+ ],
+ star:[
+  ["白羊座","3.21–4.19","冲就完事，但记得看红绿灯","红"],
+  ["金牛座","4.20–5.20","稳，爱吃，认准了就不换","绿"],
+  ["双子座","5.21–6.21","脑子转得快，话比脑子还快","黄"],
+  ["巨蟹座","6.22–7.22","心软，记性好，爱囤东西","银白"],
+  ["狮子座","7.23–8.22","要面子，也要里子","金"],
+  ["处女座","8.23–9.22","细节控，改三遍才放心","藏青"],
+  ["天秤座","9.23–10.23","选择困难，但审美在线","粉"],
+  ["天蝎座","10.24–11.22","爱恨分明，嘴硬心热","黑"],
+  ["射手座","11.23–12.21","想去看世界，行李永远没收完","紫"],
+  ["摩羯座","12.22–1.19","目标写在日历上，一步步来","灰"],
+  ["水瓶座","1.20–2.18","想法很怪，但常常对","蓝"],
+  ["双鱼座","2.19–3.20","会做梦，也会心疼别人","海蓝"]
+ ],
+ zodiac:[
+  ["鼠","机灵，会攒东西，晚上精神好"],
+  ["牛","慢热，能扛事，认死理"],
+  ["虎","胆子大，爱冲，回头才知道怕"],
+  ["兔","温和，耳朵灵，跑得快"],
+  ["龙","气场足，爱面子，也讲义气"],
+  ["蛇","话不多，心里有数"],
+  ["马","爱自由，坐不住，跑得远"],
+  ["羊","好脾气，但别一直薅"],
+  ["猴","点子多，手比脑子快"],
+  ["鸡","起得早，爱张罗，嘴快"],
+  ["狗","忠诚，护人，认准就不换"],
+  ["猪","心宽，能吃能睡，福气厚"]
+ ]
+};
+(function(){
+  function mk(group,title,desc,fn){addT({g:group,t:title,d:desc,f:[["序号","1"]],r:fn});}
+  FUN.jin.forEach(function(x,i){
+    mk("娱乐","段子 · 第"+(i+1)+"则","点开就看，笑完能复制发给同学。",function(){return x[0]+"\n—— "+x[1]});
+  });
+  FUN.mi.forEach(function(x,i){
+    mk("娱乐","谜语 · 第"+(i+1)+"条","先猜，猜不出再点开看答案。",function(){return "谜面："+x[0]+"\n答案："+x[1]});
+  });
+  FUN.brain.forEach(function(x,i){
+    mk("娱乐","脑筋急转弯 · 第"+(i+1)+"题","答案有点欠，但确实是这个。",function(){return "问："+x[0]+"\n答："+x[1]});
+  });
+  FUN.fact.forEach(function(x,i){
+    mk("娱乐","冷知识 · 第"+(i+1)+"条","闲聊时能震住全场的那种。",function(){return x[0]+"\n【"+x[1]+"】"});
+  });
+  FUN.movie.forEach(function(x,i){
+    mk("娱乐","电影推荐 · 第"+(i+1)+"部","一句话看点，周末有的挑了。",function(){return x[0]+"\n"+x[1]});
+  });
+  FUN.anime.forEach(function(x,i){
+    mk("娱乐","番剧推荐 · 第"+(i+1)+"部","一句话看点，别一次追完。",function(){return x[0]+"\n"+x[1]});
+  });
+  FUN.book.forEach(function(x,i){
+    mk("娱乐","书单 · 第"+(i+1)+"本","一句话看点，看完能吹一年。",function(){return x[0]+"\n"+x[1]});
+  });
+  FUN.playlist.forEach(function(x,i){
+    mk("娱乐","歌单配方 · 第"+(i+1)+"个","照着配，歌自己挑。",function(){return x[0]+"\n"+x[1]});
+  });
+  FUN.star.forEach(function(x,i){
+    mk("娱乐","星座 · "+x[0],"性格速写 + 幸运色。",function(){return x[0]+"（"+x[1]+"）\n"+x[2]+"\n幸运色："+x[3]});
+  });
+  FUN.zodiac.forEach(function(x,i){
+    mk("娱乐","生肖 · "+x[0],"一句话性格。",function(){return "属"+x[0]+"："+x[1]});
+  });
+  /* 随机类：骰子 / 硬币 / 转盘 / 抽签 / 幸运数字 */
+  [["掷 1 颗骰子",1],["掷 2 颗骰子",2],["掷 3 颗骰子",3]].forEach(function(p){
+    mk("娱乐","骰子 · "+p[0],"真随机，课堂小游戏用。",function(){
+      var s=0,a=[];for(var i=0;i<p[1];i++){var v=1+Math.floor(Math.random()*6);a.push(v);s+=v}
+      return p[1]+" 颗："+a.join(" + ")+" = "+s;
+    });
+  });
+  mk("娱乐","抛硬币","正面还是反面，一次定。",function(){return Math.random()<0.5?"正面（字）":"反面（花）"});
+  mk("娱乐","转盘 · 吃什么","把纠结交给转盘。",function(){
+    var o=["面","饭","粉","饺子","汉堡","烧烤","寿司","麻辣烫"],i=Math.floor(Math.random()*o.length);return "转盘停在："+o[i]});
+  mk("娱乐","抽签 · 今天运气","上上签 / 中签 / 下签。",function(){
+    var o=["上上签：今天适合开口问问题","上签：顺利，但别拖到最后一刻","中签：平常心，能过","下签：慢一点，别逞强"];return o[Math.floor(Math.random()*o.length)]});
+  mk("娱乐","幸运数字","1–99 抽一个。",function(){return "今天的幸运数字："+(1+Math.floor(Math.random()*99))});
+  mk("娱乐","幸运色","抽一个颜色，穿它。",function(){
+    var o=["紫","电光蓝","青","白","黑","粉","金","薄荷绿"];return "幸运色："+o[Math.floor(Math.random()*o.length)]});
+})();
+
 /* ---- 补齐到正好 10000：按「常见数量档」把互转铺满，做到不多不少 ---- */
 (function(){
   var seen={};
@@ -1110,7 +1415,8 @@ function heroHtml(){
    +'<div class="hcell"><b>'+wiz+'</b><i>多步向导</i></div>'
    +'<div class="hcell"><b>'+edt+'</b><i>代码/正则</i></div></div>'
    +'<div class="hrow"><b class="hb" onclick="openPanel(\'tools\')">打开 '+TOTAL+' 项工具</b>'
-   +'<b class="hb ghost" onclick="openPanel(\'island\')">灵动岛 / 听歌</b></div></div>';
+   +'<b class="hb ghost" onclick="openPanel(\'fun\')">娱乐</b>'
+   +'<b class="hb ghost" onclick="openPanel(\'island\')">灵动岛</b></div></div>';
 }
 function islState(r){
   if(!r)return;
@@ -1192,7 +1498,7 @@ function load(silent){
 }
 </script>
 <script>
-var PANELS={},TITLES={set:"设置",versions:"切换 Cosine 版本系统",more:"更多",tpl:"模板",ai:"AI 对话",score:"评析",log:"计 · 操作记录",trash:"回收站",files:"资料",doc:"使用说明",help:"问",theme:"背景 · 角色风",float:"悬浮窗",island:"灵动岛 · 听歌",stats:"统计",hist:"历史版本",edit:"改工程",privacy:"隐私政策",permdoc:"权限说明",perm:"权限",about:"本包信息",device:"设备信息",sens:"动画灵敏度",tools:"工具 · "+TOTAL+" 项",look:"外观与特效",sys:"系统与安全",ver:"版本与更新",proj:"工程操作",tool:"小工具"};
+var PANELS={},TITLES={set:"设置",versions:"切换 Cosine 版本系统",more:"更多",tpl:"模板",ai:"AI 对话",score:"评析",log:"计 · 操作记录",trash:"回收站",files:"资料",doc:"使用说明",help:"问",theme:"背景 · 角色风",float:"悬浮窗",island:"灵动岛 · 听歌",fun:"娱乐 · 玩起来",g2048:"2048",gsnake:"贪吃蛇",gmemory:"记忆翻牌",gmole:"打地鼠",greact:"反应测试",gguess:"猜数字",stats:"统计",hist:"历史版本",edit:"改工程",privacy:"隐私政策",permdoc:"权限说明",perm:"权限",about:"本包信息",device:"设备信息",sens:"动画灵敏度",tools:"工具 · "+TOTAL+" 项",look:"外观与特效",sys:"系统与安全",ver:"版本与更新",proj:"工程操作",tool:"小工具"};
 function openPanel(name,arg,sub){
   try{
     var fn=PANELS[name];
@@ -1218,7 +1524,7 @@ function back(){if(el("panel").className.indexOf("on")>=0){closePanel();return}i
 function tile(t,d,ico,go){return '<div class="tile" onclick="panelGo(\''+go+'\')"><div class="k">'+ico+'</div><div class="x"><b>'+esc(t)+'</b><i>'+esc(d)+'</i></div><div class="go">›</div></div>'}
 function panelGo(go){if(go==="backupAll")return ACT("backupAll");openPanel(go)}
 var TPAGE=60,TQ="",TGROUP="全部";
-var GROUPS=["全部","向导","换算","数字","文本","计算","日期","生成器","生活","编辑","系统与应用"];
+var GROUPS=["全部","娱乐","向导","换算","数字","文本","计算","日期","生成器","生活","编辑","系统与应用"];
 PANELS.tools=function(){
   var chips=GROUPS.filter(function(g){return g==="全部"||g==="向导"||TG[g]}).map(function(g){
     var n=g==="全部"?TOTAL:(TG[g]||0);
@@ -1582,6 +1888,347 @@ function doScore(){var n=el("sn").value,r=call("score",n),box=el("scoreBox");
 PANELS.log=function(){return '<div id="logBox" class="hint">正在读…</div>'}
 function loadLog(){var r=call("log"),L=(r&&r.list)||[],box=el("logBox");if(!box)return;
   box.innerHTML=L.length?L.map(function(x){return '<div class="msgbox">'+esc(x.t||x.time||"")+' '+esc(x.a||x.act||"")+' '+esc(x.d||"")+'</div>'}).join(""):'<div class="empty">还没有记录</div>'}
+/* ================= 娱乐页：音乐库 / 小游戏 / 随机玩具 ================= */
+var FU={songs:[],q:"",loaded:0,tab:0};
+PANELS.fun=function(){
+  var h='<div class="funhero"><div class="ft">娱乐 · 玩起来</div>'
+   +'<div class="fs">本机音乐库 / 六个能玩的小游戏 / 一堆随机玩具<br>全部离线，不联网、不登录</div></div>';
+  /* 音乐 */
+  h+='<div class="fsec"><div class="fhead"><b>本机音乐</b><span onclick="funScan()">'+(FU.loaded?"重新扫":"扫本机音乐")+'</span></div>';
+  h+='<div class="frow"><b class="fbtn" onclick="funScan()">扫本机音乐</b>'
+   +'<b class="fbtn ghost" onclick="islandPick()">用系统选择器选歌</b></div>';
+  h+='<div class="frow"><b class="fbtn ghost" onclick="islandAct(\'prev\')">‹‹ 上一首</b>'
+   +'<b class="fbtn ghost" onclick="islandAct(\'toggle\')">播放 / 暂停</b>'
+   +'<b class="fbtn ghost" onclick="islandAct(\'next\')">下一首 ››</b></div>';
+  h+='<div class="fnow" id="funNow">'+(IS.title?("正在播放："+esc(IS.title)):"还没在放歌")+'</div>';
+  h+='<input class="fsearch" id="funQ" placeholder="搜歌名 / 歌手" oninput="FU.q=this.value;funPaintSongs()">';
+  h+='<div id="funSongs" class="fsongs"></div>';
+  h+='<div class="fhint">扫不到歌？说明手机里没有存音乐，或者没给「音乐和音频」权限。用系统选择器直接挑文件也行。</div></div>';
+  /* 小游戏 */
+  h+='<div class="fsec"><div class="fhead"><b>小游戏</b><span>点开就能玩</span></div><div class="fgrid">'
+   +gcard("g2048","２0４８","合并数字到 2048","#7A5CFF")
+   +gcard("gsnake","贪吃蛇","越吃越长，别撞墙","#2FB4FF")
+   +gcard("gmemory","记忆翻牌","八对图案，看谁快","#FF6BD6")
+   +gcard("gmole","打地鼠","30 秒打最多","#F5A623")
+   +gcard("greact","反应测试","看到亮立刻点","#22C55E")
+   +gcard("gguess","猜数字","1–100 几步猜中","#8B5CF6")
+   +'</div></div>';
+  /* 随机玩具 */
+  h+='<div class="fsec"><div class="fhead"><b>随机玩具</b><span>纠结的时候用</span></div><div class="frow wrap">'
+   +'<b class="ftoy" onclick="funDice(1)">🎲 骰子</b>'
+   +'<b class="ftoy" onclick="funCoin()">🪙 硬币</b>'
+   +'<b class="ftoy" onclick="funWheel()">🎡 吃什么</b>'
+   +'<b class="ftoy" onclick="funLuck()">🍀 运气签</b>'
+   +'<b class="ftoy" onclick="funNum()">🔢 幸运数</b>'
+   +'<b class="ftoy" onclick="funColor()">🎨 幸运色</b></div>'
+   +'<div class="fnow" id="funToy">点一个试试</div></div>';
+  /* 内容库入口 */
+  h+='<div class="fsec"><div class="fhead"><b>看点什么</b><span>段子 / 谜语 / 电影 / 书单</span></div><div class="frow wrap">'
+   +'<b class="ftoy" onclick="funGroup(\'娱乐\')">全部 '+((TG["娱乐"])||0)+' 项</b>'
+   +'<b class="ftoy" onclick="funGroup(\'娱乐\',\'段子\')">段子</b>'
+   +'<b class="ftoy" onclick="funGroup(\'娱乐\',\'谜语\')">谜语</b>'
+   +'<b class="ftoy" onclick="funGroup(\'娱乐\',\'冷知识\')">冷知识</b>'
+   +'<b class="ftoy" onclick="funGroup(\'娱乐\',\'电影\')">电影</b>'
+   +'<b class="ftoy" onclick="funGroup(\'娱乐\',\'书单\')">书单</b></div></div>';
+  setTimeout(function(){funPaintSongs();islRefresh();islPaint()},30);
+  return h;
+};
+function gcard(g,t,s,c){
+  return '<b class="gcard" style="--gc:'+c+'" onclick="openGame(\''+g+'\')"><i>'+t+'</i><em>'+s+'</em></b>';
+}
+function funGroup(g,kw){
+  TGROUP="娱乐";TQ=kw||"";TPAGE=60;openPanel("tools");
+}
+function funScan(){
+  var r=call("musicScan");
+  if(!r||!r.ok){toast((r&&r.msg)||"扫不了，先给『音乐和音频』权限");return}
+  FU.songs=r.list||[];FU.loaded=1;
+  funPaintSongs();
+  toast(FU.songs.length?("扫到 "+FU.songs.length+" 首"):"手机里没找到音乐文件");
+}
+function funPaintSongs(){
+  var box=el("funSongs");if(!box)return;
+  var q=(FU.q||"").toLowerCase();
+  var L=FU.songs.filter(function(s){
+    if(!q)return true;
+    return (String(s.t||"")+" "+String(s.a||"")).toLowerCase().indexOf(q)>=0;
+  });
+  if(!FU.loaded){box.innerHTML='<div class="fempty">还没扫，点上面「扫本机音乐」</div>';return}
+  if(!L.length){box.innerHTML='<div class="fempty">没有匹配的歌</div>';return}
+  box.innerHTML=L.slice(0,80).map(function(s){
+    var i=FU.songs.indexOf(s);
+    return '<b class="srow" onclick="funPlay('+i+')"><span class="sn">'+esc(s.t||"未命名")+'</span>'
+     +'<span class="sa">'+esc(s.a||"")+'</span><span class="sd">'+islTime(s.d||0)+'</span></b>';
+  }).join("");
+}
+function funPlay(i){
+  var L=FU.songs;
+  if(!L.length){toast("先扫歌");return}
+  var uris=L.map(function(s){return s.u}),ts=L.map(function(s){return s.t});
+  var r=call("islandSetList",JSON.stringify(uris),JSON.stringify(ts),String(i));
+  if(r&&r.ok){toast("开播："+(L[i].t||"第 "+(i+1)+" 首"));FU.playing=i}
+  else toast((r&&r.msg)||"放不了，先开灵动岛");
+  setTimeout(function(){islRefresh();islPaint();funPaintNow()},900);
+}
+function funPaintNow(){
+  var n=el("funNow");
+  if(n)n.textContent=IS.title?("正在播放："+IS.title+"  "+islTime(IS.pos)+" / "+islTime(IS.dur)):"还没在放歌";
+}
+function funDice(n){
+  var a=[],s=0;for(var i=0;i<n;i++){var v=1+Math.floor(Math.random()*6);a.push(v);s+=v}
+  funToyMsg("🎲 "+a.join(" + ")+" = "+s);
+}
+function funCoin(){funToyMsg("🪙 "+(Math.random()<0.5?"正面（字）":"反面（花）"))}
+function funWheel(){
+  var o=["面","饭","粉","饺子","汉堡","烧烤","寿司","麻辣烫"];
+  funToyMsg("🎡 转盘停在："+o[Math.floor(Math.random()*o.length)]);
+}
+function funLuck(){
+  var o=["上上签：今天适合主动开口","上签：顺利，但别拖到最后","中签：平常心，能过","下签：慢一点，别逞强"];
+  funToyMsg("🍀 "+o[Math.floor(Math.random()*o.length)]);
+}
+function funNum(){funToyMsg("🔢 幸运数字："+(1+Math.floor(Math.random()*99)))}
+function funColor(){var o=["紫","电光蓝","青","白","黑","粉","金","薄荷绿"];funToyMsg("🎨 幸运色："+o[Math.floor(Math.random()*o.length)])}
+function funToyMsg(s){var n=el("funToy");if(n)n.textContent=s;else toast(s)}
+
+/* ---------- 游戏容器 ---------- */
+function openGame(g){openPanel(g)}
+PANELS.g2048=function(){setTimeout(G2048.start,60);return '<div class="gamebox"><div class="gtop"><b id="g2s">得分 0</b><span onclick="G2048.start()">重开</span></div>'
+ +'<div id="g2grid" class="g2grid"></div>'
+ +'<div class="dpad" style="margin-top:10px"><b class="ftoy" onclick="G2048.move(0)">↑ 上</b><b class="ftoy" onclick="G2048.move(2)">↓ 下</b><b class="ftoy" onclick="G2048.move(3)">← 左</b><b class="ftoy" onclick="G2048.move(1)">→ 右</b></div>'
+ +'<div class="fhint">手机上也能直接上下左右滑。</div></div>'};
+
+/* ---------- 2048 ---------- */
+var G2048={
+  b:[],score:0,won:0,
+  start:function(){
+    this.b=[];for(var i=0;i<16;i++)this.b.push(0);this.score=0;this.won=0;
+    this.add();this.add();this.paint();
+  },
+  add:function(){
+    var e=[];for(var i=0;i<16;i++)if(!this.b[i])e.push(i);
+    if(!e.length)return;
+    var k=e[Math.floor(Math.random()*e.length)];
+    this.b[k]=Math.random()<0.9?2:4;
+  },
+  paint:function(){
+    var g=el("g2grid");if(!g){this.paintPending=1;return}
+    g.innerHTML=this.b.map(function(v){
+      return '<i class="c'+(v>2048?4096:v)+'">'+(v||"")+'</i>';
+    }).join("");
+    var s=el("g2s");if(s)s.textContent="得分 "+this.score+(this.won?" · 到 2048 了！":"");
+  },
+  move:function(dir){ /* 0上 1右 2下 3左 */
+    var b=this.b,old=b.join(","),i,j,line,gain=0;
+    for(i=0;i<4;i++){
+      line=[];
+      for(j=0;j<4;j++){
+        var r=dir===0?j:dir===2?3-j:i, c=dir===3?j:dir===1?3-j:i;
+        line.push(b[r*4+c]);
+      }
+      var out=[],k;
+      for(k=0;k<4;k++)if(line[k])out.push(line[k]);
+      for(k=0;k<out.length-1;k++){
+        if(out[k]===out[k+1]){out[k]*=2;gain+=out[k];if(out[k]===2048)this.won=1;out.splice(k+1,1)}
+      }
+      while(out.length<4)out.push(0);
+      for(j=0;j<4;j++){
+        var r2=dir===0?j:dir===2?3-j:i, c2=dir===3?j:dir===1?3-j:i;
+        b[r2*4+c2]=out[j];
+      }
+    }
+    this.score+=gain;
+    if(b.join(",")!==old){this.add()}
+    this.paint();
+    if(b.indexOf(0)<0&&!this.canMove()){setTimeout(function(){toast("没格子了，得分 "+G2048.score)},200)}
+  },
+  canMove:function(){
+    var b=this.b;
+    for(var i=0;i<4;i++)for(var j=0;j<4;j++){
+      var v=b[i*4+j];
+      if(!v)return true;
+      if(j<3&&b[i*4+j+1]===v)return true;
+      if(i<3&&b[(i+1)*4+j]===v)return true;
+    }
+    return false;
+  }
+};
+
+/* ---------- 贪吃蛇 ---------- */
+var GS={t:null,timer:null,dir:1,sn:[],food:[0,0],score:0,over:0};
+PANELS.gsnake=function(){setTimeout(function(){GS.start()},60);
+  return '<div class="gamebox"><div class="gtop"><b id="gss">得分 0</b><span onclick="GS.start()">重开</span></div>'
+  +'<canvas id="gscan" width="300" height="300" class="gcan"></canvas>'
+  +'<div class="dpad" style="margin-top:10px"><b class="ftoy" onclick="GS.go(0)">↑</b><b class="ftoy" onclick="GS.go(2)">↓</b><b class="ftoy" onclick="GS.go(3)">←</b><b class="ftoy" onclick="GS.go(1)">→</b></div>'
+  +'<div class="fhint">吃到红点变长，撞墙或撞自己就结束。</div></div>'};
+GS.start=function(){
+  this.sn=[[5,7],[4,7],[3,7]];this.dir=1;this.score=0;this.over=0;
+  this.place();
+  if(this.timer)clearInterval(this.timer);
+  var self=this;
+  this.timer=setInterval(function(){self.step()},160);
+  this.draw();
+};
+GS.place=function(){
+  for(var k=0;k<200;k++){
+    var x=Math.floor(Math.random()*15),y=Math.floor(Math.random()*15);
+    var busy=this.sn.some(function(p){return p[0]===x&&p[1]===y});
+    if(!busy){this.food=[x,y];return}
+  }
+  this.food=[0,0];
+};
+GS.go=function(d){ if(Math.abs(d-this.dir)===2&&this.sn.length>1)return; this.dir=d; };
+GS.step=function(){
+  if(this.over)return;
+  var h=this.sn[0],n=[[h[0],h[1]]];
+  if(this.dir===0)n[0][1]--;else if(this.dir===1)n[0][0]++;else if(this.dir===2)n[0][1]++;else n[0][0]--;
+  if(n[0][0]<0||n[0][0]>14||n[0][1]<0||n[0][1]>14){return this.end()}
+  if(this.sn.some(function(p){return p[0]===n[0][0]&&p[1]===n[0][1]})){return this.end()}
+  this.sn.unshift(n[0]);
+  if(n[0][0]===this.food[0]&&n[0][1]===this.food[1]){this.score+=10;this.place()}
+  else this.sn.pop();
+  this.draw();
+};
+GS.end=function(){this.over=1;clearInterval(this.timer);toast("撞了，得分 "+this.score);this.draw()};
+GS.draw=function(){
+  var c=el("gscan");if(!c)return;var x=c.getContext("2d");if(!x)return;
+  x.fillStyle="#0C0C14";x.fillRect(0,0,300,300);
+  x.strokeStyle="rgba(255,255,255,.07)";
+  for(var i=0;i<=15;i++){x.beginPath();x.moveTo(i*20,0);x.lineTo(i*20,300);x.stroke();
+    x.beginPath();x.moveTo(0,i*20);x.lineTo(300,i*20);x.stroke()}
+  x.fillStyle="#FF5C7A";x.fillRect(this.food[0]*20+3,this.food[1]*20+3,14,14);
+  this.sn.forEach(function(p,k){
+    x.fillStyle=k?("#7A5CFF"):"#37E6FF";
+    x.fillRect(p[0]*20+2,p[1]*20+2,16,16);
+  });
+  var s=el("gss");if(s)s.textContent="得分 "+this.score;
+};
+
+/* ---------- 记忆翻牌 ---------- */
+var GM={cards:[],open:[],lock:0,moves:0,done:0};
+PANELS.gmemory=function(){setTimeout(function(){GM.start()},60);
+  return '<div class="gamebox"><div class="gtop"><b id="gms">步数 0</b><span onclick="GM.start()">重开</span></div>'
+  +'<div id="gmgrid" class="mgrid"></div><div class="fhint">八对图案，全部配对即完成。</div></div>'};
+GM.start=function(){
+  var faces=["🍇","🍉","🍋","🍒","🥝","🍑","🥥","🍍"];
+  this.cards=faces.concat(faces);
+  for(var i=this.cards.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=this.cards[i];this.cards[i]=this.cards[j];this.cards[j]=t}
+  this.open=[];this.lock=0;this.moves=0;this.done=0;this.found=0;this.paint();
+};
+GM.paint=function(){
+  var g=el("gmgrid");if(!g)return;
+  var self=this;
+  g.innerHTML=this.cards.map(function(f,i){
+    var shown=self.open.indexOf(i)>=0;
+    return '<b class="mcard'+(shown?" on":"")+'" onclick="GM.tap('+i+')"><span>'+(shown?f:"?")+'</span></b>';
+  }).join("");
+  var s=el("gms");if(s)s.textContent="步数 "+this.moves+(this.done?" · 全配对！":"");
+};
+GM.tap=function(i){
+  if(this.lock||this.open.indexOf(i)>=0)return;
+  this.open.push(i);this.moves++;this.paint();
+  if(this.open.length===2){
+    var a=this.open[0],b=this.open[1],self=this;
+    if(this.cards[a]===this.cards[b]){
+      this.found=(this.found||0)+1;
+      this.open=[];
+      if(this.found>=8){this.done=1;toast("全配对，用了 "+this.moves+" 步")}
+      this.paint();
+    }else{
+      this.lock=1;
+      setTimeout(function(){self.open=[];self.lock=0;self.paint()},620);
+    }
+  }
+};
+
+/* ---------- 打地鼠 ---------- */
+var GW={t:0,timer:null,hit:0,hole:-1};
+PANELS.gmole=function(){setTimeout(function(){GW.start()},60);
+  return '<div class="gamebox"><div class="gtop"><b id="gws">30 秒 · 打中 0</b><span onclick="GW.start()">重开</span></div>'
+  +'<div id="gwgrid" class="mgrid gw"></div><div class="fhint">地鼠会跳出来，30 秒内点它。</div></div>'};
+GW.start=function(){
+  this.t=30;this.hit=0;this.hole=-1;
+  if(this.timer)clearInterval(this.timer);
+  var self=this;
+  this.paint();
+  this.timer=setInterval(function(){
+    self.t--;
+    if(self.t<=0){clearInterval(self.timer);toast("时间到，打中 "+self.hit+" 个");self.hole=-1;self.paint();return}
+    self.hole=Math.floor(Math.random()*9);self.paint();
+  },1000);
+  this.hole=Math.floor(Math.random()*9);this.paint();
+};
+GW.paint=function(){
+  var g=el("gwgrid");if(!g)return;
+  var s='';
+  for(var i=0;i<9;i++){
+    var up=(i===this.hole);
+    s+='<b class="hole'+(up?" up":"")+'" onclick="GW.whack('+i+')"><span>'+(up?"🐹":"")+'</span></b>';
+  }
+  g.innerHTML=s;
+  var n=el("gws");if(n)n.textContent=this.t+" 秒 · 打中 "+this.hit;
+};
+GW.whack=function(i){
+  if(i===this.hole){this.hit++;this.hole=-1;this.paint()}
+};
+
+/* ---------- 反应测试 ---------- */
+var GR={state:0,t0:0,best:0,timer:null};
+PANELS.greact=function(){setTimeout(function(){GR.reset()},60);
+  return '<div class="gamebox"><div class="gtop"><b id="grs">最好成绩 --</b><span onclick="GR.reset()">重开</span></div>'
+  +'<div id="grpad" class="reactpad" onclick="GR.tap()">点这里开始</div>'
+  +'<div class="fhint">变绿的一瞬间点，别抢跑。</div></div>'};
+GR.reset=function(){
+  clearTimeout(this.timer);this.state=0;
+  var p=el("grpad");if(p){p.className="reactpad";p.textContent="点这里开始"}
+  var s=el("grs");if(s)s.textContent="最好成绩 "+(this.best?this.best+" ms":"--");
+};
+GR.tap=function(){
+  var p=el("grpad"),s=el("grs");
+  if(!p)return;
+  if(this.state===0){
+    this.state=1;p.className="reactpad wait";p.textContent="等它变绿…";
+    var self=this;
+    this.timer=setTimeout(function(){
+      self.state=2;self.t0=Date.now();
+      p.className="reactpad go";p.textContent="点！";
+    },1200+Math.random()*2500);
+    return;
+  }
+  if(this.state===1){
+    clearTimeout(this.timer);this.state=0;
+    p.className="reactpad bad";p.textContent="抢跑了，再来一次（点这里）";
+    return;
+  }
+  if(this.state===2){
+    var ms=Date.now()-this.t0;
+    this.state=0;
+    if(!this.best||ms<this.best)this.best=ms;
+    p.className="reactpad";p.textContent=ms+" ms";
+    if(s)s.textContent="最好成绩 "+this.best+" ms";
+  }
+};
+
+/* ---------- 猜数字 ---------- */
+var GG={ans:0,n:0};
+PANELS.gguess=function(){setTimeout(function(){GG.start()},60);
+  return '<div class="gamebox"><div class="gtop"><b id="ggs">1–100，猜吧</b><span onclick="GG.start()">重开</span></div>'
+  +'<div class="frow"><input id="ggin" placeholder="输入一个数" inputmode="numeric"><b class="fbtn" onclick="GG.guess()">猜</b></div>'
+  +'<div class="fnow" id="ggout">每次都会告诉你大了还是小了。</div></div>'};
+GG.start=function(){this.ans=1+Math.floor(Math.random()*100);this.n=0;
+  var s=el("ggs");if(s)s.textContent="1–100，猜吧";
+  var o=el("ggout");if(o)o.textContent="每次都会告诉你大了还是小了。"};
+GG.guess=function(){
+  var i=el("ggin"),o=el("ggout"),s=el("ggs");
+  var v=parseInt((i&&i.value)||"",10);
+  if(!v||v<1||v>100){if(o)o.textContent="填 1–100 之间的整数";return}
+  this.n++;
+  if(v===this.ans){if(o)o.textContent="对了！就是 "+v+"，用了 "+this.n+" 次";if(s)s.textContent="猜中了 · "+this.n+" 次";return}
+  if(o)o.textContent=(v>this.ans?"大了":"小了")+"（第 "+this.n+" 次）";
+  if(s)s.textContent="第 "+this.n+" 次";
+};
+
+
 PANELS.island=function(){
   islRefresh();
   var bars='';

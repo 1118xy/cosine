@@ -66,6 +66,7 @@ public class FloatBall extends Service {
     private MediaPlayer mp;
     private Visualizer viz;
     private final ArrayList<String> list = new ArrayList<String>();
+    private final ArrayList<String> titles = new ArrayList<String>();
     private int idx = 0;
     private String title = "";
     private boolean expanded = false;
@@ -154,12 +155,17 @@ public class FloatBall extends Service {
     /* ---------- 播放列表 ---------- */
     private void readList() {
         list.clear();
+        titles.clear();
         try {
-            JSONArray a = new JSONArray(getSharedPreferences("toolbox", MODE_PRIVATE)
-                    .getString("island_music", "[]"));
+            SharedPreferences p = getSharedPreferences("toolbox", MODE_PRIVATE);
+            JSONArray a = new JSONArray(p.getString("island_music", "[]"));
+            JSONArray t = new JSONArray(p.getString("island_titles", "[]"));
             for (int k = 0; k < a.length(); k++) {
                 String u = a.optString(k, "");
-                if (u.length() > 0) list.add(u);
+                if (u.length() > 0) {
+                    list.add(u);
+                    titles.add(t.optString(k, ""));
+                }
             }
         } catch (Throwable ignored) { }
         idx = 0;
@@ -173,6 +179,12 @@ public class FloatBall extends Service {
             for (int k = 0; k < uris.size(); k++) a.put(uris.get(k));
             getSharedPreferences("toolbox", MODE_PRIVATE).edit()
                     .putString("island_music", a.toString()).apply();
+        } catch (Throwable ignored) { }
+        try {
+            JSONArray t = new JSONArray(getSharedPreferences("toolbox", MODE_PRIVATE)
+                    .getString("island_titles", "[]"));
+            titles.clear();
+            for (int k = 0; k < list.size(); k++) titles.add(t.optString(k, ""));
         } catch (Throwable ignored) { }
         idx = 0;
         if (!list.isEmpty()) playIdx(0);
@@ -205,7 +217,8 @@ public class FloatBall extends Service {
                 }
             });
             mp.prepareAsync();
-            title = pretty(u);
+            title = (idx < titles.size() && titles.get(idx) != null && titles.get(idx).length() > 0)
+                    ? titles.get(idx) : pretty(u);
             if (island != null) island.invalidate();
         } catch (Throwable t) {
             toast("放不了这首歌");

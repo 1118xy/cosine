@@ -1388,12 +1388,7 @@ public class ToolboxActivity extends Activity {
                     return "{\"ok\":1}";
                 }
                 if ("pick".equals(a)) {
-                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                    i.addCategory(Intent.CATEGORY_OPENABLE);
-                    i.setType("audio/*");
-                    i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-                    startActivityForResult(i, REQ_MUSIC);
+                    openAudioPicker();
                     return "{\"ok\":1,\"msg\":\"选歌中\"}";
                 }
                 if ("status".equals(a)) {
@@ -1416,6 +1411,111 @@ public class ToolboxActivity extends Activity {
                 return "{\"ok\":0,\"msg\":\"不认识的动作\"}";
             } catch (Throwable t) {
                 return "{\"ok\":0,\"msg\":" + JSONObject.quote(String.valueOf(t.getMessage())) + "}";
+            }
+        }
+
+
+        /** 弹系统选歌器：一定在主线程弹，OPEN_DOCUMENT 不行就退 GET_CONTENT，再不行退音频选择。 */
+        private void openAudioPicker() {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("audio/*");
+                    i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                    if (i.resolveActivity(getPackageManager()) == null) {
+                        i = new Intent(Intent.ACTION_GET_CONTENT);
+                        i.addCategory(Intent.CATEGORY_OPENABLE);
+                        i.setType("audio/*");
+                        i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    }
+                    try {
+                        startActivityForResult(i, REQ_MUSIC);
+                    } catch (Throwable t1) {
+                        try {
+                            Intent p = new Intent(Intent.ACTION_PICK,
+                                    android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI);
+                            startActivityForResult(p, REQ_MUSIC);
+                        } catch (Throwable t2) {
+                            Ui.toast(ToolboxActivity.this, "这台手机没有能选歌的应用，用『扫本机音乐』吧");
+                        }
+                    }
+                }
+            });
+        }
+
+        /** 扫本机音乐库（MediaStore），最多 300 首。 */
+        @JavascriptInterface public String musicScan() {
+            JSONArray out = new JSONArray();
+            try {
+                if (Build.VERSION.SDK_INT >= 33) {
+                    if (checkSelfPermission("android.permission.READ_MEDIA_AUDIO") != 0) {
+                        requestPermissions(new String[]{"android.permission.READ_MEDIA_AUDIO"}, 7401);
+                    }
+                }
+                android.net.Uri uri = android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
+                String[] proj = {android.provider.MediaStore.Audio.Media.TITLE,
+                        android.provider.MediaStore.Audio.Media.ARTIST,
+                        android.provider.MediaStore.Audio.Media.DURATION,
+                        android.provider.MediaStore.Audio.Media._ID};
+                android.database.Cursor c = getContentResolver().query(uri, proj,
+                        android.provider.MediaStore.Audio.Media.IS_MUSIC + "!=0", null,
+                        android.provider.MediaStore.Audio.Media.TITLE + " ASC");
+                while (c != null && c.moveToNext() && out.length() < 300) {
+                    JSONObject o = new JSONObject();
+                    String t = c.getString(0);
+                    o.put("t", t == null || t.length() == 0 ? "未命名" : t);
+                    o.put("a", c.getString(1) == null ? "" : c.getString(1));
+                    o.put("d", c.getLong(2) / 1000);
+                    o.put("u", android.content.ContentUris.withAppendedId(uri, c.getLong(3)).toString());
+                    out.put(o);
+                }
+                if (c != null) c.close();
+            } catch (Throwable t) {
+                return "{\"ok\":0,\"msg\":" + JSONObject.quote(String.valueOf(t.getMessage())) + ",\"list\":[]}";
+            }
+            return "{\"ok\":1,\"list\":" + out.toString() + "}";
+        }
+
+        /** 把扫到 / 选到的歌交给灵动岛，start 是第几首（0 开始）。 */
+        @JavascriptInterface public String islandSetList(String listJson, String titlesJson, String start) {
+            try {
+                JSONArray a = new JSONArray(listJson == null ? "[]" : listJson);
+                JSONArray t = new JSONArray(titlesJson == null ? "[]" : titlesJson);
+                ArrayList<String> uris = new ArrayList<>();
+                for (int k = 0; k < a.length(); k++) {
+                    String u = a.optString(k, "");
+                    if (u.length() > 0) uris.add(u);
+                }
+                if (uris.isEmpty()) return "{\"ok\":0,\"msg\":\"没有歌\"}";
+                JSONArray keep = new JSONArray();
+                for (int k = 0; k < a.length(); k++) keep.put(a.optString(k, ""));
+                JSONArray keepT = new JSONArray();
+                for (int k = 0; k < a.length(); k++) keepT.put(t.optString(k, ""));
+                sp().edit().putString("island_music", keep.toString())
+                        .putString("island_titles", keepT.toString()).apply();
+                int at = 0;
+                try { at = Integer.parseInt(start == null ? "0" : start.trim()); } catch (Throwable ignored) { }
+                if (FloatBall.inst == null) {
+                    Intent si = new Intent(ToolboxActivity.this, FloatBall.class);
+                    si.putExtra("a", "on");
+                    if (Build.VERSION.SDK_INT >= 26) startForegroundService(si); else startService(si);
+                }
+                final int seek = at;
+                new android.os.Handler(getMainLooper()).postDelayed(new Runnable() {
+                    @Override public void run() {
+                        if (FloatBall.inst != null) {
+                            FloatBall.inst.setPlaylist(uris);
+                            FloatBall.inst.playIdx(seek);
+                            toWeb("islandPlaying(" + seek + ")");
+                        }
+                    }
+                }, 800);
+                return "{\"ok\":1,\"n\":" + uris.size() + "}";
+            } catch (Throwable th) {
+                return "{\"ok\":0,\"msg\":" + JSONObject.quote(String.valueOf(th.getMessage())) + "}";
             }
         }
 
@@ -1639,6 +1739,26 @@ public class ToolboxActivity extends Activity {
         }
     }
 
+    /** 从 uri 里取歌名（MediaStore 查，查不到用文件名）。 */
+private String titleOf(Uri u) {
+        try {
+            String[] proj = {android.provider.MediaStore.Audio.Media.TITLE};
+            android.database.Cursor c = getContentResolver().query(u, proj, null, null, null);
+            if (c != null) {
+                String t = c.moveToFirst() ? c.getString(0) : null;
+                c.close();
+                if (t != null && t.length() > 0) return t;
+            }
+        } catch (Throwable ignored) { }
+        try {
+            String s = u.getLastPathSegment();
+            if (s == null) return "未命名";
+            int d = s.lastIndexOf('.');
+            return d > 0 ? s.substring(0, d) : s;
+        } catch (Throwable t) { return "未命名"; }
+    }
+
+
     /* ================= 语音回来 ================= */
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
@@ -1683,6 +1803,13 @@ public class ToolboxActivity extends Activity {
                 }
             } catch (Throwable ignored) { }
             if (uris.isEmpty()) { toWeb("toast('没选到歌')"); return; }
+            JSONArray ua = new JSONArray(), ta = new JSONArray();
+            for (String u : uris) {
+                ua.put(u);
+                ta.put(titleOf(Uri.parse(u)));
+            }
+            sp().edit().putString("island_music", ua.toString())
+                    .putString("island_titles", ta.toString()).apply();
             if (FloatBall.inst == null) {
                 Intent si = new Intent(ToolboxActivity.this, FloatBall.class);
                 if (Build.VERSION.SDK_INT >= 26) startForegroundService(si); else startService(si);
@@ -1692,10 +1819,12 @@ public class ToolboxActivity extends Activity {
                 @Override public void run() {
                     if (FloatBall.inst != null) {
                         FloatBall.inst.setPlaylist(keep);
+                        FloatBall.inst.playIdx(0);
                         toWeb("islandPicked(" + keep.size() + ")");
+                        toWeb("funRefresh()");
                     } else toWeb("toast('岛还没起来，先点开启灵动岛')");
                 }
-            }, 700);
+            }, 900);
             rec("灵动岛选歌：" + uris.size() + " 首");
             return;
         }
