@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>AI 对话页</title>
+<style>
+body{margin:0;height:100vh;display:flex;flex-direction:column;background:#F5F3FF;font-family:sans-serif;color:#1B1730}
+header{padding:12px 14px;font-weight:900;background:#fff;border-bottom:1px solid #EDE8FF}
+#box{flex:1;overflow-y:auto;padding:12px}
+.m{max-width:84%;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.7;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+.me{margin-left:auto;background:#6B4BFF;color:#fff}
+.ai{background:#fff;border:1px solid #EDE8FF}
+footer{display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid #EDE8FF}
+input{flex:1;height:42px;border:1px solid #E2DBFF;border-radius:12px;padding:0 12px;outline:none;font-size:14px}
+button{height:42px;border:0;border-radius:12px;padding:0 16px;background:#6B4BFF;color:#fff;font-weight:900}
+.set{padding:10px 14px;background:#EFEAFF;font-size:12px;color:#5B5670}
+.set input{height:34px;margin-top:6px;width:100%}
+</style></head><body>
+<header>AI 对话</header>
+<div class="set" id="cfg">接口地址（可留空，留空就只在本机存对话）
+  <input id="url" placeholder="https://api.xxx.com/v1/chat/completions">
+  <input id="key" placeholder="密钥 sk-...">
+  <input id="model" placeholder="模型名">
+</div>
+<div id="box"></div>
+<footer><input id="q" placeholder="说一句"><button onclick="send()">发送</button></footer>
+<script>
+var K="cosine_ai_v1",CK="cosine_ai_cfg";
+function cfg(){try{return JSON.parse(localStorage.getItem(CK)||"{}")}catch(e){return{}}}
+function get(){try{return JSON.parse(localStorage.getItem(K)||"[]")}catch(e){return[]}}
+function save(a){localStorage.setItem(K,JSON.stringify(a))}
+function paint(){var a=get(),h="";a.forEach(function(m){h+='<div class="m '+m.r+'">'+esc(m.t)+'</div>';});
+  var b=document.getElementById("box");b.innerHTML=h||'<div class="m ai">还没聊。问一句试试。</div>';b.scrollTop=1e9;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function send(){
+  var e=document.getElementById("q"),t=e.value.trim();if(!t)return;
+  var a=get();a.push({r:"me",t:t});save(a);e.value="";paint();
+  var c=cfg();
+  if(!c.url){a.push({r:"ai",t:"（没填接口）这句先存在本机。"});save(a);paint();return;}
+  a.push({r:"ai",t:"…"});save(a);paint();
+  fetch(c.url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+(c.key||"")},
+    body:JSON.stringify({model:c.model||"",messages:a.slice(-8).map(function(m){return{role:m.r==="me"?"user":"assistant",content:m.t}})})})
+  .then(function(r){return r.json()}).then(function(j){
+    var txt=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||JSON.stringify(j).slice(0,300);
+    var b=get();b[b.length-1].t=txt;save(b);paint();
+  }).catch(function(err){var b=get();b[b.length-1].t="出错："+err;save(b);paint();});
+}
+["url","key","model"].forEach(function(k){
+  var el=document.getElementById(k);el.value=cfg()[k]||"";
+  el.oninput=function(){var c=cfg();c[k]=el.value;localStorage.setItem(CK,JSON.stringify(c))};
+});
+paint();
+</script></body></html>

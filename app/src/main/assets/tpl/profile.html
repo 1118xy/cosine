@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>个人主页</title>
+<style>
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,#6B4BFF,#2A1B5E 60%,#0B0718);color:#fff;font-family:sans-serif}
+.card{padding:34px 22px 20px;text-align:center}
+.ava{width:88px;height:88px;border-radius:50%;margin:0 auto 12px;background:linear-gradient(135deg,#fff,#C9B6FF);
+ display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#5B3BD6;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+h1{margin:0;font-size:22px}
+.tag{margin-top:8px;font-size:12.5px;color:#CFC4F5;line-height:1.8}
+.blocks{padding:0 16px 30px}
+.b{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px;margin:10px 0;backdrop-filter:blur(8px)}
+.b h2{margin:0 0 6px;font-size:14px}
+.b p{margin:0;font-size:12.5px;color:#DCD3FA;line-height:1.85}
+.lnk{display:flex;gap:8px;margin-top:10px}
+.lnk a{flex:1;text-align:center;padding:11px;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;text-decoration:none;font-size:13px;font-weight:800}
+</style></head><body>
+<div class="card"><div class="ava" id="ava">C</div><h1 id="nm">你的名字</h1>
+<div class="tag" id="tg">一句话介绍自己 · 广东惠州</div></div>
+<div class="blocks">
+ <div class="b"><h2>我在做什么</h2><p id="doing">点两下这里改文字。这是我自己的主页，装在手机里就能看。</p></div>
+ <div class="b"><h2>会的东西</h2><p>HTML · CSS · JavaScript · 用 cosine 编辑器写网页</p>
+  <div class="lnk"><a href="#" onclick="return false">作品</a><a href="#" onclick="return false">联系我</a></div></div>
+</div>
+<script>
+["nm","tg","doing"].forEach(function(id){
+  var el=document.getElementById(id);
+  var k="cosine_profile_"+id; if(localStorage.getItem(k)) el.textContent=localStorage.getItem(k);
+  el.ondblclick=function(){var v=prompt("改成什么？",el.textContent);if(v){el.textContent=v;localStorage.setItem(k,v)}};
+});
+document.getElementById("ava").textContent=(document.getElementById("nm").textContent||"C").slice(0,1);
+</script></body></html>

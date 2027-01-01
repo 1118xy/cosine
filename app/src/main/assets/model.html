@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Christian 建模工具</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0B111A;color:#E8EDF5;font-family:-apple-system,"Noto Sans CJK SC",sans-serif;padding:12px 12px 30px}
+h1{font-size:18px;font-weight:800}
+.sub{font-size:11px;color:#8A97AB;margin-top:4px;line-height:1.6}
+#cv{width:100%;height:300px;background:#0E1622;border:1px solid #22303F;border-radius:12px;margin-top:10px;display:block;touch-action:none}
+.tools{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+.tools div{flex:1;min-width:64px;text-align:center;font-size:11px;padding:9px 0;border-radius:9px;background:#1A2634;color:#CBD6E4}
+.tools div.on{background:#2E7DFF;color:#fff;font-weight:700}
+.sec{font-size:12.5px;font-weight:700;margin:14px 0 7px;display:flex;justify-content:space-between}
+.sec em{font-style:normal;font-size:10.5px;color:#4C8DFF;font-weight:500}
+.f{display:flex;align-items:center;background:#16202D;border:1px solid #22303F;border-radius:10px;padding:7px 10px;margin-bottom:6px}
+.f span{font-size:11px;color:#8A97AB;width:70px;flex:none}
+.f input[type=range]{flex:1}
+.f b{font-size:11px;color:#8FC7FF;width:52px;text-align:right}
+.obj{display:flex;justify-content:space-between;align-items:center;background:#16202D;border:1px solid #22303F;border-radius:10px;padding:8px 11px;margin-bottom:6px;font-size:11.5px}
+.obj i{font-style:normal;color:#7C8AA0;font-size:10.5px}
+.btn{display:flex;gap:8px;margin-top:10px}
+.btn div{flex:1;text-align:center;font-size:12px;padding:10px 0;border-radius:10px;background:#22303F;color:#CBD6E4}
+.btn div.p{background:#2E7DFF;color:#fff;font-weight:700}
+</style></head>
+<body>
+<h1>Christian 建模工具</h1>
+<div class="sub">点面拉伸、立方体、平面、材质、旋转视图；导出成 .json 场景，直接进 Christian 用。拖动画面可转视角，双指缩放。</div>
+<canvas id="cv"></canvas>
+<div class="tools">
+  <div data-t="cube" class="on">立方体</div>
+  <div data-t="plane">平面</div>
+  <div data-t="cyl">圆柱</div>
+  <div data-t="ext">拉伸</div>
+</div>
+
+<div class="sec"><span>选中对象</span><em id="sel">—</em></div>
+<div class="f"><span>长</span><input id="sw" type="range" min="10" max="400" value="120"><b id="swv">120</b></div>
+<div class="f"><span>宽</span><input id="sd" type="range" min="10" max="400" value="120"><b id="sdv">120</b></div>
+<div class="f"><span>高</span><input id="sh" type="range" min="10" max="400" value="120"><b id="shv">120</b></div>
+<div class="f"><span>材质</span><input id="sx" type="range" min="0" max="360" value="205"><b id="sxv">蓝</b></div>
+
+<div class="sec"><span>场景对象</span><em id="cnt">0 个</em></div>
+<div id="objs"></div>
+<div class="btn"><div id="exp" class="p">导出场景 JSON</div><div id="clr">清空</div></div>
+
+<script>
+var cv=document.getElementById('cv'),cx=cv.getContext('2d');
+var objs=[],sel=-1,tool='cube',rotY=0.6,rotX=0.35,zoom=1;
+function fit(){ var r=cv.getBoundingClientRect(); cv.width=r.width*2; cv.height=r.height*2; cx.setTransform(2,0,0,2,0,0); draw(); }
+window.addEventListener('resize',fit);
+
+function proj(p){
+  var ca=Math.cos(rotY),sa=Math.sin(rotY);
+  var x=p[0]*ca-p[2]*sa, z=p[0]*sa+p[2]*ca;
+  var cb=Math.cos(rotX),sb=Math.sin(rotX);
+  var y=p[1]*cb-z*sb, z2=p[1]*sb+z*cb;
+  var f=520/(520+z2*0.9+300)*zoom;
+  return [cv.width/4+x*f, cv.height/4-y*f, z2];
+}
+function boxPts(o){
+  var w=o.w/2,d=o.d/2,h=o.h/2, y0=o.y;
+  var b=[[-w,y0,-d],[w,y0,-d],[w,y0,d],[-w,y0,d]];
+  var t=[[-w,y0-h,-d],[w,y0-h,-d],[w,y0-h,d],[-w,y0-h,d]];
+  if(o.type==='plane'){ t=b.map(function(p){return [p[0],p[1],p[2]]}); }
+  return {b:b,t:t};
+}
+function hsl(h,s,l){return 'hsl('+h+','+s+'%,'+l+'%)'}
+function draw(){
+  var W=cv.width/4,H=cv.height/4;
+  cx.clearRect(0,0,cv.width,cv.height);
+  // 网格地面
+  cx.strokeStyle='#182636'; cx.lineWidth=1;
+  for(var i=-4;i<=4;i++){
+    var a=proj([i*90,240,-360]),b=proj([i*90,240,360]);
+    cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();
+    var c=proj([-360,240,i*90]),d=proj([360,240,i*90]);
+    cx.beginPath();cx.moveTo(c[0],c[1]);cx.lineTo(d[0],d[1]);cx.stroke();
+  }
+  objs.forEach(function(o,i){
+    var pts=boxPts(o),hue=o.hue;
+    var faces=[
+      [pts.t[0],pts.t[1],pts.t[2],pts.t[3],hsl(hue,60,62)], // 顶
+      [pts.t[0],pts.b[0],pts.b[1],pts.t[1],hsl(hue,55,48)], // 前
+      [pts.t[1],pts.b[1],pts.b[2],pts.t[2],hsl(hue,50,40)], // 右
+      [pts.t[3],pts.t[2],pts.b[2],pts.b[3],hsl(hue,45,34)], // 后? 侧
+      [pts.t[0],pts.t[3],pts.b[3],pts.b[0],hsl(hue,52,44)]  // 左
+    ];
+    faces.forEach(function(f){
+      var p=f.slice(0,4).map(function(q){return proj(q)});
+      cx.beginPath();cx.moveTo(p[0][0],p[0][1]);
+      for(var k=1;k<4;k++)cx.lineTo(p[k][0],p[k][1]);
+      cx.closePath();cx.fillStyle=f[4];cx.fill();
+      cx.strokeStyle=(i===sel)?'#5FD3FF':'rgba(0,0,0,.35)';cx.lineWidth=(i===sel)?2:1;cx.stroke();
+    });
+  });
+  cx.fillStyle='#5B6779';cx.font='11px sans-serif';
+  cx.fillText('拖动画布旋转 · 选中对象改尺寸', 10, cv.height/2-10);
+}
+function add(){
+  var base={type:tool==='ext'?'cube':tool,w:120,d:120,h:tool==='plane'?2:120,hue:205,y:200,ext:tool==='ext'};
+  if(tool==='cyl'){base.type='cyl';}
+  objs.push(base); sel=objs.length-1; sync();
+}
+document.querySelectorAll('.tools div').forEach(function(el){
+  el.addEventListener('click',function(){
+    document.querySelectorAll('.tools div').forEach(function(x){x.classList.remove('on')});
+    el.classList.add('on'); tool=el.getAttribute('data-t');
+    add();
+  });
+});
+function sync(){
+  document.getElementById('cnt').textContent=objs.length+' 个';
+  document.getElementById('objs').innerHTML=objs.map(function(o,i){
+    return '<div class="obj"><span>'+(i+1)+'. '+(o.type==='cube'?'立方体':o.type==='plane'?'平面':'圆柱')
+      +' '+o.w+'×'+o.d+(o.type==='plane'?'':'×'+o.h)+(o.ext?' · 拉伸':'')+'</span>'
+      +'<i style="color:hsl('+o.hue+',70%,60%)">●</i></div>';
+  }).join('')||'<div class="obj"><span>还没有对象，点上面的按钮加一个</span></div>';
+  if(sel>=0&&objs[sel]){
+    var o=objs[sel];
+    document.getElementById('sel').textContent=(o.type==='cube'?'立方体':o.type==='plane'?'平面':'圆柱')+' #'+(sel+1);
+    document.getElementById('sw').value=o.w;document.getElementById('swv').textContent=o.w;
+    document.getElementById('sd').value=o.d;document.getElementById('sdv').textContent=o.d;
+    document.getElementById('sh').value=o.h;document.getElementById('shv').textContent=o.h;
+    document.getElementById('sx').value=o.hue;document.getElementById('sxv').textContent=o.hue;
+    document.getElementById('sh').disabled=(o.type==='plane');
+  }
+  draw();
+}
+[['sw','w','swv'],['sd','d','sdv'],['sh','h','shv'],['sx','hue','sxv']].forEach(function(t){
+  document.getElementById(t[0]).addEventListener('input',function(e){
+    if(sel<0||!objs[sel])return;
+    objs[sel][t[1]]=+e.target.value;
+    document.getElementById(t[2]).textContent=t[1]==='hue'?e.target.value:e.target.value;
+    draw();
+  });
+});
+var drag=false,px=0,py=0;
+cv.addEventListener('pointerdown',function(e){drag=true;px=e.clientX;py=e.clientY;});
+cv.addEventListener('pointermove',function(e){
+  if(!drag)return;
+  rotY+=(e.clientX-px)*0.01; rotX+=(e.clientY-py)*0.006;
+  px=e.clientX;py=e.clientY; draw();
+});
+cv.addEventListener('pointerup',function(){drag=false;});
+cv.addEventListener('pointercancel',function(){drag=false;});
+cv.addEventListener('wheel',function(e){ zoom=Math.max(.4,Math.min(2.4,zoom-e.deltaY*0.001)); draw(); },{passive:true});
+document.getElementById('clr').addEventListener('click',function(){objs=[];sel=-1;sync();});
+document.getElementById('exp').addEventListener('click',function(){
+  var scene={name:'model-'+Date.now(),engine:'christian',created:new Date().toISOString(),objects:objs.map(function(o){
+    return {type:o.type,size:[o.w,o.d,o.h],y:o.y,hue:o.hue,extrude:!!o.ext};
+  })};
+  var js=JSON.stringify(scene,null,2);
+  if(window.CosModel){ CosModel.save(js); }
+  else { document.getElementById('sel').textContent='本机不支持导出'; }
+});
+add(); sync(); fit();
+</script>
+</body></html>

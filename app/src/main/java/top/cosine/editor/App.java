@@ -68,12 +68,14 @@ public class App extends Application {
                     startActivity(i);
                 } catch (Throwable ignored) {
                 }
-                if (def != null) {
-                    def.uncaughtException(t, e);
-                } else {
-                    Process.killProcess(Process.myPid());
-                    System.exit(10);
+                // 崩溃页跑在 :crash 独立进程，主进程死掉它也不受影响，
+                // 所以这里不再交给系统默认处理（否则会先弹「已停止运行」再被清掉）。
+                try {
+                    Thread.sleep(1200);
+                } catch (Throwable ignored) {
                 }
+                Process.killProcess(Process.myPid());
+                System.exit(10);
             }
         });
     }

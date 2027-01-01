@@ -17,7 +17,7 @@ import android.widget.TextView;
 /** 首次启动的隐私政策与年龄确认。未同意前不申请任何权限。 */
 public class Privacy {
 
-    public static final String VERSION = "2026-12-27";
+    public static final String VERSION = "2026-12-29";
 
     private static final String KEY_AGREE = "privacy_agreed";
     private static final String KEY_ADULT = "privacy_adult";
@@ -57,10 +57,38 @@ public class Privacy {
             + "政策内容如有变化，会在新版本首次启动时重新向你展示并征求同意。\n\n"
             + "【十二、投屏】\n"
             + "投屏是你主动开启的系统录屏：开启时系统会弹出「开始录制」确认，画面只在同一个 Wi-Fi 里发给你自己的电视或电脑浏览器，不上传任何外部服务器，点停止或关掉应用就断开。\n\n"
-            + "【十三、写在最后】\n"
+            + "【十三、安全中心与 AI 离线包】\n"
+            + "1. 安全中心里的问题是编辑器自己记录的报错摘要，只存在本机 Cosine/log 与 Cosine/ai 两个目录，不上传；\n"
+            + "2. AI 离线包会在联网时从官方地址下载到本机 Cosine/ai/，下不到就用安装包内置的一份，全程不读取你的工程内容；\n"
+            + "3. 安全中心不会自动上传你的日志，也不会把你的问题发到任何服务器。\n\n"
+            + "【十四、团队中心与 GitHub】\n"
+            + "1. 团队中心要用你自己的 GitHub token 才能连仓库，token 只写在本机设置里，不上传到我们这边；\n"
+            + "2. 连接后读取的仓库信息、成员、提交记录只显示在本地页面；\n"
+            + "3. 你随时可以在团队中心点「断开」，本机保存的 token 会被删掉；\n"
+            + "4. 上传工程到仓库是你主动点的操作，内容由你自己决定。\n\n"
+            + "【十五、多样式与系统文件】\n"
+            + "1. 六种屏幕形态只是界面样式，不修改系统、不写系统分区；\n"
+            + "2. 切换模式时下载的系统文件只是布局与驱动样式包，存在 Cosine/style/，可随时删除；\n"
+            + "3. 型号、系统版本、屏幕、电池这些参数是你自己填的展示信息，不读取真实硬件标识。\n\n"
+            + "【十六、本地文件树（132 个文件夹）】\n"
+            + "1. 第一次进编辑器时，应用会在你选的存储位置下面铺一套自己的目录 CosineFiles：132 个文件夹、1500 多个文件，每个文件夹 12 个文件（说明、示例页、配置、样式、脚本、数据、许可、清单，以及 2 个隐藏的 .sys 神秘系统文件），另有一个 _高级区 放 24 个 .sys 与密钥环示例；\n"
+            + "2. 这些是真实文件，不是界面装饰：文件管理器里能看到、能改、能删；你在应用内删掉某个文件夹，里面的文件一起没；\n"
+            + "3. 卸载应用会清除应用私有目录里的那一份；如果文件树在公共存储（内部存储/Cosine/CosineFiles），卸载时不一定跟着删，请自己确认；\n"
+            + "4. 这些文件里不含任何个人信息，只有示例文本与占位参数。\n\n"
+            + "【十七、使用记录（按了什么、用了多久）】\n"
+            + "1. 为了让「备份与管理」能说清你用过什么，应用会记录：打开的时间、点了哪个功能、所在界面、当时的版本与机型、累计使用时长；\n"
+            + "2. 记录写在 Cosine/使用记录/usage.jsonl（一行一条）与设置里，只在这台手机上，不联网、不上传、不卖给任何人；\n"
+            + "3. 你在「备份与管理 → 看完整记录」能看到全部内容，也能一键清空；\n"
+            + "4. 记录里不含你的工程内容、不含输入的文字、不含截图。\n\n"
+            + "【十八、安装包（Cosine）与保存到手机】\n"
+            + "1. 安装包不收集任何数据，它只做下载、读自带文档、把文件写到手机；\n"
+            + "2. 「保存到手机」会把文档与链接清单写进 内部存储/Download/Cosine资料库，并另写一份到 Android/data/top.cosine.setup/files/Cosine资料库；这两处都是你自己的存储，我们读不到；\n"
+            + "3. 下载走系统下载器，未完成的文件存在应用私有目录，卸载即清；\n"
+            + "4. 隐私空间密码只在本机做 SHA-256 哈希，明文不落地，忘记只能清数据。\n\n"
+            + "【十九、写在最后】\n"
             + "科技不是高高在上的，要靠努力。\n\n"
             + "生效日期：" + VERSION + "\n"
-            + "适用版本：cosine 1.11.0 及以后";
+            + "适用版本：cosine 1.51.0 及以后";
 
     public static boolean agreed(Context c) {
         try {
@@ -110,6 +138,13 @@ public class Privacy {
         box.addView(Ui.text(a, "使用 cosine 前，请先阅读下面的内容。", 12, Ui.TEXT3, false));
         box.addView(Ui.space(a, 0, Ui.dp(a, 4)));
         box.addView(Ui.text(a, "往下滑到最底部，有一句话可以听。", 11, 0xFF7A2BE2, false));
+        final TextView laws = Ui.text(a, "📖 想先看「210 条安全法规」？点这里（不点同意也能看）", 12, 0xFF2B78C2, false);
+        laws.setPadding(0, Ui.dp(a, 8), 0, Ui.dp(a, 8));
+        laws.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { LawsActivity.open(a, "laws"); }
+        });
+        box.addView(laws);
+
         box.addView(Ui.space(a, 0, Ui.dp(a, 12)));
 
         final TextView body = Ui.text(a, BODY, 12, Ui.TEXT2, false);

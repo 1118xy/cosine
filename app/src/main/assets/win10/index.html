@@ -2,251 +2,1212 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Windows 10 桌面（模拟）</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>cosine 电脑 · Windows 10 桌面</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{height:100%;margin:0;overflow:hidden;font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
-#desk{position:fixed;inset:0;background:
-  radial-gradient(circle at 18% 26%,rgba(90,150,255,.55),transparent 46%),
-  radial-gradient(circle at 74% 72%,rgba(120,90,220,.5),transparent 52%),
-  linear-gradient(135deg,#0a2b63,#0b3f86 42%,#12305e);}
-#icons{position:absolute;left:10px;top:10px;width:104px}
-.ico{width:96px;text-align:center;color:#fff;font-size:11.5px;padding:8px 4px;border-radius:6px;line-height:1.25}
-.ico .g{width:44px;height:44px;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;
-  font-size:24px;border-radius:8px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25)}
-.ico:active{background:rgba(255,255,255,.24)}
-.win{position:absolute;background:#f3f3f3;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;
-  box-shadow:0 18px 48px rgba(0,0,0,.45);border:1px solid rgba(0,0,0,.25);min-width:280px;min-height:180px}
-.tb{height:34px;background:#fff;display:flex;align-items:center;padding:0 6px 0 12px;border-bottom:1px solid #e3e3e3;flex:0 0 34px}
-.tb b{font-size:12.5px;font-weight:600;color:#1b1b1b;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tb i{width:26px;height:22px;display:flex;align-items:center;justify-content:center;font-style:normal;
-  font-size:12px;color:#333;border-radius:4px}
-.tb i:hover{background:#e8e8e8}
-.tb i.close:hover{background:#e81123;color:#fff}
-.body{flex:1;overflow:auto;background:#fff}
-iframe{border:0;width:100%;height:100%;display:block}
-#bar{position:absolute;left:0;right:0;bottom:0;height:44px;background:rgba(24,24,28,.86);
-  backdrop-filter:blur(16px);display:flex;align-items:center;padding:0 6px;color:#fff;z-index:9000}
-#start{width:38px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:18px}
-#start:active{background:rgba(255,255,255,.18)}
-.taskitem{height:34px;padding:0 10px;display:flex;align-items:center;gap:6px;border-radius:4px;font-size:12px;
-  max-width:150px;overflow:hidden}
-.taskitem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.taskitem.on{background:rgba(255,255,255,.2)}
-#tray{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:11.5px;padding-right:8px;text-align:right;line-height:1.25}
-#menu{position:absolute;left:6px;bottom:50px;width:300px;max-height:70%;background:rgba(32,32,36,.97);color:#fff;
-  border-radius:10px;padding:10px;display:none;z-index:9500;box-shadow:0 20px 50px rgba(0,0,0,.5);overflow:auto}
-#menu.on{display:block}
-#menu .row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:6px;font-size:13px}
-#menu .row:active{background:rgba(255,255,255,.14)}
-#menu .row .g{width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);border-radius:6px;font-size:14px}
-#menu hr{border:0;border-top:1px solid rgba(255,255,255,.15);margin:8px 0}
-.set{display:flex;height:100%}
-.set .nav{width:160px;background:#f7f7f7;border-right:1px solid #e4e4e4;padding:8px;overflow:auto;flex:0 0 160px}
-.set .nav div{padding:9px 10px;border-radius:6px;font-size:12.5px;color:#222}
-.set .nav div.on{background:#e6f0ff;color:#0b57d0;font-weight:600}
-.set .pane{flex:1;padding:14px 16px;overflow:auto;font-size:12.5px;color:#222}
-.set h3{margin:0 0 10px;font-size:15px}
-.card{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:12px;margin-bottom:10px}
-.card b{display:block;font-size:13px;margin-bottom:4px}
-.card p{margin:0;color:#666;line-height:1.6}
-.sw{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0}
-.knob{width:38px;height:20px;border-radius:20px;background:#ccc;position:relative;transition:.15s}
-.knob.on{background:#0b57d0}
-.knob::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
-.knob.on::after{left:20px}
-.tip{color:#8a8a8a;font-size:11px;margin-top:6px}
+:root{
+  --tb:40px; --accent:#0078d4; --ico:78px; --dark:#1b1b1b;
+  --font:"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+  --winfg:#1b1b1b; --winbg:#ffffff; --line:#d0d0d0; --sub:#6b6b6b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:var(--font);color:#111;
+  cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><path d='M3 2 L3 19 L7.6 14.6 L10.6 21 L13.2 19.8 L10.2 13.6 L16.6 13.6 Z' fill='white' stroke='%23000' stroke-width='1.1'/></svg>") 3 2,default}
+button,input,select{font-family:inherit;cursor:pointer}
+#wall{position:absolute;inset:0;background:#051b3e center/cover no-repeat;overflow:hidden}
+#wall::after{content:"";position:absolute;inset:0;background:radial-gradient(140% 100% at 70% 40%,rgba(0,0,0,0),rgba(0,0,0,.25))}
+#desk{position:absolute;left:0;right:0;top:0;bottom:var(--tb);overflow:hidden}
+#icons{position:absolute;inset:0;padding:10px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,116px);grid-auto-columns:96px;gap:2px;align-content:start;justify-content:start}
+.dicon{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;border:1px solid transparent;user-select:none;text-align:center}
+.dicon .g{width:var(--ico);height:var(--ico);flex:none;display:grid;place-items:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.dicon .g svg{width:100%;height:100%}
+.dicon span{flex:none;font-size:12px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);line-height:1.22;max-width:92px;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:2.6em}
+.dicon:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.25)}
+.dicon.sel{background:rgba(0,120,212,.45);border-color:rgba(120,190,255,.6)}
+/* ---------- 任务栏 ---------- */
+#tb{position:absolute;left:0;right:0;bottom:0;height:var(--tb);background:rgba(24,24,24,.94);display:flex;align-items:stretch;z-index:9000;border-top:1px solid rgba(255,255,255,.06)}
+#tb button{border:0;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;position:relative}
+#tb .bStart{width:48px}
+#tb .bStart:hover{background:rgba(255,255,255,.12)}
+#tb .bStart svg{width:20px;height:20px}
+#tb .bStart.win{background:rgba(255,255,255,.10)}
+#searchbox{margin:6px 0;width:min(300px,32vw);background:#333;border:1px solid #4a4a4a;border-radius:0;display:flex;align-items:center;gap:7px;padding:0 9px;color:#ccc;font-size:12px}
+#searchbox svg{width:14px;height:14px;opacity:.85}
+#tb .bTask{width:44px}
+#tb .bTask:hover{background:rgba(255,255,255,.12)}
+#tb .bTask svg{width:20px;height:20px}
+#pins{display:flex}
+#tb .tb-app{width:44px}
+#tb .tb-app svg{width:24px;height:24px}
+#tb .tb-app:hover{background:rgba(255,255,255,.12)}
+#tb .tb-app.on{background:rgba(255,255,255,.14)}
+#tb .tb-app.on::after{content:"";position:absolute;left:9px;right:9px;bottom:0;height:3px;background:#4cc2ff}
+#tb .tb-win{max-width:190px;padding:0 10px;gap:7px;font-size:12px;color:#eee;border-left:1px solid #2f2f2f}
+#tb .tb-win svg{width:18px;height:18px;flex:none}
+#tb .tb-win b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tb .tb-win.on{background:rgba(255,255,255,.16)}
+#tb .tb-win.on::after{content:"";position:absolute;left:6px;right:6px;bottom:0;height:3px;background:#4cc2ff}
+#tb .spacer{flex:1}
+#tray{display:flex;align-items:center;color:#fff}
+#tray .t{padding:0 7px;height:100%;display:flex;align-items:center;font-size:11px}
+#tray .t:hover{background:rgba(255,255,255,.12)}
+#tray svg{width:15px;height:15px}
+#clock{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding:0 9px;font-size:11px;line-height:1.35;text-align:right}
+#clock:hover{background:rgba(255,255,255,.12)}
+#showdesk{width:5px;background:linear-gradient(90deg,rgba(255,255,255,.32),rgba(255,255,255,.06))}
+/* ---------- 开始菜单（Win10） ---------- */
+#start{position:absolute;left:0;bottom:var(--tb);height:min(600px,78vh);width:min(680px,96vw);background:rgba(37,37,37,.97);
+  display:none;z-index:9500;box-shadow:0 0 26px rgba(0,0,0,.55);border:1px solid #3f3f3f;color:#fff}
+#start.show{display:flex}
+#start .rail{width:48px;background:#1f1f1f;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:6px;flex:none}
+#start .rail button{width:48px;height:44px;border:0;background:transparent;color:#ddd;display:grid;place-items:center}
+#start .rail button:hover{background:rgba(255,255,255,.12)}
+#start .rail svg{width:18px;height:18px}
+#start .rail .who{width:26px;height:26px;border-radius:50%;background:linear-gradient(140deg,#5ac8fa,#0078d4);color:#fff;display:grid;place-items:center;font-size:12px;margin:0 auto 6px}
+#start .mid{width:46%;display:flex;flex-direction:column;background:#252525;border-right:1px solid #3a3a3a;min-width:0}
+#start .mid .hd{padding:12px 14px 6px;font-size:12px;color:#cfcfcf}
+#start .apps{flex:1;overflow:auto;padding:0 6px 6px}
+#start .apps .a{display:flex;align-items:center;gap:10px;padding:7px 8px;font-size:12px;border-radius:2px}
+#start .apps .a:hover{background:rgba(255,255,255,.13)}
+#start .apps .a svg{width:20px;height:20px;flex:none}
+#start .apps .a em{margin-left:auto;font-style:normal;font-size:10px;color:#8f8f8f}
+#start .tiles{flex:1;padding:14px;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start}
+#start .tile{height:84px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:8px;color:#fff;border:0;text-align:left;position:relative}
+#start .tile svg{width:28px;height:28px}
+#start .tile span{font-size:11px;line-height:1.2;word-break:break-all}
+#start .tile:hover{outline:1px solid rgba(255,255,255,.5)}
+#start .tile.wide{grid-column:span 2;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}
+/* ---------- 窗口（Win10） ---------- */
+.win{position:absolute;display:flex;flex-direction:column;min-width:300px;min-height:180px;background:var(--winbg);color:var(--winfg);
+  border:1px solid #b0b0b0;box-shadow:0 8px 26px rgba(0,0,0,.38);overflow:visible;z-index:100;animation:winIn .12s ease-out}
+@keyframes winIn{from{transform:scale(.985)}to{transform:scale(1)}}
+.win.closing{animation:winOut .1s ease-in forwards}
+@keyframes winOut{to{opacity:0}}
+.win .tbar{height:30px;flex:none;display:flex;align-items:center;background:#fff;border-bottom:1px solid #e6e6e6;user-select:none;padding-left:8px}
+.win .tbar .ti{width:16px;height:16px;flex:none;margin-right:7px}
+.win .tbar .ti svg{width:100%;height:100%}
+.win .tbar .tt{flex:1;font-size:11.5px;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win .tbar .wc{display:flex;align-self:flex-start}
+.win .tbar .wc button{width:46px;height:30px;border:0;background:transparent;color:#333;display:grid;place-items:center}
+.win .tbar .wc button:hover{background:#e5e5e5}
+.win .tbar .wc button.x:hover{background:#e81123;color:#fff}
+.win .tbar .wc svg{width:10px;height:10px}
+.win .body{flex:1;overflow:auto;background:var(--winbg);position:relative}
+.win .rs{position:absolute;z-index:8}
+.win .rs.n{top:-4px;left:8px;right:8px;height:8px;cursor:ns-resize}
+.win .rs.s{bottom:-4px;left:8px;right:8px;height:8px;cursor:ns-resize}
+.win .rs.w{left:-4px;top:8px;bottom:8px;width:8px;cursor:ew-resize}
+.win .rs.e{right:-4px;top:8px;bottom:8px;width:8px;cursor:ew-resize}
+.win .rs.nw{left:-4px;top:-4px;width:14px;height:14px;cursor:nwse-resize}
+.win .rs.ne{right:-4px;top:-4px;width:14px;height:14px;cursor:nesw-resize}
+.win .rs.sw{left:-4px;bottom:-4px;width:14px;height:14px;cursor:nesw-resize}
+.win .rs.se{right:-4px;bottom:-4px;width:16px;height:16px;cursor:nwse-resize}
+.win.min{display:none}
+.win.max{border:0;box-shadow:none}
+/* ---------- 菜单 ---------- */
+.ctx{position:absolute;min-width:210px;background:#f2f2f2;border:1px solid #cfcfcf;box-shadow:0 6px 18px rgba(0,0,0,.35);
+  padding:3px 0;font-size:12px;color:#111;z-index:9800;animation:ctxIn .08s}
+@keyframes ctxIn{from{transform:translateY(-3px)}to{transform:none}}
+.ctx .mi{display:flex;align-items:center;gap:9px;padding:6px 14px;white-space:nowrap}
+.ctx .mi:hover{background:#cde8ff}
+.ctx .mi svg{width:15px;height:15px;flex:none}
+.ctx .mi em{margin-left:auto;color:#666;font-style:normal;font-size:11px;padding-left:18px}
+.ctx .sep{height:1px;background:#dcdcdc;margin:3px 0}
+.ctx .mi.dis{color:#a0a0a0;pointer-events:none}
+/* ---------- 通用 ---------- */
+.h1{font-size:22px;font-weight:600;margin:0 0 6px}
+.h2{font-size:14px;font-weight:600;margin:16px 0 8px}
+.sub{font-size:12px;color:var(--sub);line-height:1.6}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #eaeaea;background:#fff}
+.row:hover{background:#f7f7f7}
+.row .grow{flex:1;min-width:0}
+.row b{font-size:12.5px;font-weight:600;display:block}
+.row small{font-size:11px;color:var(--sub);display:block;margin-top:2px;word-break:break-all}
+.btn{border:1px solid #adadad;background:#e1e1e1;color:#000;padding:5px 14px;font-size:12px;min-width:72px}
+.btn:hover{background:#e5f1fb;border-color:#0078d4}
+.btn.pri{background:#0078d4;border-color:#0078d4;color:#fff}
+.btn.pri:hover{background:#106ebe}
+.sw{width:40px;height:20px;border-radius:10px;background:#fff;border:1px solid #999;position:relative;flex:none;transition:background .12s}
+.sw::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#333;top:3px;left:3px;transition:left .12s}
+.sw.on{background:#0078d4;border-color:#0078d4}
+.sw.on::after{left:23px;background:#fff}
+input[type=text],input[type=search],select{border:1px solid #999;background:#fff;color:#111;padding:5px 8px;font-size:12px;outline:none}
+input[type=range]{width:130px;accent-color:#0078d4}
+/* 此电脑 */
+.ribbon{display:flex;align-items:center;gap:4px;padding:6px 8px;background:#f5f6f7;border-bottom:1px solid #ddd}
+.ribbon .rb{font-size:11.5px;color:#1b1b1b;background:transparent;border:1px solid transparent;padding:5px 8px;display:flex;align-items:center;gap:6px}
+.ribbon .rb:hover{background:#e5f1fb;border-color:#cce4f7}
+.ribbon .rb svg{width:16px;height:16px}
+.ribbon .sp{flex:1}
+.drives{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
+.drive{border:1px solid #e3e3e3;padding:10px;display:flex;gap:10px;align-items:flex-start;background:#fff}
+.drive:hover{border-color:#c9c9c9;background:#fafafa}
+.drive svg{width:34px;height:34px;flex:none}
+.drive .bar{height:6px;background:#e6e6e6;margin-top:7px;position:relative}
+.drive .bar i{display:block;height:100%;background:#26a0da}
+.flist{width:100%;border-collapse:collapse;font-size:12px}
+.flist th{font-weight:400;color:#444;text-align:left;padding:5px 8px;background:#fff;border-bottom:1px solid #e6e6e6;position:sticky;top:0}
+.flist td{padding:6px 8px;border-bottom:1px solid #f0f0f0}
+.flist tr:hover td{background:#e5f3ff}
+.fname{display:flex;align-items:center;gap:8px}
+.fname svg{width:16px;height:16px;flex:none}
+.empty{padding:40px;text-align:center;color:#777;font-size:12px;line-height:1.9}
+/* 设置（Win10） */
+.st{display:flex;flex-direction:column;height:100%;background:#fff}
+.st .top{background:#f2f2f2;padding:14px 18px 10px;border-bottom:1px solid #e2e2e2}
+.st .top .h1{font-size:20px}
+.st .top .srch{display:flex;align-items:center;gap:6px;border:1px solid #999;background:#fff;padding:5px 8px;margin-top:8px;font-size:11.5px;color:#666}
+.st .cols{flex:1;display:flex;min-height:0}
+.st .nav{width:210px;background:#f7f7f7;border-right:1px solid #e6e6e6;padding:8px 0;overflow:auto}
+.st .nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;padding:9px 14px;font-size:12px;color:#222}
+.st .nav button:hover{background:#e9e9e9}
+.st .nav button.on{background:#e5f1fb;border-left:3px solid #0078d4;padding-left:11px}
+.st .nav svg{width:16px;height:16px;flex:none;opacity:.85}
+.st .pane{flex:1;padding:18px;overflow:auto}
+.st .cats{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:620px}
+.st .cat{border:1px solid #eaeaea;background:#fff;padding:14px;text-align:left}
+.st .cat:hover{background:#f7fbff;border-color:#cfe6f7}
+.st .cat svg{width:26px;height:26px}
+.st .cat b{display:block;font-size:13px;margin-top:8px}
+.st .cat small{display:block;color:#666;font-size:11px;margin-top:3px}
+/* 控制面板 */
+.cp{display:flex;height:100%}
+.cp .nav{width:170px;background:#fff;border-right:1px solid #e6e6e6;padding:8px 0;overflow:auto}
+.cp .nav button{width:100%;text-align:left;border:0;background:transparent;padding:7px 12px;font-size:12px;color:#0a4a8f}
+.cp .nav button.on{background:#e5f1fb;color:#000;font-weight:600}
+.cp .pane{flex:1;padding:16px;overflow:auto}
+.cp .icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.cp .icons button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border:1px solid transparent;background:#fff;font-size:11px;color:#0a4a8f}
+.cp .icons button:hover{background:#f0f7ff;border-color:#cfe6f7}
+.cp .icons svg{width:30px;height:30px}
+/* 任务管理器 */
+.tm .hd{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #e6e6e6;font-size:12px;background:#f7f7f7}
+.tm .proc{display:flex;align-items:center;gap:9px;padding:6px 12px;border-bottom:1px solid #f2f2f2;font-size:12px}
+.tm .proc svg{width:15px;height:15px}
+.tm .proc .n{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tm .proc .m{color:#666;font-variant-numeric:tabular-nums}
+/* 显卡面板 */
+.gpu{padding:16px;display:grid;grid-template-columns:1.05fr .95fr;gap:14px;font-size:12px;background:#fbfbfb}
+.gpu .card{border:1px solid #e6e6e6;background:#fff;padding:14px}
+.gpu .big{font-size:20px;font-weight:600}
+.gpu .kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #f1f1f1}
+.gpu .kv span{color:#666;flex:none}
+.gpu .kv b{font-weight:500;text-align:right;word-break:break-all;font-variant-numeric:tabular-nums}
+#gauge{height:8px;background:#e6e6e6;margin:8px 0}
+#gauge i{display:block;height:100%;background:#26a0da;width:20%}
+/* 记事本 / 计算器 / 画图 */
+.np{display:flex;flex-direction:column;height:100%}
+.np .mn{background:#f5f5f5;border-bottom:1px solid #e1e1e1;font-size:11.5px;padding:4px 8px;color:#333;display:flex;gap:14px}
+.np textarea{flex:1;border:0;outline:none;resize:none;padding:10px;font-size:13px;line-height:1.65;font-family:Consolas,"Courier New",monospace;background:#fff;color:#111}
+.calc{padding:8px;display:flex;flex-direction:column;gap:8px;height:100%;background:#f3f3f3}
+.calc .o{background:#fff;border:1px solid #d6d6d6;padding:8px;text-align:right;font-size:24px;min-height:52px;word-break:break-all;font-variant-numeric:tabular-nums}
+.calc .k{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex:1}
+.calc .k button{border:1px solid #d6d6d6;background:#fdfdfd;font-size:15px;color:#111}
+.calc .k button:hover{background:#e5f1fb;border-color:#0078d4}
+.calc .k button.eq{background:#0078d4;color:#fff;border-color:#0078d4}
+/* 安装向导 */
+.setup{padding:18px;font-size:12px;display:flex;flex-direction:column;height:100%}
+.setup .hd{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.setup .bar{height:16px;border:1px solid #bcbcbc;background:#fff;margin:10px 0}
+.setup .bar i{display:block;height:100%;background:#26a0da;width:0;transition:width .25s}
+.setup .ft{margin-top:auto;display:flex;justify-content:flex-end;gap:8px;padding-top:12px;border-top:1px solid #eee}
+/* 通知 */
+#notify{position:absolute;right:10px;bottom:calc(var(--tb) + 10px);width:320px;background:#2b2b2b;color:#fff;border:1px solid #4a4a4a;padding:12px;z-index:9900;font-size:12px;line-height:1.6;box-shadow:0 8px 24px rgba(0,0,0,.5);display:none}
+#notify b{display:block;margin-bottom:4px;font-size:12px}
+/* 全屏入口 / 开机 / 关机 */
+#gate{position:fixed;inset:0;z-index:98000;display:flex;align-items:center;justify-content:center;background:#04101f;color:#eaf2ff;text-align:center;padding:20px}
+#gate.hide{display:none}
+#gate .c{display:flex;flex-direction:column;align-items:center;gap:16px;max-width:560px}
+#gate .logo{display:grid;grid-template-columns:1fr 1fr;gap:6px;transform:perspective(300px) rotateY(-10deg)}
+#gate .logo i{width:34px;height:34px;background:#0078d4}
+#gate .logo i:nth-child(2){background:#2f9dff}
+#gate .logo i:nth-child(3){background:#005a9e}
+#gate .logo i:nth-child(4){background:#4cc2ff}
+#gate h2{margin:6px 0 0;font-size:21px}
+#gate p{font-size:12.5px;color:#9fb6cf;line-height:1.8;max-width:420px;margin:0}
+#gateBtn{border:0;background:#0078d4;color:#fff;padding:12px 30px;font-size:15px}
+#gateBtn:active{background:#005a9e}
+#boot,#off{position:absolute;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;color:#fff}
+#boot .logo{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#boot .logo i{width:40px;height:40px;background:#fff}
+#boot .ring{width:28px;height:28px;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#boot .t{font-size:12px;color:#bfbfbf}
+#rotate{position:fixed;inset:0;z-index:97000;background:rgba(0,0,0,.94);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+#rotate .ph{width:70px;height:118px;border:2px solid #4cc2ff;transform:rotate(90deg)}
+@media (orientation:portrait){body.fs #rotate{display:flex}}
+#hint{position:absolute;right:10px;bottom:calc(var(--tb) + 8px);background:rgba(0,0,0,.5);color:#fff;font-size:11px;padding:4px 8px;z-index:8000}
 </style>
 </head>
 <body>
+<div id="wall"></div>
 <div id="desk">
   <div id="icons"></div>
-  <div id="bar">
-    <div id="start">⊞</div>
-    <div id="tasks" style="display:flex;gap:4px"></div>
-    <div id="tray"><div id="clock"></div></div>
-  </div>
-  <div id="menu"></div>
 </div>
+
+<div id="tb">
+  <button class="bStart" id="bStart" title="开始">
+    <svg viewBox="0 0 24 24"><rect x="2" y="3" width="9" height="9" fill="#fff"/><rect x="13" y="3" width="9" height="9" fill="#fff"/><rect x="2" y="14" width="9" height="9" fill="#fff"/><rect x="13" y="14" width="9" height="9" fill="#fff"/></svg>
+  </button>
+  <div id="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><span>在这里输入你要搜索的内容</span></div>
+  <button class="bTask" id="bTask" title="任务视图">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="2" y="5" width="12" height="9"/><rect x="10" y="9" width="12" height="9"/></svg>
+  </button>
+  <div id="pins"></div>
+  <div class="spacer"></div>
+  <div id="tray">
+    <div class="t" title="通知"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M4 5h16v11H9l-5 4z"/></svg></div>
+    <div class="t" title="网络"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M3 9a15 15 0 0 1 18 0M6.5 12.5a10 10 0 0 1 11 0M10 16a5 5 0 0 1 4 0"/><circle cx="12" cy="19" r="1" fill="#fff"/></svg></div>
+    <div class="t" title="音量"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></div>
+    <div class="t" title="输入法" style="font-size:11px">中</div>
+    <div id="clock"><div id="ct">--:--</div><div id="cd">----/--/--</div></div>
+    <div id="showdesk" title="显示桌面"></div>
+  </div>
+</div>
+
+<div id="start">
+  <div class="rail">
+    <div class="who">谢</div>
+    <button title="文档"><svg viewBox="0 0 24 24" fill="none" stroke="#ddd" stroke-width="1.6"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4"/></svg></button>
+    <button title="图片"><svg viewBox="0 0 24 24" fill="none" stroke="#ddd" stroke-width="1.6"><rect x="3" y="4" width="18" height="16"/><path d="M3 17l6-6 5 5 3-3 4 4"/></svg></button>
+    <button title="设置" id="railSet"><svg viewBox="0 0 24 24" fill="none" stroke="#ddd" stroke-width="1.6"><circle cx="12" cy="12" r="3.4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></button>
+    <button title="电源" id="railPower"><svg viewBox="0 0 24 24" fill="none" stroke="#ddd" stroke-width="1.8"><path d="M12 3v9"/><path d="M6.5 6.5a8 8 0 1 0 11 0"/></svg></button>
+  </div>
+  <div class="mid">
+    <div class="hd">最近添加</div>
+    <div class="apps" id="alist"></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+</div>
+
+<div id="notify"></div>
+<div id="hint">拖动窗口 / 边角缩放</div>
+<div id="rotate"><div class="ph"></div><div style="font-size:16px;font-weight:600">把手机横过来</div><div style="font-size:12px;opacity:.8;max-width:300px;line-height:1.7">全屏后请横屏使用，才是电脑的样子。</div></div>
+<div id="gate"><div class="c">
+  <div class="logo"><i></i><i></i><i></i><i></i></div>
+  <h2>cosine 电脑 · Windows 10</h2>
+  <p>点下面按钮进全屏，全屏后才自动转横屏。进去就是 Windows 10 桌面：图标、任务栏、开始菜单、设置、控制面板都能用。</p>
+  <button id="gateBtn">点击进入全屏（横屏）</button>
+  <p style="font-size:11px;color:#7f93ab">退出全屏（Esc 或下滑）会回到这里，再点一下就回去。</p>
+</div></div>
+<div id="boot"><div class="logo"><i></i><i></i><i></i><i></i></div><div class="ring"></div><div class="t">正在启动 Windows…（点一下跳过）</div></div>
+<div id="off" style="display:none"><div class="t" id="offTxt">正在关机…</div></div>
+
 <script>
-const DESK=[
- {id:'editor',name:'cosine 编辑器',glyph:'⌨',w:760,h:520,url:'app/editor.html'},
- {id:'pc',name:'此电脑',glyph:'🖥'},
- {id:'bin',name:'回收站',glyph:'🗑'},
- {id:'set',name:'设置',glyph:'⚙'},
- {id:'store',name:'应用商店',glyph:'🛍'},
- {id:'browser',name:'浏览器',glyph:'🌐'}
-];
-let z=100, wins={}, seq=0;
-const desk=document.getElementById('desk'), icons=document.getElementById('icons'),
-      tasks=document.getElementById('tasks'), menu=document.getElementById('menu');
-
-DESK.forEach(d=>{
-  const e=document.createElement('div');e.className='ico';
-  e.innerHTML='<div class="g">'+d.glyph+'</div>'+d.name;
-  e.onclick=()=>openWin(d); icons.appendChild(e);
-});
-
-function openWin(cfg){
-  if(cfg.id==='editor'||cfg.id==='browser'){
-    const key=cfg.id;
-    if(wins[key]){focusWin(key);return}
-  }
-  const id=cfg.id+'-'+(seq++);
-  const w=document.createElement('div');w.className='win';
-  const vw=window.innerWidth, vh=window.innerHeight-44;
-  const ww=Math.min(cfg.w||520,vw-24), wh=Math.min(cfg.h||380,vh-24);
-  w.style.width=ww+'px';w.style.height=wh+'px';
-  w.style.left=Math.max(8,(vw-ww)/2)+'px';w.style.top=Math.max(8,(vh-wh)/2)+'px';
-  w.style.zIndex=++z;
-  w.innerHTML='<div class="tb"><b>'+cfg.name+'</b><i class="min">–</i><i class="max">□</i><i class="close">✕</i></div><div class="body"></div>';
-  desk.appendChild(w);
-  const body=w.querySelector('.body');
-  if(cfg.url){
-    const f=document.createElement('iframe');f.src=cfg.url;body.appendChild(f);
-  } else {
-    body.innerHTML=page(cfg.id);
-  }
-  const tb=w.querySelector('.tb');
-  tb.querySelector('.close').onclick=e=>{e.stopPropagation();w.remove();dropTask(id)};
-  tb.querySelector('.max').onclick=e=>{
-    e.stopPropagation();
-    if(w.dataset.max==='1'){w.style.width=ww+'px';w.style.height=wh+'px';w.style.left='60px';w.style.top='40px';w.dataset.max='0'}
-    else{w.style.left='0px';w.style.top='0px';w.style.width='100%';w.style.height=(vh)+'px';w.dataset.max='1'}
-  };
-  tb.querySelector('.min').onclick=e=>{e.stopPropagation();w.style.display='none'};
-  // 拖动
-  let sx,sy,ox,oy,drag=false;
-  tb.addEventListener('touchstart',e=>{drag=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY;ox=w.offsetLeft;oy=w.offsetTop;focusWin(id)},{passive:true});
-  tb.addEventListener('touchmove',e=>{
-    if(!drag)return;e.preventDefault();
-    w.style.left=(ox+e.touches[0].clientX-sx)+'px';
-    w.style.top=Math.max(0,oy+e.touches[0].clientY-sy)+'px';
-  },{passive:false});
-  tb.addEventListener('touchend',()=>drag=false);
-  tb.addEventListener('mousedown',e=>{
-    if(e.target.tagName==='I')return;
-    const mx=e.clientX,my=e.clientY,l=w.offsetLeft,t=w.offsetTop;
-    const mv=ev=>{w.style.left=(l+ev.clientX-mx)+'px';w.style.top=Math.max(0,t+ev.clientY-my)+'px'};
-    const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up)};
-    document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);focusWin(id);
-  });
-  w.addEventListener('mousedown',()=>focusWin(id));
-  addTask(id,cfg.name,w);
-  focusWin(id);
-  if(cfg.id==='editor')wins['editor']={w:w,id:id};
-  if(cfg.id==='browser')wins['browser']={w:w,id:id};
-}
-
-function focusWin(id){
-  const w=[...document.querySelectorAll('.win')].find(e=>e.dataset.id===id);
-}
-function addTask(id,name,w){
-  w.dataset.id=id;
-  const t=document.createElement('div');t.className='taskitem on';
-  t.innerHTML='<span>'+name+'</span>';
-  t.onclick=()=>{w.style.display='flex';w.style.zIndex=++z;t.classList.add('on')};
-  tasks.appendChild(t);
-}
-function dropTask(id){
-  [...tasks.children].forEach(t=>{if(t.dataset.id===id)t.remove()});
-}
-[...document.querySelectorAll('.win')].forEach(w=>w.dataset.id=w.dataset.id||('w'+Math.random()));
-
-function page(kind){
-  if(kind==='pc') return `
-    <div class="set"><div class="nav">
-      <div class="on">桌面</div><div>下载</div><div>文档</div><div>图片</div><div>此电脑</div></div>
-      <div class="pane"><h3>此电脑</h3>
-      <div class="card"><b>设备和驱动器 (1)</b><p>本地磁盘 (C:)　<span style="color:#999">已用 28.4 GB，共 64 GB</span></p></div>
-      <div class="card"><b>文件夹</b><p>桌面 · 下载 · 文档 · 图片 · 视频</p></div>
-      <p class="tip">这是一个 HTML 模拟界面，不是真的 Windows 系统，看不到手机真实磁盘。</p></div></div>`;
-  if(kind==='bin') return `
-    <div class="pane" style="padding:16px"><h3>回收站</h3>
-      <div class="card"><p>回收站是空的。</p></div>
-      <p class="tip">模拟界面，不接手机系统回收站。</p></div>`;
-  if(kind==='store') return `
-    <div class="pane" style="padding:16px"><h3>应用商店</h3>
-      <div class="card"><b>cosine 编辑器</b><p>已在桌面。点桌面图标就能打开电脑版界面。</p></div>
-      <div class="card"><b>经典扫雷 / 纸牌</b><p>未安装（模拟商店不提供下载）。</p></div>
-      <p class="tip">想真装应用，请回手机主界面的「应用管理」。</p></div>`;
-  if(kind==='set') return settings();
-  return '<div style="padding:20px">空窗口</div>';
-}
-
-function settings(){
-  return `<div class="set">
-    <div class="nav">
-      <div class="on" data-k="sys">系统</div><div data-k="disp">显示</div>
-      <div data-k="net">网络和 Internet</div><div data-k="per">权限与隐私</div>
-      <div data-k="about">关于</div>
-    </div>
-    <div class="pane" id="pane">${paneHtml('sys')}</div>
-  </div>`;
-}
-function paneHtml(k){
-  if(k==='sys') return `<h3>系统</h3>
-    <div class="card"><b>关于本机</b><p>设备名称：COSINE-PC（模拟）<br>处理器：模拟器<br>已安装内存：8.00 GB（模拟）</p></div>
-    <div class="sw"><span>夜间模式</span><div class="knob" onclick="this.classList.toggle('on')"></div></div>
-    <div class="sw"><span>开机自启</span><div class="knob" onclick="this.classList.toggle('on')"></div></div>
-    <div class="sw"><span>显示桌面图标</span><div class="knob on" onclick="this.classList.toggle('on')"></div></div>`;
-  if(k==='disp') return `<h3>显示</h3>
-    <div class="card"><b>分辨率</b><p>1920 × 1080（跟随手机横屏）</p></div>
-    <div class="sw"><span>自动旋转</span><div class="knob on" onclick="this.classList.toggle('on')"></div></div>
-    <div class="sw"><span>护眼模式</span><div class="knob" onclick="this.classList.toggle('on')"></div></div>`;
-  if(k==='net') return `<h3>网络和 Internet</h3>
-    <div class="card"><b>Wi-Fi</b><p>已连接（模拟）</p></div>
-    <div class="card"><b>说明</b><p>桌面里的编辑器是本地 HTML，断网也能写代码；只有浏览器和下载才真的联网。</p></div>`;
-  if(k==='per') return `<h3>权限与隐私</h3>
-    <div class="sw"><span>相机</span><div class="knob" onclick="this.classList.toggle('on')"></div></div>
-    <div class="sw"><span>存储</span><div class="knob on" onclick="this.classList.toggle('on')"></div></div>
-    <div class="sw"><span>位置</span><div class="knob" onclick="this.classList.toggle('on')"></div></div>
-    <p class="tip">这些开关只影响模拟界面，不会改手机的真实权限。</p>`;
-  return `<h3>关于</h3>
-    <div class="card"><b>Windows 10 桌面（模拟）</b><p>用 HTML/CSS/JS 画的界面，用来在没有电脑的时候看看电脑版编辑器长什么样。</p></div>
-    <div class="card"><b>它不是操作系统</b><p>不加载任何系统镜像，不能安装 Windows 程序，看不到真实磁盘。</p></div>`;
-}
-
-document.addEventListener('click',e=>{
-  const nav=e.target.closest('.set .nav div');
-  if(nav){
-    [...nav.parentNode.children].forEach(d=>d.classList.remove('on'));
-    nav.classList.add('on');
-    const pane=nav.parentNode.parentNode.querySelector('.pane');
-    if(pane)pane.innerHTML=paneHtml(nav.dataset.k);
-  }
-});
-
-// 开始菜单
-document.getElementById('start').onclick=()=>{
-  menu.classList.toggle('on');
-  if(!menu.dataset.filled){
-    menu.dataset.filled='1';
-    menu.innerHTML='<div style="font-size:11px;color:#9aa;padding:2px 10px 8px">已经装好</div>'
-     + DESK.map(d=>'<div class="row" data-id="'+d.id+'"><span class="g">'+d.glyph+'</span>'+d.name+'</div>').join('')
-     + '<hr><div class="row" data-id="editor"><span class="g">⌨</span>电脑版编辑器</div>'
-     + '<div class="row" data-id="set"><span class="g">⚙</span>设置</div>'
-     + '<div style="font-size:11px;color:#8a93a3;padding:8px 10px">HTML 模拟界面，不是真实 Windows</div>';
-    menu.querySelectorAll('.row').forEach(r=>{
-      r.onclick=()=>{const d=DESK.find(x=>x.id===r.dataset.id);menu.classList.remove('on');if(d)openWin(d)};
-    });
-  }
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmt(n){if(!n&&n!==0)return '—';if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';if(n<1073741824)return (n/1048576).toFixed(1)+' MB';return (n/1073741824).toFixed(2)+' GB'}
+var state={files:[],wins:{},z:100,seq:0,apps:[]};
+var S={wall:'w10',size:78,dark:false,anim:true,installed:[]};
+try{var _s=JSON.parse(localStorage.getItem('cosine_w10')||'{}');for(var k in _s)S[k]=_s[k]}catch(e){}
+function save(){try{localStorage.setItem('cosine_w10',JSON.stringify(S))}catch(e){}}
+/* ---------- 图标（Win10 风格） ---------- */
+var I={
+pc:'<svg viewBox="0 0 64 64"><rect x="3" y="8" width="58" height="36" rx="2" fill="#c9d6e2" stroke="#7f8f9f"/><rect x="6" y="11" width="52" height="30" fill="#2f80c9"/><rect x="6" y="11" width="52" height="9" fill="#4aa3e0" opacity=".85"/><rect x="25" y="44" width="14" height="7" fill="#b9c5d1"/><rect x="14" y="51" width="36" height="5" rx="2" fill="#93a2b1"/></svg>',
+recycle:'<svg viewBox="0 0 64 64"><path d="M17 18h30l-3 36H20z" fill="#dbe7f2" stroke="#8194a8"/><path d="M13 11h38v7H13z" fill="#eef4fa" stroke="#8194a8"/><path d="M27 26v21M37 26v21" stroke="#6c8399" stroke-width="3"/><path d="M24 11l3-5h10l3 5" fill="none" stroke="#8194a8"/></svg>',
+edge:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#0a84d8"/><path d="M11 40c5 9 15 13 24 9 9-4 13-15 7-23-6-7-17-8-24-2-6 5-8 12-7 17 3-7 9-11 16-12" fill="#fff"/></svg>',
+panel:'<svg viewBox="0 0 64 64"><rect x="5" y="9" width="54" height="46" fill="#2c7bc0"/><rect x="5" y="9" width="54" height="8" fill="#e8f3fb"/><rect x="10" y="22" width="18" height="12" fill="#fff" opacity=".9"/><rect x="32" y="22" width="20" height="4" fill="#fff" opacity=".85"/><rect x="32" y="30" width="14" height="4" fill="#fff" opacity=".7"/><rect x="10" y="40" width="18" height="10" fill="#fff" opacity=".75"/></svg>',
+set:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="11" fill="#fff" stroke="#2b78c2" stroke-width="3"/><g fill="#2b78c2">'+Array.from({length:8},function(_,i){var a=i*45*Math.PI/180;var x=32+Math.cos(a)*20,y=32+Math.sin(a)*20;return '<rect x="'+(x-3.4)+'" y="'+(y-3.4)+'" width="6.8" height="6.8" transform="rotate('+(i*45)+' '+x+' '+y+')"/>'}).join('')+'</g><circle cx="32" cy="32" r="24" fill="none" stroke="#2b78c2" stroke-width="3"/></svg>',
+txt:'<svg viewBox="0 0 64 64"><rect x="11" y="6" width="42" height="52" fill="#fff" stroke="#9bb0c4"/><rect x="11" y="6" width="42" height="7" fill="#4a90d9"/><path d="M17 22h30M17 31h30M17 40h22M17 49h16" stroke="#7b8ea1" stroke-width="2.6"/></svg>',
+gpu:'<svg viewBox="0 0 64 64"><rect x="3" y="17" width="55" height="30" fill="#23282e" stroke="#5a646f"/><circle cx="21" cy="32" r="9.5" fill="#3b424a" stroke="#6d7883"/><circle cx="48" cy="32" r="9.5" fill="#3b424a" stroke="#6d7883"/><circle cx="21" cy="32" r="2.6" fill="#6fe07a"/><circle cx="48" cy="32" r="2.6" fill="#6fe07a"/><rect x="12" y="45" width="36" height="5" fill="#c8a34a"/></svg>',
+calc:'<svg viewBox="0 0 64 64"><rect x="11" y="5" width="42" height="54" fill="#31404f" stroke="#1d2833"/><rect x="16" y="10" width="32" height="11" fill="#a8e6a1"/><g fill="#dfe7ef"><rect x="16" y="26" width="8" height="7"/><rect x="28" y="26" width="8" height="7"/><rect x="40" y="26" width="8" height="7"/><rect x="16" y="37" width="8" height="7"/><rect x="28" y="37" width="8" height="7"/><rect x="40" y="37" width="8" height="7"/><rect x="16" y="48" width="20" height="6"/><rect x="40" y="48" width="8" height="6"/></g></svg>',
+tm:'<svg viewBox="0 0 64 64"><rect x="5" y="10" width="54" height="44" fill="#eef3f8" stroke="#8ea3b8"/><rect x="5" y="10" width="54" height="8" fill="#2b78c2"/><path d="M11 42l9-11 6 6 8-15 8 11 6-5 6 10" fill="none" stroke="#2b78c2" stroke-width="3"/></svg>',
+folder:'<svg viewBox="0 0 64 64"><path d="M5 15h16l6 6h32v32H5z" fill="#f6c65b" stroke="#c79b30"/><path d="M5 23h54v30H5z" fill="#ffd977" stroke="#c79b30"/></svg>',
+img:'<svg viewBox="0 0 64 64"><rect x="5" y="9" width="54" height="46" fill="#fff" stroke="#9db4c9"/><circle cx="21" cy="22" r="5" fill="#f5c451"/><path d="M9 49l15-17 9 10 8-8 14 15z" fill="#4fb47a"/></svg>',
+vid:'<svg viewBox="0 0 64 64"><rect x="5" y="11" width="54" height="42" fill="#252b31"/><path d="M26 22l17 10-17 10z" fill="#fff"/></svg>',
+exe:'<svg viewBox="0 0 64 64"><rect x="7" y="7" width="50" height="50" fill="#5a6b7c"/><rect x="7" y="7" width="50" height="9" fill="#7f8fa0"/><path d="M16 24h13v9H16zM35 24h13v9H35zM16 37h13v9H16zM35 37h13v9H35z" fill="#dbe9f5"/></svg>',
+store:'<svg viewBox="0 0 64 64"><path d="M10 18h44l-4 36H14z" fill="#2b78c2"/><path d="M10 18l4-7h36l4 7z" fill="#4a9fe0"/><path d="M24 18v3a8 8 0 0 0 16 0v-3" fill="none" stroke="#fff" stroke-width="2.4"/></svg>',
+edge2:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#0a84d8"/><path d="M12 39c4 9 14 13 23 9 9-4 12-14 7-21-6-8-17-9-24-3-5 4-7 10-6 15 3-7 9-11 16-12" fill="#fff"/></svg>',
+net:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#dceefb" stroke="#3b87c9" stroke-width="2.4"/><path d="M8 32h48M32 8c8 8 8 40 0 48M32 8c-8 8-8 40 0 48" fill="none" stroke="#3b87c9" stroke-width="2"/></svg>',
+sound:'<svg viewBox="0 0 64 64"><path d="M12 24h10l14-10v36L22 40H12z" fill="#3b87c9"/><path d="M44 24a11 11 0 0 1 0 16M50 18a19 19 0 0 1 0 28" fill="none" stroke="#3b87c9" stroke-width="3"/></svg>',
+time:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#fff" stroke="#3b87c9" stroke-width="3"/><path d="M32 18v16l10 6" fill="none" stroke="#3b87c9" stroke-width="3"/></svg>',
+person:'<svg viewBox="0 0 64 64"><circle cx="32" cy="21" r="11" fill="#7fb6dd"/><path d="M12 54c2-12 10-17 20-17s18 5 20 17z" fill="#7fb6dd"/></svg>',
+game:'<svg viewBox="0 0 64 64"><rect x="6" y="20" width="52" height="26" rx="13" fill="#3c4b5a"/><circle cx="20" cy="33" r="3" fill="#fff"/><circle cx="44" cy="30" r="3" fill="#7ee0a0"/><circle cx="50" cy="37" r="3" fill="#ffd166"/><path d="M14 26h12M20 20v12" stroke="#fff" stroke-width="2.4"/></svg>',
+lock:'<svg viewBox="0 0 64 64"><rect x="14" y="28" width="36" height="26" fill="#f3c74f" stroke="#b8912e"/><path d="M22 28v-6a10 10 0 0 1 20 0v6" fill="none" stroke="#b8912e" stroke-width="4"/><circle cx="32" cy="41" r="3.4" fill="#8a6a16"/></svg>',
+update:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="#3b87c9" stroke-width="4"/><path d="M32 18v16l11 7" fill="none" stroke="#3b87c9" stroke-width="4"/><path d="M46 14l6 8-10 3" fill="#3b87c9"/></svg>',
+paint:'<svg viewBox="0 0 64 64"><path d="M32 6c14 0 24 9 24 20 0 7-5 9-10 9h-5c-4 0-6 2-6 5s2 4 2 7c0 6-5 11-12 11C12 58 4 48 4 34 4 18 16 6 32 6z" fill="#f6f9fc" stroke="#8ea3b8"/><circle cx="20" cy="24" r="4.4" fill="#e9544f"/><circle cx="32" cy="17" r="4.4" fill="#f5c451"/><circle cx="44" cy="24" r="4.4" fill="#4a9fe0"/><circle cx="18" cy="38" r="4.4" fill="#4fb47a"/></svg>'
 };
-desk.addEventListener('pointerdown',e=>{
-  if(!e.target.closest('#menu')&&!e.target.closest('#start'))menu.classList.remove('on');
-});
-
-function tick(){
-  const n=new Date();
-  document.getElementById('clock').innerHTML=
-    ('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2)+'<br>'+
-    n.getFullYear()+'/'+(n.getMonth()+1)+'/'+n.getDate();
+/* ---------- 壁纸 ---------- */
+function paintWall(){
+  var w=$('#wall');
+  if(S.wall==='w10'){w.style.background='#04101f url("data:image/jpeg;base64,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qG1ofDOABLf98PW2cM8zsWjZj1f2RB3RZ/lwPo8vqPvutMAQQXwQ/C/vj0b8vNPPAPPNPPvvPrmmhOqlvP75f/6QHZcsgw3/AH1j66mqtDzgQzz0YAqHejHUombFg814UCM4eaGqj+2577L767TgEEOEEfT5f+PT0ob3jwbjwAKL7rZqzzQOZb3fdf8A72EBDA/+Ht99po6pqDM8AM9R15g6VOVcFjhu/mNRKWH2BdJroX89u+++Z++okJJXDBDtbTjLAWiC88soK+qe2mA++s8CCT08vN/3qUwdqA/vj919dG9veflEwxO+CC7OMNXh8HQnQ7i9mRMT2K9F8X6Q++6++6D++++++cI84y+Wqlei2cc88+iGAAQQAmfcsseyyR7rN9yAHACCU5z78X920Q2/MgKq2mKPhvC9RKE4/wAZjgqtZoks/Fm7R/tvvvoGTfPvvvsoPnCIDmtb08sssssIxiwwwQUfvusuvox+RSz2ThDHs/PIrUR/P5pSp2pELjrnQufgz9SAHdQhs0vHEq+3IbAmQb3PvuglgoQQQRz3/Kz0xok4wgIAAzgw+5/QomQ7HXj+xefP7l5WgAAB8ffecgvhczAS0zSssCl//cVx895E2e9285cnbjaKIo1EBmvvstmgwyTQSQfvvOqGRaAggogAVqmnJ4AgrDMtH/57uMG1rv0gAGRKzDjjvss+dqfj0AHIGAYTH5Q2ojgTWWyN2c7advNRQauP8/rjvvo04TPbWQPthjplPPAggkzbA/PuyAghvP7/AOOOzHN/011iAAAAmr7777532GpS7cADX2lfokge3vLchOm+skIiO37jzkueoRX7776M+FL74gZroybLDzzygIMb2x6XHkIIb3nP+95wDzyzXx+IAAC08HapDaf33TMathUBz31dVmwLWMb9eqnol2bV9/miTsdP/wACTjDHbWuO84CCWkHO9/vddDDHctNSAsIACW9pjfiCCQIowcSWVAA1myMz/Bd9IcrYX+mwM999VVGVHm0MN6Yr10uz4rl6/JqEITCOD/8AxvuvvPKvnvgPPfff/wCsmV71X4yB+8gIL3nHqKIDyjIKK91nX6776f3HkfFzl6W8ru4FHWndg/X1Oe+N6SiQdadv4McddRbZ+KJ+c777L6kAABI57/33vO8/zx3V376r/wBNGAx5r+CA+yGvOM9pg6vzDRkc800x0rHgbAF/y6mSYMlzI0eyZdWGVeRqM659UorObszYXby+qC8AAABe/wD/APmdf/f3z74vT5KT/wD5XaLRBqoAff8A/b5DH/WUP/wps+62vwq31IjLb6iBg8debQgWS3xIWtMjYamf9RJpU8O8eE0wy3vIAAQQfv8A/wBncJn888++6wKy9/8A/fe7jDkgHdSMduKapLENz0ph/wAefE3HPbOEB15yg+uAA3Qsv5C84O7sPwj9Ri2tNAwQ3It/v77wkEEAEWP/APp6888888+6Ed99/wA+fafuBDjU4J0SwrEyIVF2GXFtIGwgTcP0pPE//wDmEg/DwwtvLWQPQQ0epq9tC7nsht/qSiv6b77uUEA4Hvu82f7jjDCTj4BX33/v4ww7ork1x3G/eLZFPDQiYK42/o5vOd74z7i4o+fkg5rsIAAABRk5knYwq4gPMoV2rj6grG2b77t7iEFTHf8AAYuqPf8Aff73vfc5TuMNDDMvED+4wx2//wD8sXjI64x7wlHniTH067JRtTT9PHn3244oJFqmj+LWAe3SaF6H+ToKT2f76f8A4BBBYtfqM/8A7/8A33mMFcE01000HCKvwIIIAIBCIDz6qfPo+4gY+012o645DbysTyVz967HFnHHFhWlKeHX9J2jVKE6LhJZ33f7/wD9oIM8l6u89/8A/wD/AP8A/wD3HnS5IAAABAB7bP6lxtYT76e/pLbgWyx7767jT7775T7wXR/mEnH768DvHiKMPIxs8Z3AhdhwWI76D1bb/wA94lBY+++qCSyyg9m3X/8AUPrggAAKAPPg08qPwxzTYgwwwxnPODNvvuugPtvrtusj6UfGsPb0eGUGbeEdzI8E/cocF4lRvtG02/8A33z320123f7qII7n1/8A/wD6jDCJDDAAHMtzzx//AL7z/wCJCCCMW8MM8oKX7z/t/wA87sc25DDPwdMRUFFBi16z9JhNm61FYAW2PYw7nv1vP/8A3333Fyob/wD/APfff+9//fWdff5ruLCe65/vvfeg/vPHPD/PPPPPf6+tPDPKMssEkN00RPMA5UF4aqaOnTfAOkXFxA1Haw2/vvlv/wD3zz23z7L/APx/5xzzvf8A/wAgN3327aDziGPb/wB/9uA6+684/wDvPPPf616gkMNF/sHPussqb0fdDd11FK9GzsguqcZyhbmvYwwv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") center/cover no-repeat';w.style.filter='none'}
+  else if(S.wall==='dark'){w.style.background='linear-gradient(150deg,#0b1220,#1b2333 60%,#0a0f18)';}
+  else if(S.wall==='teal'){w.style.background='linear-gradient(150deg,#0f5e6b,#0a2f3a)'}
+  else {w.style.background='#0a5fa8'}
 }
-tick();setInterval(tick,10000);
+/* ---------- 桌面 ---------- */
+var DESKTOP=[
+  {id:'pc',name:'此电脑',icon:'pc'},
+  {id:'recycle',name:'回收站',icon:'recycle'},
+  {id:'edge',name:'Microsoft Edge',icon:'edge'},
+  {id:'store',name:'Microsoft Store',icon:'store'},
+  {id:'settings',name:'设置',icon:'set'},
+  {id:'panel',name:'控制面板',icon:'panel'},
+  {id:'notepad',name:'新建文本文档.txt',icon:'txt'},
+  {id:'gpu',name:'RTX 5090 控制面板',icon:'gpu'},
+  {id:'taskmgr',name:'任务管理器',icon:'tm'},
+  {id:'calc',name:'计算器',icon:'calc'},
+  {id:'paint',name:'画图',icon:'paint'},
+  {id:'safety',name:'安全中心',icon:'safety'},
+  {id:'fun',name:'娱乐与生活',icon:'fun'},
+  {id:'help',name:'使用说明',icon:'help'}
+];
+function renderIcons(){
+  var box=$('#icons');box.innerHTML='';
+  DESKTOP.forEach(function(it){
+    var d=el('div','dicon');
+    d.innerHTML='<div class="g">'+(I[it.icon]||I.txt)+'</div><span>'+esc(it.name)+'</span>';
+    d.ondblclick=function(e){e.stopPropagation();openItem(it)};
+    d.onclick=function(e){e.stopPropagation();$$('.dicon').forEach(function(x){x.classList.remove('sel')});d.classList.add('sel')};
+    bindIconMenu(d,it);
+    box.appendChild(d);
+  });
+}
+function bindIconMenu(node,it){
+  var timer=null,long=false;
+  function fire(x,y){long=true;iconMenu(it,x,y)}
+  node.addEventListener('contextmenu',function(e){e.preventDefault();e.stopPropagation();fire(e.clientX,e.clientY)});
+  node.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse')return;timer=setTimeout(function(){fire(e.clientX,e.clientY)},520)});
+  ['pointerup','pointercancel','pointermove'].forEach(function(t){node.addEventListener(t,function(){clearTimeout(timer)})});
+  node.addEventListener('pointerup',function(e){if(long){long=false;e.preventDefault()}});
+}
+/* ---------- 菜单 ---------- */
+function closeMenus(){$$('.ctx').forEach(function(m){m.remove()})}
+function menu(items,x,y){
+  closeMenus();var m=el('div','ctx');
+  items.forEach(function(it){
+    if(it==='-'){m.appendChild(el('div','sep'));return}
+    var mi=el('div','mi'+(it.dis?' dis':''),'');
+    mi.innerHTML=(it.icon&&I[it.icon]?I[it.icon]:'')+'<span>'+esc(it.label)+'</span>'+(it.k?'<em>'+esc(it.k)+'</em>':'');
+    mi.onclick=function(){closeMenus();it.fn&&it.fn()};
+    m.appendChild(mi);
+  });
+  document.body.appendChild(m);
+  var r=m.getBoundingClientRect();
+  m.style.left=Math.min(x,innerWidth-r.width-6)+'px';
+  m.style.top=Math.min(y,innerHeight-r.height-6)+'px';
+}
+function desktopMenu(x,y){
+  menu([
+    {label:'查看',k:'▸',fn:function(){toast('查看','图标大小在 设置 → 个性化 里改')}},
+    {label:'排序方式',k:'▸',fn:function(){renderIcons();toast('已排序','图标按名称重新排列')}},
+    {label:'刷新',k:'F5',fn:function(){renderIcons();toast('已刷新','')}},
+    '-',
+    {label:'新建',k:'▸',fn:function(){menu([{label:'文本文档',icon:'txt',fn:function(){openApp('notepad')}},{label:'文件夹',icon:'folder',fn:function(){toast('新建文件夹','只读桌面，不会真的写到手机存储')}}],x+160,y+40)}},
+    {label:'导入 EXE 程序',icon:'exe',fn:importExe},
+    {label:'导入文件',icon:'folder',fn:function(){openPick('file')}},
+    '-',
+    {label:'显示设置',icon:'set',fn:function(){openApp('settings','system')}},
+    {label:'个性化',icon:'panel',fn:function(){openApp('settings','personal')}},
+    {label:'任务管理器',icon:'tm',fn:function(){openApp('taskmgr')}}
+  ],x,y);
+}
+function iconMenu(it,x,y){
+  menu([
+    {label:'打开',fn:function(){openItem(it)}},
+    {label:'以管理员身份运行',dis:it.icon!=='exe',fn:function(){toast('需要管理员','网页桌面没有系统权限，这个做不了')}},
+    '-',
+    {label:'固定到“开始”屏幕',fn:function(){toast('已固定','（演示）')}},
+    {label:'属性',fn:function(){openApp('props',null,it)}}
+  ],x,y);
+}
+/* ---------- 输入框 ---------- */
+function askText(title,def,cb){
+  var w=el('div','ctx');w.style.cssText='min-width:280px;padding:12px';
+  w.innerHTML='<div style="font-size:12px;margin-bottom:8px">'+esc(title)+'</div>';
+  var inp=el('input');inp.type='text';inp.value=def||'';inp.style.cssText='width:100%;padding:6px 8px;font-size:12px';
+  var row=el('div');row.style.cssText='display:flex;justify-content:flex-end;gap:8px;margin-top:10px';
+  var ok=el('button','btn pri','确定'),no=el('button','btn','取消');
+  row.appendChild(no);row.appendChild(ok);w.appendChild(inp);w.appendChild(row);document.body.appendChild(w);
+  w.style.left=(innerWidth-320)/2+'px';w.style.top=(innerHeight/2-60)+'px';inp.focus();inp.select();
+  function done(v){w.remove();cb(v)}
+  ok.onclick=function(){done(inp.value.trim())};no.onclick=function(){done(null)};
+  inp.onkeydown=function(e){if(e.key==='Enter')done(inp.value.trim());if(e.key==='Escape')done(null)};
+}
+/* ---------- 窗口 ---------- */
+function makeWin(o){
+  var w=el('div','win');
+  var W=o.width||Math.min(780,innerWidth-40),H=o.height||Math.min(520,innerHeight-120);
+  var n=state.seq%6;
+  w.style.width=W+'px';w.style.height=H+'px';
+  w.style.left=Math.max(10,Math.round((innerWidth-W)/2)+n*24-40)+'px';
+  w.style.top=Math.max(8,Math.round((innerHeight-40-H)/2)+n*20-30)+'px';
+  w.innerHTML='<div class="tbar">'+(o.icon?'<div class="ti">'+(I[o.icon]||I.txt)+'</div>':'')+
+    '<div class="tt">'+esc(o.title)+'</div><div class="wc">'+
+    '<button class="mn" title="最小化"><svg viewBox="0 0 12 12"><rect x="1" y="5.6" width="10" height="1" fill="currentColor"/></svg></button>'+
+    '<button class="mx" title="最大化"><svg viewBox="0 0 12 12"><rect x="1.6" y="1.6" width="8.8" height="8.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></button>'+
+    '<button class="x" title="关闭"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.2"/></svg></button>'+
+    '</div></div><div class="body"></div>';
+  ['n','s','w','e','nw','ne','sw','se'].forEach(function(k){var r=el('div','rs '+k);w.appendChild(r);r.addEventListener('pointerdown',function(e){startResize(e,w,k)})});
+  $('#desk').appendChild(w);
+  var rec={id:o.id,el:w,title:o.title,icon:o.icon,min:false,maxed:false,prev:null};
+  state.wins[o.id]=rec;
+  $('.body',w).innerHTML=o.html||'';
+  if(o.build)o.build($('.body',w),rec);
+  w.addEventListener('pointerdown',function(){focusWin(rec)},true);
+  $('.mn',w).onclick=function(e){e.stopPropagation();minWin(rec)};
+  $('.mx',w).onclick=function(e){e.stopPropagation();maxWin(rec)};
+  $('.x',w).onclick=function(e){e.stopPropagation();closeWin(rec)};
+  $('.tbar',w).ondblclick=function(){maxWin(rec)};
+  dragWin(rec);focusWin(rec);state.seq++;renderPins();
+  return rec;
+}
+function focusWin(rec){
+  rec.el.style.zIndex=++state.z;
+  $$('#tb .tb-win').forEach(function(b){b.classList.toggle('on',b.dataset.wid===rec.id)});
+}
+function closeWin(rec){
+  if(!rec||!rec.el)return;
+  rec.el.classList.add('closing');
+  setTimeout(function(){rec.el.remove();delete state.wins[rec.id];renderPins()},110);
+}
+function minWin(rec){rec.min=true;rec.el.classList.add('min');renderPins()}
+function restoreWin(rec){rec.min=false;rec.el.classList.remove('min');focusWin(rec);renderPins()}
+function maxWin(rec){
+  if(!rec.maxed){
+    rec.prev={l:rec.el.style.left,t:rec.el.style.top,w:rec.el.style.width,h:rec.el.style.height};
+    rec.el.style.left='0px';rec.el.style.top='0px';rec.el.style.width='100%';rec.el.style.height='100%';
+    rec.el.classList.add('max');rec.maxed=true;
+  }else{
+    rec.el.style.left=rec.prev.l;rec.el.style.top=rec.prev.t;rec.el.style.width=rec.prev.w;rec.el.style.height=rec.prev.h;
+    rec.el.classList.remove('max');rec.maxed=false;
+  }
+  focusWin(rec);
+}
+function dragWin(rec){
+  var bar=$('.tbar',rec.el),sx=0,sy=0,ox=0,oy=0,on=false;
+  bar.addEventListener('pointerdown',function(e){
+    if(e.target.closest('.wc'))return;
+    on=true;sx=e.clientX;sy=e.clientY;ox=parseFloat(rec.el.style.left);oy=parseFloat(rec.el.style.top);
+    try{bar.setPointerCapture(e.pointerId)}catch(err){}
+  });
+  bar.addEventListener('pointermove',function(e){
+    if(!on)return;
+    rec.el.style.left=Math.max(-rec.el.offsetWidth+80,Math.min(innerWidth-60,ox+e.clientX-sx))+'px';
+    rec.el.style.top=Math.max(0,Math.min(innerHeight-60,oy+e.clientY-sy))+'px';
+    if(e.clientY-sy<-60&&!rec.maxed&&oy<30)maxWin(rec);
+  });
+  bar.addEventListener('pointerup',function(){on=false});
+  bar.addEventListener('pointercancel',function(){on=false});
+}
+function startResize(e,win,dir){
+  e.stopPropagation();e.preventDefault();
+  var sx=e.clientX,sy=e.clientY,l=win.offsetLeft,t=win.offsetTop,w=win.offsetWidth,h=win.offsetHeight;
+  function move(ev){
+    var dx=ev.clientX-sx,dy=ev.clientY-sy;
+    if(dir.indexOf('e')>=0)win.style.width=Math.max(320,w+dx)+'px';
+    if(dir.indexOf('s')>=0)win.style.height=Math.max(180,h+dy)+'px';
+    if(dir.indexOf('w')>=0){var nw=Math.max(320,w-dx);win.style.width=nw+'px';win.style.left=(l+(w-nw))+'px'}
+    if(dir.indexOf('n')>=0){var nh=Math.max(180,h-dy);win.style.height=nh+'px';win.style.top=(t+(h-nh))+'px'}
+  }
+  function up(){document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up)}
+  document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);
+}
+function renderPins(){
+  var box=$('#pins');box.innerHTML='';
+  ['edge','pc','recycle','store','settings','notepad'].forEach(function(id){
+    var it=DESKTOP.filter(function(a){return a.id===id})[0];if(!it)return;
+    var b=el('button','tb-app','<span style="width:24px;height:24px;display:block">'+(I[it.icon]||I.txt)+'</span>');
+    b.title=it.name;b.onclick=function(){openItem(it)};box.appendChild(b);
+  });
+  Object.keys(state.wins).forEach(function(k){
+    var r=state.wins[k];
+    var b=el('button','tb-win'+(r.min?'':' on'),'<span style="width:18px;height:18px;display:block">'+(I[r.icon]||I.txt)+'</span><b>'+esc(r.title)+'</b>');
+    b.dataset.wid=r.id;
+    b.onclick=function(){if(r.min)restoreWin(r);else if(r.el.style.zIndex==String(state.z))minWin(r);else focusWin(r)};
+    box.appendChild(b);
+  });
+}
+/* ---------- 应用 ---------- */
+function openItem(it){
+  if(it.file)return openFile(it.file);
+  if(it.installed)return openInstalled(it);
+  switch(it.id){
+    case 'pc':return openApp('pc');case 'recycle':return openApp('recycle');
+    case 'edge':return openApp('edge');case 'settings':return openApp('settings');
+    case 'panel':return openApp('panel');case 'notepad':return openApp('notepad');
+    case 'calc':return openApp('calc');case 'paint':return openApp('paint');
+    case 'taskmgr':return openApp('taskmgr');case 'gpu':return openApp('gpu');
+    case 'store':return openApp('store');
+    default:return toast('打不开','这个图标没有程序');
+  }
+}
+function openApp(id,pane,arg){
+  if(state.wins[id]){if(state.wins[id].min)restoreWin(state.wins[id]);else focusWin(state.wins[id]);return state.wins[id]}
+  var f=APP[id];if(!f)return toast('没有此程序',id);
+  return f(pane,arg);
+}
+/* 此电脑 */
+function openPick(mode,rec){
+  var inp=el('input');inp.type='file';inp.multiple=true;if(mode==='dir')inp.webkitdirectory=true;
+  inp.style.display='none';document.body.appendChild(inp);
+  inp.onchange=function(){
+    Array.prototype.slice.call(inp.files||[]).forEach(function(f){state.files.push(f)});
+    if(rec&&rec.refresh)rec.refresh();
+    toast('已导入 '+inp.files.length+' 个文件','只读取你选的文件');
+    inp.remove();
+  };
+  inp.click();
+}
+function importExe(){
+  var inp=el('input');inp.type='file';inp.accept='.exe,.msi';inp.multiple=true;inp.style.display='none';document.body.appendChild(inp);
+  inp.onchange=function(){
+    var fs=Array.prototype.slice.call(inp.files||[]);
+    inp.remove();if(!fs.length)return;
+    openApp('setup',null,fs[0]);
+  };
+  inp.click();
+}
+function fileIcon(n){
+  n=(n||'').toLowerCase();
+  if(/\.(png|jpe?g|gif|webp|bmp|svg|heic)$/.test(n))return 'img';
+  if(/\.(mp4|webm|mkv|mov|3gp|m4v)$/.test(n))return 'vid';
+  if(/\.(mp3|wav|ogg|m4a|aac|flac)$/.test(n))return 'sound';
+  if(/\.(txt|md|log|json|html?|css|js|xml|csv|java|py)$/.test(n))return 'txt';
+  if(/\.(exe|msi)$/.test(n))return 'exe';
+  return 'folder';
+}
+function openFile(f){
+  var n=f.name||'';
+  if(/\.(png|jpe?g|gif|webp|bmp|svg|heic)$/i.test(n))return openApp('viewer',null,f);
+  if(/\.(mp4|webm|mkv|mov|m4v|mp3|wav|ogg|m4a|aac|flac)$/i.test(n))return openApp('player',null,f);
+  if(/\.(txt|md|log|json|html?|css|js|xml|csv|java|py)$/i.test(n))return openApp('notepad',null,f);
+  if(/\.(exe|msi)$/i.test(n))return openApp('setup',null,f);
+  return openApp('props',null,{name:n,file:f});
+}
+/* 已安装程序（登记的 exe） */
+function openInstalled(app){
+  return openApp('installed',null,app);
+}
+var APP={};
+var LAWS=[["账号与密码","密码至少 12 位，大小写、数字、符号混着用"],["账号与密码","不同网站用不同密码，别一套走天下"],["账号与密码","开启两步验证，优先用验证器而不是短信"],["账号与密码","密码不写在便签和聊天记录里"],["账号与密码","验证码不告诉任何人，包括自称客服的"],["账号与密码","公共电脑登录后一定点退出并清缓存"],["账号与密码","定期看登录设备，陌生设备立即踢掉"],["账号与密码","微信、QQ 的设备锁和登录保护都打开"],["账号与密码","找回密码的问题答案不能是网上查得到的"],["账号与密码","账号名别用真实姓名加生日"],["账号与密码","不用的旧账号先解绑手机号再注销"],["账号与密码","收到账号异常链接，从官方 App 进，不点链接"],["账号与密码","邮箱和手机号分开验证，别只留一个"],["账号与密码","密码管理器只装官方商店版本"],["账号与密码","共享会员账号别给陌生人"],["账号与密码","扫码登录先看清页面上显示的设备"],["账号与密码","陌生 WiFi 下不改密码、不登网银"],["账号与密码","密码泄露提醒出现后 24 小时内改掉"],["账号与密码","二次验证的备用码打印收好"],["账号与密码","路由器管理密码出厂就要改"],["账号与密码","不把身份证照片存在相册根目录"],["个人信息与隐私","快递单涂掉姓名电话再扔"],["个人信息与隐私","社交平台关掉允许通过手机号找到我"],["个人信息与隐私","发照片前关掉定位和照片里的位置信息"],["个人信息与隐私","不带孩子正脸、学校、班级一起发"],["个人信息与隐私","身份证、户口本照片单独加密存放"],["个人信息与隐私","简历只写必要联系方式"],["个人信息与隐私","路边扫码送礼不填真实信息"],["个人信息与隐私","注册小号用独立邮箱"],["个人信息与隐私","关闭 App 的通讯录、短信读取权限"],["个人信息与隐私","朋友圈分组，工作与生活分开"],["个人信息与隐私","不晒车票二维码和登机牌"],["个人信息与隐私","人脸、指纹信息不给非系统应用"],["个人信息与隐私","银行短信不转发给所谓客服"],["个人信息与隐私","免费测颜值、测性格的小程序别上传正脸"],["个人信息与隐私","打印店的文件取走时要删掉"],["个人信息与隐私","旧手机出手前恢复出厂并覆盖写入"],["个人信息与隐私","病历、体检报告只发给指定医生"],["个人信息与隐私","不把家门钥匙和门牌一起拍"],["个人信息与隐私","网络问卷不留真实住址"],["个人信息与隐私","输入法关闭云同步，或只同步词库"],["个人信息与隐私","不随便授权读取剪贴板"],["网络与连接","公共 WiFi 不开网银、不登邮箱"],["网络与连接","自家 WiFi 用 WPA2 或 WPA3，别用 WEP"],["网络与连接","路由器密码别用手机号后八位"],["网络与连接","关闭路由器 WPS 一键连接"],["网络与连接","陌生二维码不扫，尤其帮忙投票那种"],["网络与连接","短信里的短链接先看域名再决定"],["网络与连接","浏览器装广告拦截，减少钓鱼弹窗"],["网络与连接","下载只从官网或应用商店"],["网络与连接","破解版、绿色版软件一律不装"],["网络与连接","邮箱附件是 exe、scr 的直接删"],["网络与连接","群里的内部资料压缩包先问来源"],["网络与连接","不用来源不明的 DNS，避免被劫持"],["网络与连接","远程协助只在对方可信时开，用完关掉"],["网络与连接","视频通话被要求共享屏幕加转账就是诈骗"],["网络与连接","陌生视频来电不接"],["网络与连接","网络测速、加速器类 App 少给权限"],["网络与连接","看到设备已中病毒的弹窗直接关页面"],["网络与连接","浏览器保存密码功能关掉，改手动输入"],["网络与连接","不用同一浏览器同时登工作和私人账号"],["网络与连接","网页出现证书错误就别继续"],["网络与连接","公共网络下把电脑网络配置设为公用"],["文件与存储","重要文件三份：手机、电脑、云盘各一份"],["文件与存储","每周固定一天备份，日历设提醒"],["文件与存储","备份完要试着恢复一次，确认能用"],["文件与存储","照片按年月建文件夹，别全堆根目录"],["文件与存储","工程文件带版本号，比如 v1、v2"],["文件与存储","删除前先看一眼大小和修改时间"],["文件与存储","回收站清空前再检查一遍"],["文件与存储","不把重要文件放在下载文件夹"],["文件与存储","压缩包设密码，密码别和文件名一样"],["文件与存储","U 盘拔之前先安全弹出"],["文件与存储","内存卡别在写入时拔出"],["文件与存储","手机存储低于一成先清理，避免写入失败"],["文件与存储","大文件先转存再删，别边看边删"],["文件与存储","截图统一放一个相册，定期清"],["文件与存储","聊天记录里的重要文件另存一份"],["文件与存储","文件名不用特殊符号，避免同步失败"],["文件与存储","云盘开启二次验证，防止被撞库"],["文件与存储","共享链接设有效期和提取码"],["文件与存储","不认识的安装包不点安装"],["文件与存储","相册开启最近删除 30 天保护"],["文件与存储","电脑磁盘保留至少一成半空闲"],["设备与系统","系统和 App 的更新别长期拖"],["设备与系统","只从官方渠道刷机和装系统"],["设备与系统","关闭未知来源安装，需要时再开"],["设备与系统","锁屏用 6 位以上密码，别用简单图案"],["设备与系统","锁屏通知隐藏内容，防止被旁人看到"],["设备与系统","打开查找我的手机，丢了能定位"],["设备与系统","蓝牙不用时关掉，别长期可被发现"],["设备与系统","不用陌生充电宝和公共 USB 口传数据"],["设备与系统","手机发烫先停大应用，别边充边玩"],["设备与系统","电池鼓包立即停用送修"],["设备与系统","不拆机不短接，避免烧主板"],["设备与系统","屏幕维修找有资质的店，防止被装后门"],["设备与系统","装 App 看权限，别一次全允许"],["设备与系统","定期看设备管理里的可疑应用"],["设备与系统","关掉不需要的开机自启"],["设备与系统","不装来路不明的清理大师"],["设备与系统","系统时间开自动同步，证书才有效"],["设备与系统","厂商云服务账号要单独设密码"],["设备与系统","手机丢了先挂失卡，再远程锁定"],["设备与系统","电脑开防火墙，公共网络用公用配置"],["设备与系统","重要电脑设开机密码并开磁盘加密"],["支付与消费","支付密码和登录密码分开"],["支付与消费","小额免密按需开，别全开"],["支付与消费","不开屏幕共享给任何客服"],["支付与消费","退款只走原平台，不点私下链接"],["支付与消费","陌生快递理赔电话一律挂断"],["支付与消费","二手交易不脱离平台聊天和付款"],["支付与消费","收款码不随便发给陌生人"],["支付与消费","付款前核对收款人姓名"],["支付与消费","银行卡开通交易短信提醒"],["支付与消费","单笔和单日限额按需设置"],["支付与消费","不用公共电脑登网银"],["支付与消费","信用卡背面三位数不给任何人"],["支付与消费","不点提升额度短信链接"],["支付与消费","分期和白条看清年化利率"],["支付与消费","免费领皮肤要你先充值的都是骗"],["支付与消费","中奖、退税、补贴先要转账的都是骗"],["支付与消费","给孩子用的设备关掉免密支付"],["支付与消费","订阅服务记好到期日，别忘关自动续费"],["支付与消费","保留订单截图和发票"],["支付与消费","遇到多打款请退回先联系官方核实"],["支付与消费","不明二维码付款前先问清用途"],["应用与权限","一个 App 只要它该要的权限"],["应用与权限","手电筒要通讯录权限就拒绝"],["应用与权限","定位选仅使用时允许"],["应用与权限","相册选仅选中照片"],["应用与权限","麦克风权限按需开，用完关"],["应用与权限","关闭后台自启和高耗电权限"],["应用与权限","不装抢红包、自动答题类外挂"],["应用与权限","游戏加速器别给无障碍权限"],["应用与权限","无障碍权限只给信得过的应用"],["应用与权限","设备管理员权限谨慎授予"],["应用与权限","卸载前先导出数据"],["应用与权限","不用的 App 及时卸载"],["应用与权限","应用双开只用系统自带的"],["应用与权限","不装来源不明的输入法"],["应用与权限","输入法关闭云联想上传"],["应用与权限","浏览器插件只装商店里评分高的"],["应用与权限","不点授权登录给不知名网站"],["应用与权限","看隐私政策里的第三方共享条款"],["应用与权限","关掉个性化广告追踪"],["应用与权限","儿童模式、青少年模式该开就开"],["应用与权限","定期看应用行为记录"],["校园与家庭","不把班级群二维码发到公开平台"],["校园与家庭","同学之间不互传身份证照片"],["校园与家庭","网上认识的学长、老师要核实身份"],["校园与家庭","不参与网络刷单、点赞返利"],["校园与家庭","不帮陌生人代收验证码"],["校园与家庭","游戏充值先和家里说"],["校园与家庭","不熬夜刷短视频，定好休息时间"],["校园与家庭","遇到网络辱骂截图留证，告诉家长"],["校园与家庭","不传播未经核实的消息"],["校园与家庭","家里 WiFi 密码不告诉来串门的陌生人"],["校园与家庭","智能摄像头不对着卧室，改掉默认密码"],["校园与家庭","智能门锁留一把机械钥匙在信得过的地方"],["校园与家庭","家教、维修上门要有人在家"],["校园与家庭","孩子用的平板关掉应用内购买"],["校园与家庭","家庭共享相册设置访问范围"],["校园与家庭","家里老人的手机装好防诈骗提醒"],["校园与家庭","老人转账前先打电话确认"],["校园与家庭","家庭成员共用账号要分开"],["校园与家庭","不把家门照片和行程发到公开动态"],["校园与家庭","外出时别公开家里没人"],["校园与家庭","邻里群不发精确门牌和钥匙信息"],["出行与公共场合","公共电脑用完清空历史记录"],["出行与公共场合","酒店 WiFi 连之前先问前台正确名称"],["出行与公共场合","车站、商场扫码充电先看是否要权限"],["出行与公共场合","出租车扫码付款核对车牌"],["出行与公共场合","手机放包里别放后裤袋"],["出行与公共场合","人多的地方关闭附近的人"],["出行与公共场合","拍照给别人看时别露出证件"],["出行与公共场合","不把行程实时发到公开平台"],["出行与公共场合","坐网约车记下车牌发给家人"],["出行与公共场合","独自出行把定位共享给家人"],["出行与公共场合","遇到借手机打电话的保持距离"],["出行与公共场合","不接陌生银行工作人员上门"],["出行与公共场合","ATM 取款遮挡键盘"],["出行与公共场合","存取款小票撕碎再扔"],["出行与公共场合","公共场所输入密码要遮挡"],["出行与公共场合","不把行李箱交给陌生人看管"],["出行与公共场合","夜间出行走亮的路，到地方报平安"],["出行与公共场合","儿童手表只加家人号码"],["出行与公共场合","不连商场免费 WiFi 做支付"],["出行与公共场合","出行前把紧急联系人设成快捷拨号"],["出行与公共场合","随身带一张写有家人电话的卡片"],["应急与维权","被骗第一时间打 110 或 96110"],["应急与维权","挂失银行卡打银行官方客服"],["应急与维权","保留聊天记录、转账凭证、通话录音"],["应急与维权","手机丢了先改重要账号密码"],["应急与维权","被勒索、被威胁不要私下转账"],["应急与维权","信息泄露向平台投诉并要求删除"],["应急与维权","12321 举报垃圾短信和骚扰电话"],["应急与维权","12315 投诉消费纠纷"],["应急与维权","未成年人被侵害要告诉家长、老师、警察"],["应急与维权","不自己在网上人肉对方"],["应急与维权","截图要带时间、账号和完整对话"],["应急与维权","不删除原始证据，先备份"],["应急与维权","报警后记下受理编号"],["应急与维权","学校有欺凌先找班主任留书面记录"],["应急与维权","网上被冒充身份，先发声明再举报"],["应急与维权","不相信收费删除负面信息的服务"],["应急与维权","定期查征信报告有无异常贷款"],["应急与维权","被冒名注册公司向市场监管部门举报"],["应急与维权","收到法院传票先到官网核实真伪"],["应急与维权","遇到诈骗平台向应用商店举报下架"],["应急与维权","每半年和家人一起过一遍这份清单"]];
 
-// 默认打开编辑器
-window.addEventListener('load',()=>setTimeout(()=>openWin(DESK[0]),400));
+/* ---------- 图标补充 ---------- */
+I.safety='<svg viewBox="0 0 64 64"><path d="M32 5l23 7v18c0 15-10 25-23 29C19 55 9 45 9 30V12z" fill="#2b78c2"/><path d="M32 10l18 5.5V30c0 12-8 20-18 23.5C22 50 14 42 14 30V15.5z" fill="#4aa3e0"/><path d="M23 31l7 7 13-14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>';
+I.fun='<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#f0b429"/><circle cx="32" cy="32" r="21" fill="#ffd968"/><circle cx="24" cy="28" r="3.4" fill="#7a4a00"/><circle cx="40" cy="28" r="3.4" fill="#7a4a00"/><path d="M21 39c4 6 18 6 22 0" stroke="#7a4a00" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+I.help='<svg viewBox="0 0 64 64"><rect x="9" y="7" width="46" height="50" rx="3" fill="#fff" stroke="#8fa4b8"/><rect x="9" y="7" width="10" height="50" fill="#2b78c2"/><path d="M25 20h24M25 28h24M25 36h24M25 44h16" stroke="#8fa4b8" stroke-width="3"/></svg>';
+
+/* ---------- 三个新页面 ---------- */
+APP.safety=function(){
+  return makeWin({id:'safety',title:'安全中心 · 210 条安全法规',icon:'safety',width:Math.min(980,innerWidth-20),height:Math.min(640,innerHeight-80),build:function(body){
+    var cats=[];LAWS.forEach(function(x){if(cats.indexOf(x[0])<0)cats.push(x[0])});
+    body.innerHTML='<div style="display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid #d7dee7;background:#f6f8fb;flex-wrap:wrap">'+
+      '<b style="font-size:13px">共 '+LAWS.length+' 条</b>'+
+      '<input id="sq" placeholder="搜索关键词，比如 密码、验证码、转账" style="flex:1;min-width:180px;height:26px;border:1px solid #b9c6d4;padding:0 8px;font-size:12px">'+
+      '<button id="sreset" style="height:26px;padding:0 10px;border:1px solid #b9c6d4;background:#fff;font-size:12px">重置</button></div>'+
+      '<div id="chips" style="display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid #e3e8ef;background:#fff"></div>'+
+      '<div id="list" style="padding:6px 12px 16px;font-size:12.5px;line-height:1.5;overflow:auto;height:calc(100% - 118px)"></div>';
+    var cur='全部';
+    var chipBox=$('#chips',body);
+    ['全部'].concat(cats).forEach(function(c){
+      var b=el('button');b.textContent=c+(c==='全部'?'':(' '+LAWS.filter(function(x){return x[0]===c}).length));
+      b.style.cssText='height:24px;padding:0 10px;font-size:12px;border:1px solid '+(c===cur?'#2b78c2':'#c8d3df')+';background:'+(c===cur?'#2b78c2':'#fff')+';color:'+(c===cur?'#fff':'#33475b')+';cursor:pointer';
+      b.onclick=function(){cur=c;Array.prototype.forEach.call(chipBox.children,function(x){x.style.background='#fff';x.style.color='#33475b';x.style.borderColor='#c8d3df'});b.style.background='#2b78c2';b.style.color='#fff';b.style.borderColor='#2b78c2';render()};
+      chipBox.appendChild(b);
+    });
+    function render(){
+      var q=($('#sq',body).value||'').trim();
+      var arr=LAWS.filter(function(x){return (cur==='全部'||x[0]===cur)&&(!q||x[1].indexOf(q)>=0||x[0].indexOf(q)>=0)});
+      $('#list',body).innerHTML=arr.length?arr.map(function(x,i){
+        var n=LAWS.indexOf(x)+1;
+        return '<div style="display:flex;gap:10px;padding:7px 10px;border-bottom:1px solid #eef2f7"><span style="width:34px;color:#8a9bad;text-align:right;flex:none">'+n+'</span><span style="width:96px;color:#2b78c2;flex:none">'+esc(x[0])+'</span><span>'+esc(x[1])+'</span></div>';
+      }).join(''):'<div style="padding:20px;color:#8a9bad">没有匹配的条目，换个关键词试试</div>';
+    }
+    $('#sq',body).oninput=render;$('#sreset',body).onclick=function(){$('#sq',body).value='';cur='全部';render()};
+    render();
+  }});
+};
+APP.fun=function(){
+  return makeWin({id:'fun',title:'娱乐与生活 · 这台电脑能干什么',icon:'fun',width:Math.min(900,innerWidth-20),height:Math.min(600,innerHeight-80),build:function(body){
+    var fun=[['视频播放器','双击手机里的视频，横屏全屏播放，支持倍速和进度拖动','player'],
+      ['图片查看器','点开相册里的图片，缩放看细节，适合打印前先看效果','viewer'],
+      ['画图','手写画板：画笔、橡皮、颜色、清空，存成 PNG','paint'],
+      ['计算器','四则运算，算作业、算零花钱都行','calc'],
+      ['记事本','写作业、记清单、临时记账，能打开 txt','notepad'],
+      ['RTX 5090 控制面板','风扇曲线、占用率、温度三条曲线，纯演示的仪表盘','gpu'],
+      ['任务管理器','看每个窗口占多少内存，能不能一键结束','taskmgr'],
+      ['壁纸切换','设置里换 4 张壁纸，暗色适合晚上看','settings'],
+      ['时钟屏保','没事干的时候当个表看','clock']];
+    var life=[['写作业','记事本 + 画图 + 计算器三件套，一个屏幕里来回切','notepad'],
+      ['查资料','Edge 窗口里放常用学习网站入口，不用切 App','edge'],
+      ['整理照片','此电脑里选一个文件夹，图片、视频自动分类计数','pc'],
+      ['打印前预览','图片查看器里看清尺寸和清晰度，再去打印','viewer'],
+      ['记账','记事本建「零花钱.txt」，一行一笔，月底自己加','notepad'],
+      ['清单备忘','出门前列清单：作业、水杯、钥匙','notepad'],
+      ['看视频学东西','本地视频不用流量，离线也能看','player'],
+      ['给家人演示','横屏全屏，长辈也能看清图标和字','help'],
+      ['断网备用','整套是单文件网页，没网也能开','help']];
+    function rows(arr){return arr.map(function(x){return '<div style="display:flex;gap:12px;padding:9px 12px;border-bottom:1px solid #eef2f7"><div style="width:26px;flex:none">'+(I[x[2]]||I.txt)+'</div><div><b style="font-size:12.5px">'+esc(x[0])+'</b><div style="font-size:11.5px;color:#5b6b7c;line-height:1.45">'+esc(x[1])+'</div></div></div>'}).join('')}
+    body.innerHTML='<div style="display:flex;height:100%">'+
+      '<div style="flex:1;border-right:1px solid #e3e8ef;overflow:auto"><div style="padding:10px 12px;background:#f6f8fb;font-weight:700;font-size:13px;border-bottom:1px solid #e3e8ef">娱乐设施 · 点图标就能开</div>'+rows(fun)+'</div>'+
+      '<div style="flex:1;overflow:auto"><div style="padding:10px 12px;background:#f6f8fb;font-weight:700;font-size:13px;border-bottom:1px solid #e3e8ef">生活用处 · 真能用上的场景</div>'+rows(life)+'</div>'+
+      '</div>';
+  }});
+};
+APP.help=function(){
+  return makeWin({id:'help',title:'使用说明 · cosine 电脑',icon:'help',width:Math.min(880,innerWidth-20),height:Math.min(620,innerHeight-80),build:function(body){
+    var steps=[
+      ['1 进入全屏','第一次打开先点屏幕中间的「点击进入全屏」。网页要先全屏，才会自动锁成横屏；不全屏就只能是竖的。'],
+      ['2 退出全屏','点任务栏最右边的 ⛶ 按钮，或者按手机返回键；App 里右上角还有一个半透明的「✕ 退出」，长按屏幕能把它点亮。'],
+      ['3 桌面图标','双击开程序，单击选中。长按图标会弹出右键菜单：打开、属性、删除快捷方式。'],
+      ['4 窗口','拖标题栏移动；拖四边和四角缩放；右上角三个键是最小化、最大化、关闭。任务栏点图标可以来回切。'],
+      ['5 访问手机文件','此电脑 → 「选择文件」或「选择文件夹」，会弹出安卓自己的文件选择器，你选中的文件才会被读到（不选就一个都读不到，这是安卓的权限规矩）。选完在「图片 / 视频」里看数量，双击就能打开。'],
+      ['6 打开图片和视频','图片进查看器可缩放；视频进播放器，横屏全屏，能拖进度、调倍速。'],
+      ['7 导入 EXE','长按桌面或用此电脑的「导入 EXE」，选一个 exe → 安装向导会显示 C:\\Program Files\\名字、要不要建快捷方式、进度条。装完桌面多一个图标，开始菜单和应用列表里也有。'],
+      ['8 EXE 为什么打不开','安卓系统跑不了 Windows 程序，这是系统层面的硬限制。点开只会显示这个程序的登记信息（名字、大小、位置），可以卸载。要有真 Windows，请用电脑版 cosine。'],
+      ['9 设置和控制面板','设置里有系统、设备、网络、个性化、应用、账户、时间、游戏、轻松使用、隐私、更新。应用页能看已装的东西并卸载；控制面板里有显示、声音、程序、系统信息。'],
+      ['10 安全中心','210 条安全法规，按账号密码、隐私、网络、文件、设备、支付、权限、校园家庭、出行、应急十类分好，上面能搜关键词。'],
+      ['11 娱乐与生活','一页写清这台电脑能玩什么、生活里能干什么，照着点就行。'],
+      ['12 关于真假','桌面是网页做的 Windows 10 外观，不是真的 Windows；显卡温度、网速是演示数据；Edge 打不开禁止内嵌的真网站。其余文件查看、播放、画图、记事都是真的在你手机上跑。']
+    ];
+    body.innerHTML='<div style="padding:14px 16px;overflow:auto;height:100%;font-size:12.5px;line-height:1.6">'+
+      '<div style="font-size:16px;font-weight:800;margin-bottom:2px">cosine 电脑 1.0 · 使用说明</div>'+
+      '<div style="color:#5b6b7c;margin-bottom:12px">Windows 10 外观 · 安卓全屏横屏 · 单文件离线可用</div>'+
+      steps.map(function(x){return '<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #eef2f7"><div style="flex:none;min-width:118px;color:#2b78c2;font-weight:700">'+esc(x[0])+'</div><div style="color:#2c3e50">'+esc(x[1])+'</div></div>'}).join('')+
+      '<div style="margin-top:14px;padding:10px 12px;background:#fffbe8;border:1px solid #e8d9a8;color:#4a3b12">小结：能看能放能画能写，文件要你亲手选；EXE 只登记不运行；210 条法规随点随查。</div>'+
+      '</div>';
+  }});
+};
+
+APP.pc=function(){
+  return makeWin({id:'pc',title:'此电脑',icon:'pc',width:Math.min(880,innerWidth-24),height:Math.min(560,innerHeight-90),build:function(body,rec){
+    function render(){
+      var total=state.files.length,imgs=state.files.filter(function(f){return /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(f.name)}).length,
+        vids=state.files.filter(function(f){return /\.(mp4|webm|mkv|mov|m4v)$/i.test(f.name)}).length,
+        exes=state.files.filter(function(f){return /\.(exe|msi)$/i.test(f.name)}).length,
+        bytes=state.files.reduce(function(a,f){return a+f.size},0);
+      body.innerHTML='<div class="ribbon">'+
+        '<button class="rb" id="r1">'+(I.folder)+'选择文件</button>'+
+        '<button class="rb" id="r2">'+(I.folder)+'选择文件夹</button>'+
+        '<button class="rb" id="r3">'+(I.exe)+'导入 EXE</button>'+
+        '<div class="sp"></div><input type="text" id="q" placeholder="搜索" style="width:150px">'+
+        '</div>'+
+        '<div class="drives">'+
+        '<div class="drive">'+(I.pc)+'<div style="flex:1"><div style="font-size:12px">本地磁盘 (C:)</div><div class="bar"><i style="width:58%"></i></div><div class="sub">只读 · 已选 '+total+' 个文件 · '+fmt(bytes)+'</div></div></div>'+
+        '<div class="drive">'+(I.folder)+'<div style="flex:1"><div style="font-size:12px">桌面快捷方式 (D:)</div><div class="bar"><i style="width:12%"></i></div><div class="sub">'+S.installed.length+' 个已安装程序</div></div></div>'+
+        '<div class="drive">'+(I.img)+'<div style="flex:1"><div style="font-size:12px">图片</div><div class="sub">'+imgs+' 个</div></div></div>'+
+        '<div class="drive">'+(I.vid)+'<div style="flex:1"><div style="font-size:12px">视频</div><div class="sub">'+vids+' 个 · EXE '+exes+' 个</div></div></div>'+
+        '</div>'+
+        (total?'<table class="flist"><thead><tr><th style="width:46%">名称</th><th>类型</th><th style="text-align:right">大小</th></tr></thead><tbody>'+
+          state.files.map(function(f,i){return '<tr data-i="'+i+'"><td><div class="fname">'+(I[fileIcon(f.name)])+'<span>'+esc(f.name)+'</span></div></td><td class="sub">'+esc(f.type||'文件')+'</td><td style="text-align:right" class="sub">'+fmt(f.size)+'</td></tr>'}).join('')+
+          '</tbody></table>'
+          :'<div class="empty">还没有文件。<br>点上面「选择文件」「选择文件夹」或「导入 EXE」，<br>从手机里挑进来看看。<br><span style="color:#999">只读，不会改动手机里的原文件。</span></div>');
+      $('#r1',body).onclick=function(){openPick('file',rec)};
+      $('#r2',body).onclick=function(){openPick('dir',rec)};
+      $('#r3',body).onclick=importExe;
+      $('#q',body).oninput=function(e){var q=e.target.value.toLowerCase();$$('tbody tr',body).forEach(function(tr){var f=state.files[+tr.dataset.i];tr.style.display=f.name.toLowerCase().indexOf(q)>=0?'':'none'})};
+      $$('tbody tr',body).forEach(function(tr){tr.ondblclick=function(){openFile(state.files[+tr.dataset.i])}});
+    }
+    rec.refresh=render;render();
+  }});
+};
+APP.recycle=function(){
+  return makeWin({id:'recycle',title:'回收站',icon:'recycle',width:Math.min(640,innerWidth-24),height:Math.min(420,innerHeight-100),build:function(body){
+    body.innerHTML='<div class="empty">'+(I.recycle).replace('viewBox','style="width:64px;height:64px" viewBox')+'<div style="margin-top:12px">回收站是空的。</div><div style="color:#999">只读桌面：删除图标只从桌面移除，<br>不会删掉手机里的文件。</div></div>';
+  }});
+};
+APP.store=function(){
+  return makeWin({id:'store',title:'Microsoft Store',icon:'store',width:Math.min(760,innerWidth-24),height:Math.min(520,innerHeight-90),build:function(body){
+    body.innerHTML='<div style="padding:16px"><h3 style="margin:0 0 4px;font-size:18px">Microsoft Store</h3><div class="sub">这里只做外观；真正安装应用要去应用商店。</div>'+
+      '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px">'+
+      [['Windows 终端','tm'],['画图','paint'],['计算器','calc'],['记事本','txt'],['文件资源管理器','folder'],['照片','img'],['电影和电视','vid'],['设置','set']].map(function(a){
+        return '<div style="border:1px solid #e6e6e6;padding:12px;text-align:center"><div style="width:34px;height:34px;margin:0 auto 8px">'+(I[a[1]])+'</div><div style="font-size:12px">'+a[0]+'</div><div class="sub">已安装</div></div>'}).join('')+
+      '</div></div>';
+  }});
+};
+/* 设置（Win10） */
+var SETCATS=[
+  ['system','系统','显示、声音、通知、电源',I.pc],
+  ['devices','设备','蓝牙、打印机、鼠标',I.gpu],
+  ['network','网络和 Internet','WLAN、飞行模式、VPN',I.net],
+  ['personal','个性化','背景、锁屏、颜色、主题',I.panel],
+  ['apps','应用','卸载、默认应用、可选功能',I.store],
+  ['accounts','账户','你的账户、同步、其他人',I.person],
+  ['time','时间和语言','日期、时间、区域、语音',I.time],
+  ['game','游戏','游戏栏、截图、游戏模式',I.game],
+  ['ease','轻松使用','讲述人、放大镜、高对比度',I.person],
+  ['privacy','隐私','位置、相机、麦克风',I.lock],
+  ['update','更新和安全','Windows 更新、备份、恢复',I.update]
+];
+APP.settings=function(pane){
+  return makeWin({id:'settings',title:'设置',icon:'set',width:Math.min(860,innerWidth-20),height:Math.min(580,innerHeight-70),build:function(body){
+    var cur=pane||'home';
+    body.innerHTML='<div class="st"><div class="top"><div class="h1" id="sh">设置</div><div class="srch"><span style="width:12px;height:12px">'+I.net+'</span>查找设置</div></div><div class="cols"><div class="nav" id="snav"></div><div class="pane" id="spane"></div></div></div>';
+    var nav=$('#snav',body),paneEl=$('#spane',body);
+    function draw(){
+      nav.innerHTML='<button data-k="home" class="'+(cur==='home'?'on':'')+'">'+(I.set)+'主页</button>'+
+        SETCATS.map(function(c){return '<button data-k="'+c[0]+'" class="'+(cur===c[0]?'on':'')+'">'+c[3]+esc(c[1])+'</button>'}).join('');
+      $$('button',nav).forEach(function(b){b.onclick=function(){cur=b.dataset.k;draw()}});
+      var h='';
+      if(cur==='home'){
+        $('#sh',body).textContent='设置';
+        h='<div class="cats">'+SETCATS.map(function(c){
+          return '<button class="cat" data-go="'+c[0]+'"><div style="width:26px;height:26px">'+c[3]+'</div><b>'+esc(c[1])+'</b><small>'+esc(c[2])+'</small></button>'}).join('')+'</div>'+
+          '<div class="row" style="border:1px solid #eee;margin-top:16px"><div class="grow"><b>cosine 电脑 · Windows 10 外观</b><small>窗口、任务栏、开始菜单、设置、控制面板都是照着 Windows 10 做的；文件只看不改。</small></div></div>';
+      }else if(cur==='system'){
+        $('#sh',body).textContent='系统';
+        h='<h3 style="font-size:16px;margin:0 0 10px">显示</h3>'+
+          '<div class="row"><div class="grow"><b>桌面图标大小</b><small>'+S.size+' px</small></div><input type="range" min="56" max="110" value="'+S.size+'" id="ssize"></div>'+
+          '<div class="row"><div class="grow"><b>背景</b><small>Windows 10 默认「英雄」壁纸 / 深色 / 青色 / 纯蓝</small></div><select id="swall"><option value="w10">Windows 10 英雄</option><option value="dark">深色</option><option value="teal">青色</option><option value="plain">纯蓝</option></select></div>'+
+          '<div class="row"><div class="grow"><b>屏幕</b><small>'+screen.width+'×'+screen.height+' · 像素比 '+devicePixelRatio.toFixed(2)+'</small></div></div>'+
+          '<div class="row"><div class="grow"><b>关于这台设备</b><small>'+esc(navigator.userAgent)+'</small></div></div>';
+      }else if(cur==='personal'){
+        $('#sh',body).textContent='个性化';
+        h='<h3 style="font-size:16px;margin:0 0 10px">背景</h3>'+
+          '<div class="row"><div class="grow"><b>背景</b><small>现在是 '+S.wall+'</small></div><select id="pwall"><option value="w10">Windows 10 英雄</option><option value="dark">深色</option><option value="teal">青色</option><option value="plain">纯蓝</option></select></div>'+
+          '<h3 style="font-size:16px;margin:16px 0 10px">颜色</h3>'+
+          '<div class="row"><div class="grow"><b>强调色</b><small>'+'#0078d4'+'</small></div><div style="width:40px;height:22px;background:#0078d4"></div></div>'+
+          '<h3 style="font-size:16px;margin:16px 0 10px">主题</h3>'+
+          '<div class="row"><div class="grow"><b>窗口动画</b><small>打开/关闭时的缩放</small></div><button class="sw '+(S.anim?'on':'')+'" id="panim"></button></div>';
+      }else if(cur==='apps'){
+        $('#sh',body).textContent='应用';
+        h='<h3 style="font-size:16px;margin:0 0 6px">应用和功能</h3><div class="sub" style="margin-bottom:10px">下面是你导入并安装的程序，以及系统自带程序。</div>';
+        S.installed.forEach(function(a,i){
+          h+='<div class="row"><div style="width:22px;height:22px">'+I.exe+'</div><div class="grow"><b>'+esc(a.name)+'</b><small>'+fmt(a.size)+' · 安装在 C:\\Program Files\\'+esc(a.dir)+'</small></div>'+
+             '<button class="btn" data-run="'+i+'">打开</button><button class="btn" data-un="'+i+'">卸载</button></div>';
+        });
+        h+='<div class="sub" style="margin:14px 0 8px">系统自带</div>'+
+          ['Microsoft Edge','此电脑','设置','控制面板','记事本','计算器','画图','任务管理器'].map(function(n){
+            return '<div class="row"><div class="grow"><b>'+n+'</b><small>系统应用 · 无法卸载</small></div></div>'}).join('')+
+          '<button class="btn pri" id="sadd" style="margin-top:10px">导入 EXE 程序</button>';
+      }else if(cur==='accounts'){
+        $('#sh',body).textContent='账户';
+        h='<div class="row"><div class="who" style="width:44px;height:44px;border-radius:50%;background:#7fb6dd;display:grid;place-items:center;color:#fff">谢</div><div class="grow"><b>谢勇</b><small>本地账户 · 不需要联网登录</small></div></div>'+
+          '<div class="row"><div class="grow"><b>登录选项</b><small>这个桌面没有密码，打开就能用</small></div></div>';
+      }else if(cur==='time'){
+        $('#sh',body).textContent='时间和语言';
+        h='<div class="row"><div class="grow"><b>现在时间</b><small>'+new Date().toLocaleString('zh-CN')+'</small></div></div>'+
+          '<div class="row"><div class="grow"><b>时区</b><small>'+(Intl.DateTimeFormat().resolvedOptions().timeZone||'本机')+'</small></div></div>';
+      }else if(cur==='update'){
+        $('#sh',body).textContent='更新和安全';
+        h='<div class="row"><div class="grow"><b>Windows 更新</b><small>这是网页桌面，没有真正的系统更新。</small></div><button class="btn" id="sup">检查更新</button></div>'+
+          '<div class="row"><div class="grow"><b>恢复</b><small>重装系统会清空这里的设置（仅演示）</small></div><button class="btn" id="sreset">重置桌面</button></div>';
+      }else if(cur==='network'){
+        $('#sh',body).textContent='网络和 Internet';
+        h='<div class="row"><div class="grow"><b>WLAN</b><small>浏览器读不到真实 WiFi 名称；页面是本地文件，断网也能用。</small></div></div>';
+      }else if(cur==='devices'){
+        $('#sh',body).textContent='设备';
+        h='<div class="row"><div class="grow"><b>蓝牙和其他设备</b><small>网页没有蓝牙管理权限，这里只做外观。</small></div></div>';
+      }else if(cur==='game'){
+        $('#sh',body).textContent='游戏';
+        h='<div class="row"><div class="grow"><b>游戏栏</b><small>没有游戏，关掉也行</small></div></div>';
+      }else if(cur==='ease'){
+        $('#sh',body).textContent='轻松使用';
+        h='<div class="row"><div class="grow"><b>放大镜</b><small>可以用手机系统的放大手势</small></div></div>';
+      }else if(cur==='privacy'){
+        $('#sh',body).textContent='隐私';
+        h='<div class="row"><div class="grow"><b>文件与文件夹</b><small>只读取你主动选中的文件，不扫描其他目录。</small></div></div>'+
+          '<div class="row"><div class="grow"><b>数据</b><small>设置存在这台手机本地，不上传。</small></div></div>';
+      }else if(cur==='update2'){h='';}
+      paneEl.innerHTML=h;
+      var b;
+      if(b=$('#ssize',paneEl))b.oninput=function(e){S.size=+e.target.value;document.documentElement.style.setProperty('--ico',S.size+'px');save()};
+      if(b=$('#swall',paneEl)){b.value=S.wall;b.onchange=function(e){S.wall=e.target.value;paintWall();save()}}
+      if(b=$('#pwall',paneEl)){b.value=S.wall;b.onchange=function(e){S.wall=e.target.value;paintWall();save()}}
+      if(b=$('#panim',paneEl))b.onclick=function(){S.anim=!S.anim;document.body.classList.toggle('noanim',!S.anim);save();draw()};
+      if(b=$('#sadd',paneEl))b.onclick=importExe;
+      if(b=$('#sreset',paneEl))b.onclick=function(){S={wall:'w10',size:78,anim:true,installed:[]};save();location.reload()};
+      if(b=$('#sup',paneEl))b.onclick=function(){toast('已检查','当前是最新版本（网页桌面）')};
+      $$('[data-go]',paneEl).forEach(function(x){x.onclick=function(){cur=x.dataset.go;draw()}});
+      $$('[data-run]',paneEl).forEach(function(x){x.onclick=function(){openInstalled(S.installed[+x.dataset.run])}});
+      $$('[data-un]',paneEl).forEach(function(x){x.onclick=function(){
+        var i=+x.dataset.un;var a=S.installed.splice(i,1)[0];save();renderIcons();renderPins();draw();toast('已卸载',a? a.name+' 已从应用列表移除':'')
+      }});
+    }
+    draw();
+  }});
+};
+/* 控制面板 */
+APP.panel=function(){
+  return makeWin({id:'panel',title:'控制面板',icon:'panel',width:Math.min(800,innerWidth-20),height:Math.min(560,innerHeight-80),build:function(body){
+    body.innerHTML='<div class="cp"><div class="nav" id="cn"></div><div class="pane" id="cpp"></div></div>';
+    var nav=$('#cn',body),p=$('#cpp',body),cur='home';
+    var tabs=[['home','控制面板主页'],['display','显示'],['personal','个性化'],['sound','声音'],['program','程序和功能'],['system','系统'],['info','系统信息']];
+    function draw(){
+      nav.innerHTML=tabs.map(function(t){return '<button data-k="'+t[0]+'" class="'+(cur===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('');
+      $$('button',nav).forEach(function(b){b.onclick=function(){cur=b.dataset.k;draw()}});
+      var h='';
+      if(cur==='home'){
+        h='<h3 style="font-size:15px;margin:0 0 12px">调整计算机的设置</h3><div class="icons">'+
+          '<button data-go="display">'+(I.pc)+'显示</button>'+
+          '<button data-go="personal">'+(I.panel)+'个性化</button>'+
+          '<button data-go="sound">'+(I.sound)+'声音</button>'+
+          '<button data-go="program">'+(I.exe)+'程序和功能</button>'+
+          '<button data-go="system">'+(I.tm)+'系统</button>'+
+          '<button data-go="info">'+(I.set)+'系统信息</button></div>'+
+          '<div class="sub" style="margin-top:16px">这是按 Windows 10 控制面板做的网页版，能点的都会真的改界面。</div>';
+      }else if(cur==='display'){
+        h='<h3 style="font-size:15px;margin:0 0 10px">显示</h3><div class="row"><div class="grow"><b>桌面图标大小</b><small>'+S.size+' px</small></div><input type="range" min="56" max="110" value="'+S.size+'" id="csize"></div>'+
+          '<div class="row"><div class="grow"><b>屏幕分辨率</b><small>'+screen.width+'×'+screen.height+' · DPR '+devicePixelRatio.toFixed(2)+'</small></div></div>';
+      }else if(cur==='personal'){
+        h='<h3 style="font-size:15px;margin:0 0 10px">个性化</h3><div class="row"><div class="grow"><b>背景</b><small>Windows 10 英雄壁纸</small></div><select id="cwall"><option value="w10">Windows 10 英雄</option><option value="dark">深色</option><option value="teal">青色</option><option value="plain">纯蓝</option></select></div>'+
+          '<div class="row"><div class="grow"><b>窗口动画</b><small>打开/关闭</small></div><button class="sw '+(S.anim?'on':'')+'" id="canim"></button></div>';
+      }else if(cur==='sound'){
+        h='<h3 style="font-size:15px;margin:0 0 10px">声音</h3><div class="row"><div class="grow"><b>系统提示音</b><small>网页要你先动一下才能出声</small></div><button class="btn" id="cbeep">测试</button></div>';
+      }else if(cur==='program'){
+        h='<h3 style="font-size:15px;margin:0 0 10px">程序和功能</h3>'+
+          (S.installed.length?S.installed.map(function(a,i){return '<div class="row"><div style="width:20px;height:20px">'+I.exe+'</div><div class="grow"><b>'+esc(a.name)+'</b><small>'+fmt(a.size)+' · 已登记安装</small></div><button class="btn" data-run="'+i+'">打开</button><button class="btn" data-un="'+i+'">卸载</button></div>'}).join('')
+            :'<div class="sub" style="padding:8px 0">还没有安装程序。右键桌面 →「导入 EXE 程序」。</div>')+
+          '<button class="btn pri" id="cadd" style="margin-top:10px">导入 EXE 程序</button>';
+      }else if(cur==='system'){
+        h='<h3 style="font-size:15px;margin:0 0 10px">系统</h3><div class="row"><div class="grow"><b>设备名</b><small>COSINE-PC</small></div></div><div class="row"><div class="grow"><b>处理器</b><small>'+(navigator.hardwareConcurrency||'—')+' 核</small></div></div>'+
+          '<div class="row"><div class="grow"><b>已安装内存</b><small>'+(navigator.deviceMemory||'—')+' GB（粗略）</small></div></div>';
+      }else{
+        h='<h3 style="font-size:15px;margin:0 0 10px">系统信息</h3><div class="row"><div class="grow"><b>图形</b><small>'+esc(glInfo().renderer||'取不到')+'</small></div></div>'+
+          '<div class="row"><div class="grow"><b>浏览器</b><small>'+esc(navigator.userAgent)+'</small></div></div>';
+      }
+      p.innerHTML=h;
+      var b;
+      if(b=$('#csize',p))b.oninput=function(e){S.size=+e.target.value;document.documentElement.style.setProperty('--ico',S.size+'px');save()};
+      if(b=$('#cwall',p)){b.value=S.wall;b.onchange=function(e){S.wall=e.target.value;paintWall();save()}}
+      if(b=$('#canim',p))b.onclick=function(){S.anim=!S.anim;document.body.classList.toggle('noanim',!S.anim);save();draw()};
+      if(b=$('#cbeep',p))b.onclick=beep;
+      if(b=$('#cadd',p))b.onclick=importExe;
+      $$('[data-go]',p).forEach(function(x){x.onclick=function(){cur=x.dataset.go;draw()}});
+      $$('[data-run]',p).forEach(function(x){x.onclick=function(){openInstalled(S.installed[+x.dataset.run])}});
+      $$('[data-un]',p).forEach(function(x){x.onclick=function(){S.installed.splice(+x.dataset.un,1);save();renderIcons();draw();toast('已卸载','')}});
+    }
+    draw();
+  }});
+};
+/* 任务管理器 */
+APP.taskmgr=function(){
+  return makeWin({id:'taskmgr',title:'任务管理器',icon:'tm',width:Math.min(720,innerWidth-20),height:Math.min(520,innerHeight-80),build:function(body){
+    function draw(){
+      var ws=Object.keys(state.wins).filter(function(k){return state.wins[k].el.isConnected});
+      var mem=(performance&&performance.memory)?(performance.memory.usedJSHeapSize/1048576).toFixed(1):'—';
+      body.innerHTML='<div class="tm"><div class="hd"><b>进程</b><span class="sub">'+ws.length+' 个窗口</span><div style="flex:1"></div><span class="sub">JS 堆 '+mem+' MB · '+((navigator.hardwareConcurrency)||'—')+' 核</span></div>'+
+        (ws.length?ws.map(function(k){var r=state.wins[k];return '<div class="proc">'+(I[r.icon]||I.txt)+'<span class="n">'+esc(r.title)+'</span><span class="m">'+(r.min?'已挂起':'运行中')+'</span><button class="btn" data-end="'+k+'" style="min-width:auto;padding:2px 8px">结束任务</button></div>'}).join('')
+          :'<div class="empty">没有打开的窗口</div>')+
+        '<div class="sub" style="padding:10px 12px">结束任务 = 关闭那个窗口，不影响别的程序，也不删文件。</div></div>';
+      $$('[data-end]',body).forEach(function(b){b.onclick=function(){closeWin(state.wins[b.dataset.end]);setTimeout(draw,150)}});
+    }
+    draw();
+  }});
+};
+/* 显卡 */
+function glInfo(){
+  try{
+    var c=document.createElement('canvas'),g=c.getContext('webgl')||c.getContext('experimental-webgl');
+    if(!g)return {};
+    var e=g.getExtension('WEBGL_debug_renderer_info');
+    return {renderer:e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER),vendor:e?g.getParameter(e.UNMASKED_VENDOR_WEBGL):g.getParameter(g.VENDOR)};
+  }catch(e){return{}}
+}
+APP.gpu=function(){
+  return makeWin({id:'gpu',title:'NVIDIA RTX 5090 控制面板（真机数据）',icon:'gpu',width:Math.min(820,innerWidth-20),height:Math.min(420,innerHeight-80),build:function(body){
+    var g=glInfo();
+    body.innerHTML='<div class="gpu"><div class="card"><div class="big">RTX 5090 <span style="font-size:11px;color:#777;font-weight:400">· 外观皮肤</span></div>'+
+      '<div class="sub" style="margin:6px 0 10px">下面是这台手机的真实数据；安卓里没有 5090，名字只是外壳。</div>'+
+      '<div class="kv"><span>渲染器</span><b>'+esc(g.renderer||'取不到')+'</b></div><div class="kv"><span>厂商</span><b>'+esc(g.vendor||'—')+'</b></div>'+
+      '<div class="kv"><span>屏幕</span><b>'+screen.width+'×'+screen.height+' @'+devicePixelRatio.toFixed(2)+'x</b></div>'+
+      '<div class="kv"><span>逻辑处理器</span><b>'+(navigator.hardwareConcurrency||'—')+' 核</b></div>'+
+      '<div class="kv"><span>设备内存</span><b>'+(navigator.deviceMemory||'—')+' GB</b></div>'+
+      '<div class="kv"><span>存储配额</span><b id="q">读取中…</b></div><div class="kv"><span>电池</span><b id="bat">—</b></div></div>'+
+      '<div class="card"><div style="font-size:12px;font-weight:600">GPU 占用（模拟）</div><div class="sub">网页读不到真实占用，这条是动画，不当真。</div>'+
+      '<div class="kv"><span>GPU</span><b id="gl">22%</b></div><div id="gauge"><i style="width:22%"></i></div>'+
+      '<div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><button class="btn" id="gr">刷新</button><button class="btn" id="gc">复制信息</button></div>'+
+      '<div class="sub" style="margin-top:10px">真显卡在电脑的 NVIDIA 控制面板里；手机上这就是「硬件信息 + 外观」。</div></div></div>';
+    function refresh(){
+      if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(function(e){var q=$('#q',body);if(q)q.textContent=fmt(e.usage||0)+' / '+fmt(e.quota||0)}).catch(function(){});
+      if(navigator.getBattery)navigator.getBattery().then(function(b){var x=$('#bat',body);if(x)x.textContent=Math.round(b.level*100)+'%'+(b.charging?' 充电中':'')}).catch(function(){});
+    }
+    refresh();
+    $('#gr',body).onclick=function(){toast('已刷新','硬件信息重新读取')};
+    $('#gc',body).onclick=function(){try{navigator.clipboard.writeText(JSON.stringify({r:g.renderer,scr:screen.width+'x'+screen.height,cores:navigator.hardwareConcurrency}));toast('已复制','')}catch(e){toast('复制失败','浏览器不给剪贴板')}};
+  }});
+};
+/* 安装向导 */
+APP.setup=function(pane,file){
+  if(!file)return toast('没有选择文件','请先导入 exe');
+  return makeWin({id:'setup',title:'安装 - '+file.name,icon:'exe',width:Math.min(560,innerWidth-24),height:Math.min(420,innerHeight-80),build:function(body,rec){
+    var dir=(file.name.replace(/\.(exe|msi)$/i,'')||'Program').replace(/[\\/:*?"<>|]/g,'');
+    body.innerHTML='<div class="setup">'+
+      '<div class="hd"><div style="width:38px;height:38px">'+I.exe+'</div><div><div style="font-size:13px;font-weight:600">'+esc(file.name)+'</div><div class="sub">Windows 安装程序 · '+fmt(file.size)+'</div></div></div>'+
+      '<div id="sc" style="flex:1">'+
+        '<div class="sub" style="line-height:1.9">安装位置：<b style="color:#111">C:\\Program Files\\'+esc(dir)+'</b><br>快捷方式：桌面 ✓　开始菜单 ✓<br><br>'+
+        '<span style="color:#a33">注意：这台手机跑不了 Windows 程序。安装只是把它登记进「应用列表」和桌面，双击打开会显示真实说明，不会真的执行 exe。</span></div>'+
+      '</div>'+
+      '<div class="bar" id="sbar" style="display:none"><i id="sfill"></i></div>'+
+      '<div class="ft"><button class="btn" id="scancel">取消</button><button class="btn pri" id="snext">安装</button></div></div>';
+    $('#scancel',body).onclick=function(){closeWin(rec)};
+    $('#snext',body).onclick=function(){
+      var bar=$('#sbar',body),fill=$('#sfill',body);
+      bar.style.display='block';$('#snext',body).disabled=true;$('#snext',body).textContent='正在安装…';
+      var v=0;
+      var t=setInterval(function(){
+        v+=12+Math.random()*10;if(v>100)v=100;
+        fill.style.width=v+'%';
+        if(v>=100){
+          clearInterval(t);
+          var app={name:file.name,size:file.size,dir:dir,fname:file.name};
+          S.installed.push(app);save();
+          DESKTOP.push({id:'inst'+Date.now(),name:app.name,icon:'exe',installed:app});
+          $('#sc',body).innerHTML='<div style="line-height:2"><b style="font-size:13px">安装完成</b><br><span class="sub">已登记到桌面和「设置 → 应用」。<br>点「打开」会告诉你它能不能在这台手机上跑。</span></div>';
+          $('#snext',body).disabled=false;$('#snext',body).textContent='打开';
+          $('#snext',body).onclick=function(){closeWin(rec);openInstalled(app)};
+          renderIcons();renderPins();buildStart();
+          if(state.wins.settings){/*刷新设置窗口下次打开*/}
+          toast('安装完成','已添加到应用列表（仅登记，不能真正运行）');
+        }
+      },140);
+    };
+  }});
+};
+APP.installed=function(pane,app){
+  return makeWin({id:'installed',title:app.name,icon:'exe',width:Math.min(560,innerWidth-24),height:Math.min(400,innerHeight-80),build:function(body){
+    body.innerHTML='<div style="padding:18px">'+
+      '<div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:44px">'+I.exe+'</div><div><div style="font-size:14px;font-weight:600">'+esc(app.name)+'</div><div class="sub">'+fmt(app.size)+' · 安装在 C:\\Program Files\\'+esc(app.dir)+'</div></div></div>'+
+      '<div class="row" style="margin-top:16px;border:1px solid #eee"><div class="grow"><b>能在这台手机上运行吗？</b><small>不能。Windows 程序要 Windows 内核和 x86 指令，安卓和浏览器都给不了。这是硬限制。</small></div></div>'+
+      '<div class="row" style="border:1px solid #eee"><div class="grow"><b>它现在能做什么</b><small>已登记在桌面和应用列表；可以看名字、大小、安装位置；复制到电脑就能真装真跑。</small></div></div>'+
+      '<div style="display:flex;gap:8px;margin-top:16px"><button class="btn" id="ok">知道了</button><button class="btn" id="un">卸载</button></div></div>';
+    $('#ok',body).onclick=function(){closeWin(state.wins.installed)};
+    $('#un',body).onclick=function(){
+      S.installed=S.installed.filter(function(x){return x.name!==app.name});save();renderIcons();
+      closeWin(state.wins.installed);toast('已卸载',app.name+' 已从列表移除');
+      if(state.wins.settings){closeWin(state.wins.settings)}
+    };
+  }});
+};
+/* Edge */
+APP.edge=function(){
+  return makeWin({id:'edge',title:'Microsoft Edge',icon:'edge',width:Math.min(900,innerWidth-16),height:Math.min(580,innerHeight-60),build:function(body){
+    body.innerHTML='<div style="display:flex;flex-direction:column;height:100%;background:#fff">'+
+      '<div style="display:flex;gap:2px;padding:6px 6px 0;background:#f3f3f3;border-bottom:1px solid #ddd"><div style="background:#fff;padding:5px 12px;font-size:11px;border:1px solid #ddd;border-bottom:0">新标签页 ×</div><div style="padding:5px 12px;font-size:11px;color:#666">+</div></div>'+
+      '<div style="display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid #e6e6e6;background:#fafafa">'+
+      '<button class="btn" style="min-width:auto;padding:3px 8px" id="eb">←</button>'+
+      '<input type="text" id="ea" value="cosine://newtab" style="flex:1;border-radius:12px;padding:5px 12px">'+
+      '<button class="btn" style="min-width:auto;padding:3px 10px" id="eg">前往</button></div>'+
+      '<div id="ep" style="flex:1;overflow:auto"></div></div>';
+    var page=$('#ep',body),addr=$('#ea',body);
+    function home(){
+      page.innerHTML='<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:16px;background:#fbfbfb">'+
+        '<div style="font-size:18px;font-weight:600">新标签页</div>'+
+        '<div style="display:grid;grid-template-columns:repeat(4,84px);gap:12px">'+
+        [['此电脑','pc','cosine://pc'],['我的文件','folder','cosine://files'],['设置','set','cosine://settings'],['必应','edge2','https://www.bing.com']].map(function(a){
+          return '<button data-u="'+a[2]+'" style="border:1px solid #eee;background:#fff;padding:12px 6px;font-size:11px"><div style="width:28px;height:28px;margin:0 auto 6px">'+I[a[1]]+'</div>'+a[0]+'</button>'}).join('')+
+        '</div><div class="sub" style="max-width:520px;text-align:center">能开本地页；真网站要联网，很多网站不许被别的页面套着显示，打不开我会说原因。</div></div>';
+      $$('[data-u]',page).forEach(function(t){t.onclick=function(){go(t.dataset.u)}});
+    }
+    function go(u){
+      u=(u||'').trim();addr.value=u;
+      if(!u)return home();
+      if(u.indexOf('cosine://')===0){
+        var k=u.slice(9);
+        if(k==='pc'){page.innerHTML='<div style="padding:20px"><h3 style="margin:0 0 8px">此电脑</h3><div class="sub">文件用桌面上的「此电脑」打开，双击就能看。</div><button class="btn pri" id="gp" style="margin-top:12px">打开此电脑</button></div>';$('#gp',page).onclick=function(){openApp('pc')}}
+        else if(k==='files'){page.innerHTML='<div style="padding:20px"><h3 style="margin:0 0 8px">我的文件</h3><div class="sub">已选 '+state.files.length+' 个文件。</div></div>'}
+        else {openApp('settings')}
+        return;
+      }
+      if(!/^https?:\/\//i.test(u))u='https://'+u;
+      page.innerHTML='<div class="empty">正在打开 '+esc(u)+' …<div class="sub">3 秒后还停在这里，就是没网或被网站禁止嵌套。</div></div>';
+      var f=document.createElement('iframe');f.style.cssText='width:100%;height:100%;border:0;background:#fff';f.src=u;
+      page.innerHTML='';page.appendChild(f);
+      var ok=false;f.onload=function(){ok=true};
+      setTimeout(function(){if(!ok)page.innerHTML='<div class="empty">打不开 '+esc(u)+'<div class="sub">原因：没联网，或网站不许被嵌套（X-Frame-Options）。</div></div>'},3500);
+    }
+    $('#eg',body).onclick=function(){go(addr.value)};
+    addr.onkeydown=function(e){if(e.key==='Enter')go(addr.value)};
+    $('#eb',body).onclick=function(){home()};
+    home();
+  }});
+};
+/* 记事本 */
+APP.notepad=function(pane,file){
+  return makeWin({id:'notepad',title:'记事本 - '+(file?file.name:'无标题'),icon:'txt',width:Math.min(640,innerWidth-20),height:Math.min(480,innerHeight-80),build:function(body){
+    body.innerHTML='<div class="np"><div class="mn"><span>文件</span><span>编辑</span><span>格式</span><span>查看</span><span>帮助</span></div>'+
+      '<textarea placeholder="在这里写点东西…"></textarea><div style="display:flex;gap:8px;align-items:center;padding:6px 10px;border-top:1px solid #eee;background:#fafafa;font-size:11px;color:#666"><span id="nst">0 字</span><div style="flex:1"></div><button class="btn" id="nsv" style="min-width:auto;padding:3px 10px">另存为 txt</button></div></div>';
+    var ta=$('textarea',body);
+    if(file&&file.name){var r=new FileReader();r.onload=function(){ta.value=String(r.result).slice(0,300000);up()};r.readAsText(file)}
+    function up(){$('#nst',body).textContent=ta.value.length+' 字'}
+    ta.oninput=up;
+    $('#nsv',body).onclick=function(){
+      var b=new Blob([ta.value],{type:'text/plain;charset=utf-8'});var a=document.createElement('a');
+      a.href=URL.createObjectURL(b);a.download=(file?file.name.replace(/\.[^.]+$/,''):'无标题')+'.txt';a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href)},3000);toast('已保存','浏览器会下载到「下载」文件夹');
+    };
+  }});
+};
+/* 查看器 */
+APP.viewer=function(pane,file){
+  return makeWin({id:'viewer',title:'照片 - '+file.name,icon:'img',width:Math.min(780,innerWidth-20),height:Math.min(560,innerHeight-70),build:function(body){
+    body.style.cssText='background:#1c1c1c;display:grid;place-items:center';
+    var img=el('img');img.style.cssText='max-width:100%;max-height:100%';img.src=URL.createObjectURL(file);body.appendChild(img);
+  }});
+};
+APP.player=function(pane,file){
+  return makeWin({id:'player',title:'电影和电视 - '+file.name,icon:'vid',width:Math.min(780,innerWidth-20),height:Math.min(520,innerHeight-80),build:function(body){
+    body.style.cssText='background:#111;display:grid;place-items:center';
+    var isV=/\.(mp4|webm|mkv|mov|m4v|3gp)$/i.test(file.name);
+    var m=document.createElement(isV?'video':'audio');m.src=URL.createObjectURL(file);m.controls=true;m.autoplay=true;
+    m.style.cssText='max-width:100%;max-height:100%';if(!isV)m.style.width='90%';body.appendChild(m);
+  }});
+};
+APP.props=function(pane,it){
+  var f=it&&it.file;
+  return makeWin({id:'props',title:'属性 - '+((it&&it.name)||''),icon:'txt',width:Math.min(520,innerWidth-24),height:Math.min(380,innerHeight-80),build:function(body){
+    body.innerHTML='<div style="padding:16px"><div style="font-size:13px;font-weight:600;margin-bottom:10px">'+esc((it&&it.name)||'')+'</div>'+
+      '<div class="kv" style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f1f1;font-size:12px"><span style="color:#666">类型</span><b>'+esc(f?(f.type||'文件'):'桌面项目')+'</b></div>'+
+      '<div class="kv" style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f1f1;font-size:12px"><span style="color:#666">大小</span><b>'+(f?fmt(f.size):'—')+'</b></div>'+
+      '<div class="kv" style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f1f1;font-size:12px"><span style="color:#666">修改时间</span><b>'+(f?new Date(f.lastModified).toLocaleString('zh-CN'):'—')+'</b></div>'+
+      '<div class="sub" style="margin-top:12px">只读：不会改手机里的原文件。</div></div>';
+  }});
+};
+/* 计算器 / 画图 */
+APP.calc=function(){
+  return makeWin({id:'calc',title:'计算器',icon:'calc',width:Math.min(360,innerWidth-24),height:Math.min(500,innerHeight-80),build:function(body){
+    body.innerHTML='<div class="calc"><div class="o">0</div><div class="k">'+
+      ['C','±','%','÷','7','8','9','×','4','5','6','-','1','2','3','+','0','.','⌫','='].map(function(k){return '<button data-k="'+k+'" class="'+(k==='='?'eq':'')+'">'+k+'</button>'}).join('')+'</div></div>';
+    var out=$('.o',body),cur='0',acc=null,op=null,fresh=true;
+    function show(){$('.o',body).textContent=cur}
+    $$('button',body).forEach(function(b){b.onclick=function(){
+      var k=b.dataset.k;
+      if(k==='C'){cur='0';acc=null;op=null;fresh=true}
+      else if(k==='⌫')cur=cur.length>1?cur.slice(0,-1):'0';
+      else if(k==='±')cur=cur.charAt(0)==='-'?cur.slice(1):'-'+cur;
+      else if(k==='%')cur=String(parseFloat(cur)/100);
+      else if('+-×÷'.indexOf(k)>=0&&k){
+        if(op&&!fresh)cur=String(doCalc(parseFloat(acc),parseFloat(cur),op));
+        acc=cur;op=k;fresh=true;
+      }else if(k==='='){if(op){cur=String(doCalc(parseFloat(acc),parseFloat(cur),op));op=null;fresh=true}}
+      else{
+        if(fresh&&/\d/.test(k)){cur=k==='.'?'0.':k;fresh=false}
+        else if(!(k==='.'&&cur.indexOf('.')>=0))cur=cur==='0'&&k!=='.'?k:cur+k;
+      }
+      show();
+    }});
+    function doCalc(a,b,o){if(o==='+')return a+b;if(o==='-')return a-b;if(o==='×')return a*b;if(o==='÷')return b===0?0:a/b;return b}
+  }});
+};
+APP.paint=function(){
+  return makeWin({id:'paint',title:'画图',icon:'paint',width:Math.min(740,innerWidth-20),height:Math.min(520,innerHeight-70),build:function(body){
+    body.innerHTML='<div style="display:flex;flex-direction:column;height:100%">'+
+      '<div style="display:flex;gap:8px;align-items:center;padding:6px 8px;background:#f5f5f5;border-bottom:1px solid #e1e1e1;flex-wrap:wrap">'+
+      '<input type="color" id="color" value="#0078d4" style="width:32px;height:24px;border:1px solid #bbb;background:none">'+
+      '<input type="range" id="size" min="1" max="40" value="4" style="width:100px">'+
+      '<button class="btn" id="erase" style="min-width:auto;padding:3px 10px">橡皮</button>'+
+      '<button class="btn" id="clear" style="min-width:auto;padding:3px 10px">清空</button>'+
+      '<button class="btn pri" id="save" style="min-width:auto;padding:3px 10px">保存 PNG</button></div>'+
+      '<canvas id="cv" style="flex:1;width:100%;background:#fff;touch-action:none"></canvas></div>';
+    var cv=$('#cv',body),ctx=cv.getContext('2d'),drawing=false,erase=false;
+    function fit(){var r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));ctx.setTransform(d,0,0,d,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,r.width,r.height);ctx.lineCap='round';ctx.lineJoin='round'}
+    setTimeout(fit,60);
+    function pos(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+    function style(){var s=+$('#size',body).value;ctx.strokeStyle=erase?'#fff':$('#color',body).value;ctx.lineWidth=erase?Math.max(8,s*2):s}
+    cv.addEventListener('pointerdown',function(e){drawing=true;cv.setPointerCapture(e.pointerId);style();var p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+.1,p.y);ctx.stroke()});
+    cv.addEventListener('pointermove',function(e){if(!drawing)return;var p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke()});
+    cv.addEventListener('pointerup',function(){drawing=false});
+    $('#erase',body).onclick=function(){erase=!erase;this.classList.toggle('pri',erase);style()};
+    $('#clear',body).onclick=function(){var r=cv.getBoundingClientRect();ctx.fillStyle='#fff';ctx.fillRect(0,0,r.width,r.height)};
+    $('#save',body).onclick=function(){var a=document.createElement('a');a.download='画图-'+Date.now()+'.png';a.href=cv.toDataURL('image/png');a.click();toast('已保存','图片会下载到「下载」文件夹')};
+  }});
+};
+/* ---------- 开始菜单 ---------- */
+var RAILAPPS=[['文档','folder'],['图片','img']];
+function buildStart(){
+  var al=$('#alist');
+  var apps=[['Microsoft Edge','edge'],['此电脑','pc'],['回收站','recycle'],['Microsoft Store','store'],['设置','set'],['控制面板','panel'],['记事本','txt'],['计算器','calc'],['画图','paint'],['任务管理器','tm'],['RTX 5090 控制面板','gpu']];
+  var h=apps.map(function(a){
+    var r=" ";return '<div class="a" data-id="'+a[1]+'">'+I[a[1]]+'<span>'+a[0]+'</span></div>'}).join('');
+  if(S.installed.length){
+    h+='<div style="font-size:11px;color:#8f8f8f;padding:8px 8px 2px">已安装的程序</div>';
+    S.installed.forEach(function(a,i){h+='<div class="a" data-inst="'+i+'">'+I.exe+'<span>'+esc(a.name)+'</span></div>'});
+  }
+  al.innerHTML=h;
+  $$('.a',al).forEach(function(x){
+    x.onclick=function(){
+      toggleStart(false);
+      if(x.dataset.inst!=null)return openInstalled(S.installed[+x.dataset.inst]);
+      var id=x.dataset.id;var it=DESKTOP.filter(function(a){return a.id===id})[0];if(it)openItem(it);else openApp(id);
+    };
+  });
+  var tiles=[['Microsoft Edge','edge','#0a84d8'],['此电脑','pc','#2b78c2'],['设置','set','#3b87c9'],['回收站','recycle','#5b7387'],['控制面板','panel','#2c7bc0'],['记事本','txt','#4a90d9'],['计算器','calc','#31404f'],['画图','paint','#4a9fe0'],['任务管理器','tm','#2b78c2'],['RTX 5090','gpu','#23282e'],['Microsoft Store','store','#2b78c2'],['照片','img','#2f6f8f'],['电影和电视','vid','#333a42']];
+  $('#tiles').innerHTML=tiles.map(function(t,i){return '<button class="tile'+(i===0?' wide':'')+'" data-id="'+t[1]+'" style="background:'+t[2]+'"><div style="width:28px;height:28px">'+I[t[1]]+'</div><span>'+t[0]+'</span></button>'}).join('');
+  $$('.tile',$('#tiles')).forEach(function(x){x.onclick=function(){toggleStart(false);var id=x.dataset.id;var it=DESKTOP.filter(function(a){return a.id===id})[0];if(it)openItem(it);else openApp(id)}});
+}
+function toggleStart(force){
+  var s=$('#start');
+  var on=force==null?!s.classList.contains('show'):force;
+  s.classList.toggle('show',on);
+  $('#bStart').classList.toggle('win',on);
+}
+/* ---------- 交互 ---------- */
+function beep(){
+  try{var ac=new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();
+    o.type='sine';o.frequency.value=800;g.gain.value=.06;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.15);
+    setTimeout(function(){ac.close()},400)}catch(e){toast('没法出声','要先用手指点一下页面')}
+}
+function reboot(){
+  var o=$('#off');o.style.display='flex';$('#offTxt').textContent='正在重新启动…';
+  setTimeout(function(){location.reload()},1500);
+}
+function shutdown(){
+  var o=$('#off');o.style.display='flex';$('#offTxt').textContent='正在关机…（点一下再开机）';
+  o.onclick=function(){o.style.display='none'};
+}
+function toast(t,m,ms){
+  var n=$('#notify');n.innerHTML='<b>'+esc(t)+'</b>'+(m||'');n.style.display='block';
+  clearTimeout(n._t);n._t=setTimeout(function(){n.style.display='none'},ms||3000);
+}
+var fsAt=0;
+function enterFS(){
+  var d=document.documentElement,req=d.requestFullscreen||d.webkitRequestFullscreen||d.msRequestFullscreen;
+  function ok(){
+    fsAt=Date.now();document.body.classList.add('fs');$('#gate').classList.add('hide');
+    try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){toast('已全屏','浏览器不让锁横屏，把手机横着拿')})}catch(e){}
+  }
+  function fail(){ok();toast('浏览器没给全屏','有的内置浏览器不支持，横着拿也能用')}
+  if(!req)return fail();
+  try{var r=req.call(d);if(r&&r.then)r.then(ok).catch(fail);else ok()}catch(e){fail()}
+}
+function showGate(msg){var g=$('#gate');g.classList.remove('hide');$('#gateBtn').textContent=msg?'点击回到全屏（横屏）':'点击进入全屏（横屏）'}
+/* ---------- 启动 ---------- */
+function tick(){
+  var d=new Date(),p=function(x){return ('0'+x).slice(-2)};
+  $('#ct').textContent=p(d.getHours())+':'+p(d.getMinutes());
+  $('#cd').textContent=d.getFullYear()+'/'+p(d.getMonth()+1)+'/'+p(d.getDate());
+}
+function bind(){
+  $('#bStart').onclick=function(e){e.stopPropagation();toggleStart()};
+  $('#searchbox').onclick=function(){toggleStart(true)};
+  $('#bTask').onclick=function(e){
+    e.stopPropagation();
+    var ws=Object.keys(state.wins).filter(function(k){return state.wins[k].el.isConnected});
+    menu(ws.length?ws.map(function(k){var r=state.wins[k];return {label:r.title,icon:r.icon,fn:function(){restoreWin(r);focusWin(r)}}}):[{label:'没有打开的窗口',dis:true}],innerWidth/2-100,innerHeight/2-120);
+  };
+  $('#showdesk').onclick=function(){Object.keys(state.wins).forEach(function(k){if(!state.wins[k].min)minWin(state.wins[k])});renderPins()};
+  $('#clock').onclick=function(){openApp('settings','time')};
+  $('#railSet').onclick=function(){toggleStart(false);openApp('settings')};
+  $('#railPower').onclick=function(){menu([{label:'睡眠',dis:true},{label:'关机',fn:shutdown},{label:'重新启动',fn:reboot}],60,innerHeight-160)};
+  var desk=$('#desk'),lt=null,long=false;
+  desk.addEventListener('contextmenu',function(e){if(e.target.closest('.win')||e.target.closest('.dicon'))return;e.preventDefault();desktopMenu(e.clientX,e.clientY)});
+  desk.addEventListener('pointerdown',function(e){
+    if(e.pointerType==='mouse'||e.target.closest('.win')||e.target.closest('.dicon'))return;
+    lt=setTimeout(function(){long=true;desktopMenu(e.clientX,e.clientY)},560);
+  });
+  ['pointerup','pointermove','pointercancel'].forEach(function(t){desk.addEventListener(t,function(){clearTimeout(lt)})});
+  desk.addEventListener('click',function(e){if(e.target.closest('.dicon')||e.target.closest('.win'))return;$$('.dicon').forEach(function(x){x.classList.remove('sel')});closeMenus();toggleStart(false)});
+  document.addEventListener('pointerdown',function(e){
+    if(!e.target.closest('#start')&&!e.target.closest('#bStart'))toggleStart(false);
+    if(!e.target.closest('.ctx'))closeMenus();
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeMenus();toggleStart(false)}if(e.key==='F5'){e.preventDefault();renderIcons()}});
+  $('#gateBtn').onclick=enterFS;
+  document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement){document.body.classList.remove('fs');if(Date.now()-fsAt>500)showGate('已退出全屏，点一下回来')}});
+  document.addEventListener('webkitfullscreenchange',function(){if(!document.webkitFullscreenElement){document.body.classList.remove('fs');if(Date.now()-fsAt>500)showGate('已退出全屏，点一下回来')}});
+}
+function boot(){
+  document.documentElement.style.setProperty('--ico',S.size+'px');
+  document.body.classList.toggle('noanim',!S.anim);
+  paintWall();buildStart();renderIcons();renderPins();bind();tick();setInterval(tick,1000);
+  setTimeout(function(){var b=$('#boot');b.style.transition='opacity .45s';b.style.opacity='0';setTimeout(function(){b.style.display='none'},460)},800);
+  $('#boot').onclick=function(){this.style.display='none'};
+  setTimeout(function(){var h=$('#hint');if(h){h.style.transition='opacity .5s';setTimeout(function(){h.style.opacity='0'},5000)}},500);
+  setTimeout(function(){toast('Windows 10 外观','右键桌面有「新建 / 导入 EXE / 显示设置」；窗口能拖能缩放。')},1400);
+}
+document.addEventListener('DOMContentLoaded',boot);
 </script>
 </body>
 </html>

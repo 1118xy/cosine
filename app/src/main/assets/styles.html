@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cosine 多样式</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0F1620;color:#E8EDF5;font-family:-apple-system,"Noto Sans CJK SC",sans-serif;padding:14px 14px 40px}
+h1{font-size:19px;font-weight:800}
+.sub{font-size:11.5px;color:#8A97AB;margin-top:5px;line-height:1.6}
+.sec{font-size:13px;font-weight:700;margin:16px 0 8px;display:flex;justify-content:space-between;align-items:center}
+.sec em{font-style:normal;font-size:11px;color:#4C8DFF;font-weight:500}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.m{background:#16202D;border:1px solid #22303F;border-radius:13px;padding:10px 11px}
+.m.on{border-color:#4C8DFF;background:#132234}
+.m .n{font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.m .n i{font-style:normal;font-size:9.5px;color:#0F1620;background:#4C8DFF;border-radius:5px;padding:1px 5px}
+.m .v{height:44px;margin:7px 0;position:relative;background:#0d1a26;border-radius:7px;overflow:hidden}
+.m .v b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#22303F;border:1px solid #35506b}
+.m.pc .v b{width:44px;height:26px}
+.m.watch .v b{width:22px;height:30px;border-radius:6px}
+.m.pad .v b{width:38px;height:28px}
+.m.phone .v b{width:16px;height:32px;border-radius:3px}
+.m.tv .v b{width:48px;height:27px;border-radius:2px}
+.m.fold .v b{width:52px;height:26px;box-shadow:-8px 0 0 -4px #22303F,-16px 0 0 -4px #22303F}
+.m .d{font-size:10px;color:#7C8AA0;line-height:1.5;min-height:30px}
+.row{display:flex;gap:8px;margin-top:8px}
+.btn{flex:1;text-align:center;font-size:11.5px;padding:8px 0;border-radius:9px;background:#22303F;color:#CBD6E4}
+.btn.p{background:#2E7DFF;color:#fff;font-weight:700}
+.field{display:flex;align-items:center;background:#16202D;border:1px solid #22303F;border-radius:11px;padding:8px 11px;margin-bottom:7px}
+.field span{font-size:11.5px;color:#8A97AB;width:78px;flex:none}
+.field input{flex:1;background:transparent;border:0;outline:none;color:#E8EDF5;font-size:12.5px;text-align:right}
+.dl{background:#16202D;border:1px solid #22303F;border-radius:12px;padding:10px 12px;margin-top:8px}
+.dl .t{display:flex;justify-content:space-between;font-size:12px;font-weight:700}
+.dl .t em{font-style:normal;font-size:10.5px;color:#7FC4FF}
+.dl .bar{height:5px;background:#0d1a26;border-radius:3px;margin-top:7px;overflow:hidden}
+.dl .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2E7DFF,#5FD3FF);transition:width .3s}
+.dl .d{font-size:10.5px;color:#7C8AA0;margin-top:6px;line-height:1.5}
+</style></head>
+<body>
+<h1>Cosine 多样式</h1>
+<div class="sub">六种屏幕形态，装到哪台设备就选哪种；切换要对应的系统文件，没下载会先在后台补。</div>
+
+<div class="sec"><span>屏幕模式</span><em id="cur">当前：电脑</em></div>
+<div class="grid" id="grid"></div>
+
+<div class="sec"><span>硬件参数</span><em>改完点保存</em></div>
+<div class="field"><span>型号</span><input id="f_model" placeholder="如 Cosine Book 14"></div>
+<div class="field"><span>系统版本</span><input id="f_os" placeholder="如 10 Pro / 22H2"></div>
+<div class="field"><span>屏幕尺寸</span><input id="f_size" placeholder="如 14 英寸"></div>
+<div class="field"><span>分辨率</span><input id="f_res" placeholder="如 2560×1600"></div>
+<div class="field"><span>电池容量</span><input id="f_cap" placeholder="如 6000mAh"></div>
+<div class="field"><span>电量</span><input id="f_bat" placeholder="0-100"></div>
+<div class="row"><div class="btn p" id="save">保存参数</div><div class="btn" id="reset">恢复默认</div></div>
+
+<div class="sec"><span>系统文件</span><em id="sysb">未下载</em></div>
+<div class="dl">
+  <div class="t"><span>六套屏幕的布局与驱动文件</span><em id="dlst">待下载</em></div>
+  <div class="bar"><i id="dlbar"></i></div>
+  <div class="d" id="dld">切换模式前会检查这套文件。已经内置一份基础版，下载的是完整版（含电视遥控焦点、三折分栏、手表表盘）。</div>
+  <div class="row"><div class="btn p" id="dl">下载系统文件</div><div class="btn" id="check">检查文件</div></div>
+</div>
+
+<script>
+var MODES=[
+ {k:'pc',n:'电脑模式',d:'16:9 横屏，任务栏 + 窗口 + 开始菜单，插显示器当小主机用。'},
+ {k:'watch',n:'手表模式',d:'小方屏，卡片表盘，只留时间、电量、告警。'},
+ {k:'pad',n:'平板模式',d:'4:3 大屏，磁贴与分栏，横竖都能用。'},
+ {k:'phone',n:'手机模式',d:'竖屏单列，底部导航，单手可点。'},
+ {k:'tv',n:'电视模式',d:'16:9 大画面，遥控焦点式操作，字大间距大。'},
+ {k:'fold',n:'三折屏模式',d:'三段折叠，展开后多窗口并排，折起来只剩一屏。'}
+];
+var state={mode:'pc',sys:false,device:{}};
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function draw(){
+  document.getElementById('grid').innerHTML=MODES.map(function(m){
+    var on=m.k===state.mode;
+    return '<div class="m '+m.k+(on?' on':'')+'" data-k="'+m.k+'">'
+      +'<div class="n"><span>'+m.n+'</span>'+(on?'<i>当前</i>':'')+'</div>'
+      +'<div class="v"><b></b></div><div class="d">'+m.d+'</div></div>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('.m'),function(el){
+    el.addEventListener('click',function(){ pick(el.getAttribute('data-k')); });
+  });
+  var cm=MODES.filter(function(m){return m.k===state.mode})[0];
+  document.getElementById('cur').textContent='当前：'+(cm?cm.n:'电脑模式');
+  document.getElementById('sysb').textContent=state.sys?'已就绪':'未下载';
+  var d=state.device||{};
+  ['model','os','size','res','cap','bat'].forEach(function(k){
+    var el=document.getElementById('f_'+k); if(el)el.value=d[k]||'';
+  });
+}
+function pick(k){
+  if(!state.sys){
+    if(window.CosStyle){
+      CosStyle.applyMode(k);
+    }
+    state.sys=true;
+    document.getElementById('dlst').textContent='内置版已启用';
+    document.getElementById('dld').textContent='这次用内置的基础版切换了，完整版可以在下面下载。';
+    toast('已用内置版切到 '+nameOf(k));
+  }
+  state.mode=k; draw();
+}
+function nameOf(k){var m=MODES.filter(function(x){return x.k===k})[0];return m?m.n:k}
+function toast(s){ if(window.CosStyle) CosStyle.toast(s); }
+document.getElementById('save').addEventListener('click',function(){
+  var d={};
+  ['model','os','size','res','cap','bat'].forEach(function(k){
+    d[k]=document.getElementById('f_'+k).value||'';
+  });
+  state.device=d;
+  if(window.CosStyle) CosStyle.saveDevice(JSON.stringify(d));
+  toast('参数已保存');
+});
+document.getElementById('reset').addEventListener('click',function(){
+  state.device={model:'Cosine Book 14',os:'Windows 10 Pro 22H2',size:'14 英寸',res:'2560×1600',cap:'6000mAh',bat:'86'};
+  draw(); toast('已恢复默认参数');
+});
+document.getElementById('dl').addEventListener('click',function(){
+  if(window.CosStyle){
+    document.getElementById('dlst').textContent='下载中…';
+    CosStyle.downloadSys();
+  } else {
+    document.getElementById('dlst').textContent='内置版已就绪';
+  }
+});
+document.getElementById('check').addEventListener('click',function(){
+  if(window.CosStyle){
+    var s=CosStyle.state();
+    if(s&&s.sys){ state.sys=true; document.getElementById('dlst').textContent='文件完整（'+s.size+'）'; }
+    else document.getElementById('dlst').textContent='还没下载，先用内置版';
+    draw();
+  } else { document.getElementById('dlst').textContent='内置版已就绪'; }
+});
+window.onSysProgress=function(p,text){
+  document.getElementById('dlbar').style.width=Math.max(0,Math.min(100,p))+'%';
+  document.getElementById('dlst').textContent=text||('下载中 '+p+'%');
+  if(p>=100){ state.sys=true; document.getElementById('sysb').textContent='已就绪'; }
+};
+try{
+  if(window.CosStyle){
+    var s=CosStyle.state();
+    if(s){ state.mode=s.mode||'pc'; state.sys=!!s.sys; try{state.device=JSON.parse(s.device||'{}')}catch(e){} }
+  }
+}catch(e){}
+draw();
+</script>
+</body></html>

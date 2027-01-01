@@ -58,36 +58,45 @@ public class MainActivity extends Activity {
                 // 现在只在真的被改包时提示，且不阻断启动。
                 Guard.noteMismatch(this);
             }
+            // 安装包版本：它只是个下载器，直接进安装包页面，不进编辑器
+            if ("setup".equals(BuildConfig.FLAVOR)) {
+                startActivity(new Intent(this, SetupActivity.class));
+                finish();
+                return;
+            }
             setContentView(buildUi());
             Privacy.showIfNeeded(this, new Runnable() {
                 @Override public void run() {
-                    // 第一次启动：先选新手/老手，选完再进主界面
-                    if (!Skill.chosen(MainActivity.this)) {
-                        startActivity(new Intent(MainActivity.this, SkillPickerActivity.class));
+                    // 合集包：工具箱直接进工具箱；编程版直接进版本选择（不用选新手/老手）
+                    String fl = top.cosine.editor.BuildConfig.FLAVOR;
+                    if ("toolbox".equals(fl)) {
+                        try { startActivity(new Intent(MainActivity.this, ToolboxActivity.class)); } catch (Throwable ignored) { }
                         return;
                     }
+                    if ("prog".equals(fl)) {
+                        try { startActivity(new Intent(MainActivity.this, ModePickerActivity.class)); } catch (Throwable ignored) { }
+                        return;
+                    }
+                    // 1.52.2：直接进入，不再问「新手 / 老手」、不再问「工程放哪儿」、不再走「系统文件向导」。
+                    // 默认给老手（完整界面）；权限一给，系统文件自动静默装好，用户什么都不用点。
+                    try {
+                        if (!Skill.chosen(MainActivity.this)) Skill.set(MainActivity.this, Skill.VETERAN);
+                    } catch (Throwable ignored) { }
                     try {
                         ensurePermission();
-                    } catch (Throwable ignored) { }
-                    // 隐私与年龄确认之后，紧接着问「工程放哪儿」
-                    try {
-                        StoragePicker.askIfNeeded(MainActivity.this);
                     } catch (Throwable ignored) { }
                     try {
                         showTutorialIfNeeded();
                     } catch (Throwable ignored) { }
-                    // 系统文件：第一次静默装进「你选的目录/system」，装过之后缺了就提示重装
                     try {
                         checkSystemFiles();
-                        if (!WizardActivity.done(MainActivity.this)) {
-                            startActivity(new android.content.Intent(MainActivity.this, WizardActivity.class));
-                        }
                     } catch (Throwable ignored) { }
                     try {
                         refresh();
                     } catch (Throwable t) {
                         toast("读取工程出错：" + t);
                     }
+                    try { autoOpenOwnCenter(); } catch (Throwable ignored) { }
                     try {
                         String act = getIntent() == null ? null : getIntent().getAction();
                         if ("open_settings".equals(act)) showSettings();
@@ -150,6 +159,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        UsageLog.end(this);
         super.onPause();
     }
 
@@ -163,6 +173,28 @@ public class MainActivity extends Activity {
         super.onResume();
         Store.migrateIfNeeded(this);
         refresh();
+        UsageLog.begin(this);
+        // 1.51.0：本地文件树只铺一次，后台悄悄铺，不挡界面
+        try { ensureFsTree(); } catch (Throwable ignored) { }
+    }
+
+    /** 本地 132 个文件夹 / 1500+ 文件与神秘系统文件：第一次进来后台铺开。 */
+    private void ensureFsTree() {
+        final android.content.SharedPreferences sp = getSharedPreferences("cosine", MODE_PRIVATE);
+        if (sp.getBoolean("fsTreeBuilt_v151", false)) return;
+        if (FsTree.dirs(FsTree.root(this)).size() >= 100) {
+            sp.edit().putBoolean("fsTreeBuilt_v151", true).apply();
+            return;
+        }
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    FsTree.build(MainActivity.this, false);
+                    sp.edit().putBoolean("fsTreeBuilt_v151", true).apply();
+                    UsageLog.note(MainActivity.this, "铺开本地文件树");
+                } catch (Throwable ignored) { }
+            }
+        }).start();
     }
 
     private View buildUi() {
@@ -295,7 +327,11 @@ public class MainActivity extends Activity {
             if (!Mode.isOpt() && !Variant.isOpt() && !Variant.isStore())
                 addChip(chipRow, "Christian 3D", ChristianActivity.class);
         }
+        // 1.52.2：图标旁边就是「Cosine 工具箱」入口，点一下直接进工具箱；
+        // 长按可以下载独立安装包（工具箱本来就是另一个 App）。
+        addToolboxChip(chipRow);
         addChip(chipRow, "工具台", ToolsActivity.class);
+        addChip(chipRow, "电脑", Win10Activity.class);
         if (!Mode.isOpt() && !Variant.isStore()) addChip(chipRow, "视频流", FeedActivity.class);
         chipScroll.addView(chipRow, new android.widget.FrameLayout.LayoutParams(-2, -2));
         page.addView(chipScroll, Ui.lp(-1, -2));
@@ -493,6 +529,43 @@ public class MainActivity extends Activity {
     }
 
     /** 快捷入口：点一下直接进对应页面。 */
+    /** 工具箱入口：点一下进工具箱，长按下载独立的工具箱 APK。 */
+    private void addToolboxChip(LinearLayout row) {
+        TextView c = pill("Cosine 工具箱", Ui.TEXT2, Ui.SURFACE, Ui.STROKE, 0);
+        LinearLayout.LayoutParams lp = Ui.lp(-2, -2);
+        lp.rightMargin = Ui.dp(this, 8);
+        c.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                // 点进去是一个「工具箱」选项页：既能下 APK，也能直接打开已经内置的那一个
+                try {
+                    new android.app.AlertDialog.Builder(MainActivity.this)
+                            .setTitle("Cosine 工具箱")
+                            .setItems(new String[]{"下载工具箱 APK（37MB，装完独立使用）", "直接打开工具箱（已内置，不用装）"},
+                                    new android.content.DialogInterface.OnClickListener() {
+                                        @Override public void onClick(android.content.DialogInterface d, int which) {
+                                            if (which == 0) {
+                                                ToolboxActivity.downloadToolboxApk(MainActivity.this, false);
+                                                toast("开始下载工具箱 APK，下完点一下就能装");
+                                            } else {
+                                                try { startActivity(new Intent(MainActivity.this, ToolboxActivity.class)); }
+                                                catch (Throwable t) { toast("工具箱打不开：" + t.getMessage()); }
+                                            }
+                                        }
+                                    })
+                            .show();
+                } catch (Throwable t) { toast("打不开：" + t.getMessage()); }
+            }
+        });
+        c.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override public boolean onLongClick(View v) {
+                ToolboxActivity.downloadToolboxApk(MainActivity.this, false);
+                toast("开始下载 Cosine 工具箱 APK，下完点一下就能装");
+                return true;
+            }
+        });
+        row.addView(c, lp);
+    }
+
     private void addChip(LinearLayout row, String label, final Class<?> target) {
         TextView c = pill(label, Ui.TEXT2, Ui.SURFACE, Ui.STROKE, 0);
         LinearLayout.LayoutParams lp = Ui.lp(-2, -2);
@@ -1852,6 +1925,7 @@ public class MainActivity extends Activity {
             box.addView(Ui.space(this, 0, Ui.dp(this, 14)));
 
             // 全能工具箱：应用管理、广告拦截、官方源码、系统文件
+            addFlavorRow(box);
             box.addView(Ui.label(this, "工具与系统"));
             box.addView(Ui.space(this, 0, Ui.dp(this, 6)));
             addToolRow(box, "应用管理",
@@ -1863,9 +1937,36 @@ public class MainActivity extends Activity {
             addToolRow(box, "作者自创",
                     "26 款 3D 小游戏 HTML，点开就玩，长按存进工程",
                     SelfMadeActivity.class);
-            addToolRow(box, "HTML Windows 10",
-                    "网页模拟的 Win10 桌面：任务栏、开始菜单、设置，桌面上还有电脑版编辑器",
+            addToolRow(box, "cosine 电脑（Windows 10）",
+                    "全屏横屏的 Win10 桌面：此电脑、回收站、Edge、设置、控制面板、导入 EXE，桌面上还有电脑版编辑器",
                     Win10Activity.class);
+            addToolRow(box, "安全法规 · 210 条",
+                    "账号密码 / 隐私 / 网络 / 文件 / 设备 / 支付 / 权限 / 校园 / 出行 / 应急维权，每类 21 条，能搜",
+                    new Runnable() { @Override public void run() { LawsActivity.open(MainActivity.this, "laws"); } });
+            addToolRow(box, "娱乐 · 这台机子能玩什么",
+                    "视频、图片、画图、计算器、记事、RTX 面板、任务管理器、壁纸、时钟",
+                    new Runnable() { @Override public void run() { LawsActivity.open(MainActivity.this, "fun"); } });
+            addToolRow(box, "生活用处 · 真能用上的场景",
+                    "写作业、查资料、整理照片、打印前预览、记账、清单、离线看视频、给家人演示",
+                    new Runnable() { @Override public void run() { LawsActivity.open(MainActivity.this, "life"); } });
+            addToolRow(box, "使用说明 · 电脑怎么用",
+                    "12 步：全屏横屏、窗口、读手机文件、开图放视频、导入 EXE、真假说明",
+                    new Runnable() { @Override public void run() { LawsActivity.open(MainActivity.this, "help"); } });
+            addToolRow(box, "官方完整包（点这里下载）",
+                    "全部版本 + 电脑 + 引擎包 + 文档 + 打印图，一个压缩包；下载完在这里直接打开",
+                    new Runnable() { @Override public void run() { openPack(); } });
+            if (Feat.showSecurity()) addToolRow(box, "安全中心 · 所有问题归档",
+                    "打包失败、安装未安装、权限被拒、预览空白……每条都有原因和一步步解法；AI 离线包后台自动下载，断网能查",
+                    new Runnable() { @Override public void run() { SecurityCenterActivity.open(MainActivity.this); } });
+            if (Feat.showStyle()) addToolRow(box, "多样式 · 六种屏幕形态",
+                    "电脑 / 手表 / 平板 / 手机 / 电视 / 三折屏，点一下就换；型号、系统版本、屏幕、电池都能改，切换前下系统文件",
+                    new Runnable() { @Override public void run() { StyleCenterActivity.open(MainActivity.this); } });
+            if (Feat.showTeam()) addToolRow(box, "团队中心 · 连 GitHub 仓库",
+                    "填 token 和 owner/repo，读仓库、协作者、最近提交；token 只存本机，不上传别处",
+                    new Runnable() { @Override public void run() { TeamCenterActivity.open(MainActivity.this); } });
+            if (Feat.showModel()) addToolRow(box, "Christian 建模工具",
+                    "立方体 / 平面 / 圆柱 / 拉伸，改尺寸和材质，转视角，导出场景 JSON 直接进 Christian",
+                    new Runnable() { @Override public void run() { ModelToolsActivity.open(MainActivity.this); } });
             addToolRow(box, "终端命令符",
                     "跑 .sh 脚本、敲命令、起手机小服务；能切 root，用之前会先提醒风险",
                     TerminalActivity.class);
@@ -1881,6 +1982,31 @@ public class MainActivity extends Activity {
             addToolRow(box, "投屏到电视 / 电脑",
                     "整个手机的实时画面，电视和电脑浏览器打开地址就能看，只走局域网",
                     CastActivity.class);
+
+            // 备份与管理（1.51.0）：全部文件 + 使用记录一次打包
+            LinearLayout bk = Ui.row(this);
+            bk.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
+            LinearLayout bkText = Ui.column(this);
+            bkText.addView(Ui.text(this, "备份与管理", 14, Ui.TEXT, true));
+            int dcount = 0, fcount = 0;
+            try {
+                dcount = FsTree.dirs(FsTree.root(this)).size();
+                fcount = FsTree.countFiles(FsTree.root(this));
+            } catch (Throwable ignored) { }
+            bkText.addView(Ui.text(this, dcount + " 个文件夹 · " + fcount + " 个文件 · 用了 "
+                    + UsageLog.human(UsageLog.totalMs(this)) + "　导出 zip / 看记录 / 清空",
+                    11, Ui.TEXT3, false));
+            bk.addView(bkText, Ui.lp(0, -2, 1));
+            bk.addView(Ui.text(this, "›", 20, Ui.TEXT3, false));
+            bk.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    UsageLog.note(MainActivity.this, "打开备份与管理");
+                    try { startActivity(new android.content.Intent(MainActivity.this, BackupActivity.class)); }
+                    catch (Throwable t) { toast("打不开：" + t.getMessage()); }
+                }
+            });
+            box.addView(bk);
+            box.addView(Ui.space(this, 0, Ui.dp(this, 6)));
 
             // 隐私与关于
             TextView privacy = Ui.action(this, "隐私政策与年龄确认（" + Privacy.VERSION + "）", Ui.ACCENT);
@@ -1962,6 +2088,111 @@ public class MainActivity extends Activity {
 
 
     /** 设置里的一个「点进去」行：标题 + 一句说明 + 箭头。 */
+    /** 同一个样式，但点下去跑自己的动作（法规页 / 娱乐页 / 完整包下载）。 */
+    /** 官方完整包：给下载页 + 直链，点了用浏览器下，下完能从「导入工程」直接打开。 */
+
+    /** 1.50.0 七个新包各自的「本版主功能」入口，放在工具区最上面。 */
+    private void addFlavorRow(LinearLayout box) {
+        String fl = BuildConfig.FLAVOR;
+        String name = null, desc = null;
+        Runnable act = null;
+        if ("sec".equals(fl)) {
+            name = "★ 本版主功能：安全中心";
+            desc = "这个包装好就先进安全中心，问题归档 + 解法 + AI 离线包";
+            act = new Runnable() { @Override public void run() { SecurityCenterActivity.open(MainActivity.this); } };
+        } else if ("team".equals(fl)) {
+            name = "★ 本版主功能：团队中心";
+            desc = "连 GitHub 仓库：成员、权限、最近提交，工程共享给同学一起改";
+            act = new Runnable() { @Override public void run() { TeamCenterActivity.open(MainActivity.this); } };
+        } else if ("style".equals(fl)) {
+            name = "★ 本版主功能：多样式";
+            desc = "电脑 / 手表 / 平板 / 手机 / 电视 / 三折屏，六种形态随便换，硬件参数自己改";
+            act = new Runnable() { @Override public void run() { StyleCenterActivity.open(MainActivity.this); } };
+        } else if ("laptop".equals(fl)) {
+            name = "★ 本版主功能：64 位笔记本电脑";
+            desc = "笔记本形态的 Win10 桌面：任务栏更矮、窗口更紧凑、触控板式操作";
+            act = new Runnable() { @Override public void run() {
+                Intent i = new Intent(MainActivity.this, Win10Activity.class);
+                i.putExtra("device", "laptop");
+                try { startActivity(i); } catch (Throwable t) { Ui.toast(MainActivity.this, "" + t.getMessage()); }
+            } };
+        } else if ("smart".equals(fl)) {
+            name = "★ 本版主功能：32 位智能电脑";
+            desc = "一体机形态：大图标、单栏布局，老设备也能跑得动";
+            act = new Runnable() { @Override public void run() {
+                Intent i = new Intent(MainActivity.this, Win10Activity.class);
+                i.putExtra("device", "smart");
+                try { startActivity(i); } catch (Throwable t) { Ui.toast(MainActivity.this, "" + t.getMessage()); }
+            } };
+        } else if ("model".equals(fl)) {
+            name = "★ 本版主功能：Christian 建模";
+            desc = "网格、立方体、平面、圆柱、拉伸、材质，导出场景直接进 Christian";
+            act = new Runnable() { @Override public void run() { ModelToolsActivity.open(MainActivity.this); } };
+        } else if ("enh".equals(fl)) {
+            name = "★ 增强版：所有入口都开着";
+            desc = "团队 + 安全中心 + 多样式 + 建模 + 七版能力，一个不裁";
+            act = new Runnable() { @Override public void run() { SecurityCenterActivity.open(MainActivity.this); } };
+        }
+        if (name == null) return;
+        addToolRow(box, name, desc, act);
+        box.addView(Ui.space(this, 0, Ui.dp(this, 4)));
+    }
+    private void openPack() {
+        final String page = "https://1118xy.github.io/cosine/pc/";
+        final String zip = "https://aka.doubaocdn.com/s/UkucX2Ar7h";
+        String[] items = { "打开下载页（浏览器）", "直接下完整包（" + zip + "）", "复制完整包链接" };
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("官方完整包")
+                .setMessage("完整包里是七版 APK、cosine 电脑、引擎包、说明文档和两张打印图。\n"
+                        + "下完在「导入工程」里选这个 zip 就能当场打开看到目录。")
+                .setItems(items, new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        if (w == 0) { openUrl(page); }
+                        else if (w == 1) { openUrl(zip); }
+                        else {
+                            try {
+                                android.content.ClipboardManager cm = (android.content.ClipboardManager)
+                                        getSystemService(CLIPBOARD_SERVICE);
+                                cm.setPrimaryClip(android.content.ClipData.newPlainText("cosine 完整包", zip));
+                                Ui.toast(MainActivity.this, "链接已复制");
+                            } catch (Throwable t) { Ui.toast(MainActivity.this, "复制失败"); }
+                        }
+                    }
+                })
+                .setNegativeButton("关闭", null)
+                .show();
+    }
+
+    private void openUrl(String u) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(u)));
+        } catch (Throwable t) {
+            Ui.toast(this, "没有可用的浏览器：" + t.getMessage());
+        }
+    }
+
+    private void addToolRow(LinearLayout box, String name, String desc, final Runnable action) {
+        LinearLayout row = Ui.row(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(Ui.dp(this, 12), Ui.dp(this, 11), Ui.dp(this, 12), Ui.dp(this, 11));
+        row.setBackground(Ui.roundRect(Ui.SURFACE2, 12, Ui.STROKE, this));
+        LinearLayout col = Ui.column(this);
+        col.addView(Ui.text(this, name, 14, Ui.TEXT, true));
+        TextView ds = Ui.text(this, desc, 10, Ui.TEXT3, false);
+        ds.setPadding(0, Ui.dp(this, 3), 0, 0);
+        col.addView(ds);
+        row.addView(col, Ui.lp(0, -2, 1f));
+        row.addView(Ui.text(this, "›", 20, Ui.TEXT3, false));
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                try { action.run(); } catch (Throwable t) { Ui.toast(MainActivity.this, "打不开：" + t.getMessage()); }
+            }
+        });
+        LinearLayout.LayoutParams lp = Ui.lp(-1, -2);
+        lp.bottomMargin = Ui.dp(this, 8);
+        box.addView(row, lp);
+    }
+
     private void addToolRow(LinearLayout box, String name, String desc, final Class<?> target) {
         LinearLayout row = Ui.row(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -2191,6 +2422,38 @@ public class MainActivity extends Activity {
         } catch (Throwable t) {
             toast("关不了：" + t.getMessage());
         }
+    }
+
+
+    /** 1.50.0：七个新版本各自的产品定位（不是同一个编辑器塞满，每版只干自己那件事）。 */
+    static class Feat {
+        static final String FL = top.cosine.editor.BuildConfig.FLAVOR;
+        static boolean is(String f) { return f.equals(FL); }
+        /** 安全中心版：只做排错台 */
+        static boolean showSecurity() { return !(is("team") || is("style") || is("model") || is("laptop") || is("smart")); }
+        static boolean showTeam() { return !(is("sec") || is("style") || is("model") || is("laptop") || is("smart")); }
+        static boolean showStyle() { return !(is("sec") || is("team") || is("model") || is("laptop") || is("smart")); }
+        static boolean showModel() { return !(is("sec") || is("team") || is("style") || is("laptop") || is("smart")); }
+    }
+
+    /** 打开新版本时，先把它自己的主场推到前面：安全中心版先给排错台，团队版先给仓库，多样式版先给形态，建模版先给画布，两台电脑直接进桌面。 */
+    private void autoOpenOwnCenter() {
+        String fl = top.cosine.editor.BuildConfig.FLAVOR;
+        String key = "autoMain_" + fl;
+        android.content.SharedPreferences sp = getSharedPreferences("cosine", MODE_PRIVATE);
+        if (sp.getBoolean(key, false)) return;
+        sp.edit().putBoolean(key, true).apply();
+        Intent i = null;
+        if ("sec".equals(fl)) i = new Intent(this, SecurityCenterActivity.class);
+        else if ("team".equals(fl)) i = new Intent(this, TeamCenterActivity.class);
+        else if ("style".equals(fl)) i = new Intent(this, StyleCenterActivity.class);
+        else if ("model".equals(fl)) i = new Intent(this, ModelToolsActivity.class);
+        else if ("laptop".equals(fl) || "smart".equals(fl)) {
+            i = new Intent(this, Win10Activity.class);
+            i.putExtra("device", fl);
+        }
+        if (i == null) return;
+        try { startActivity(i); } catch (Throwable t) { toast("打不开本版主功能：" + t.getMessage()); }
     }
 
     private void toast(String s) {

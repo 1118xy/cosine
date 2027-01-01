@@ -56,8 +56,10 @@ public class CrashActivity extends Activity {
             @Override public void onClick(View v) {
                 App.clearCrash(CrashActivity.this);
                 try {
+                    android.content.Intent back = new android.content.Intent(CrashActivity.this, MainActivity.class);
+                    back.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP);
                     finish();
-                    startActivity(new android.content.Intent(CrashActivity.this, MainActivity.class));
+                    startActivity(back);
                 } catch (Throwable ignored) { }
             }
         });

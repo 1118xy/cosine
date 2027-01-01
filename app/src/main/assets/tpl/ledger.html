@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>记账本</title>
+<style>
+body{margin:0;padding:16px;background:#F5F3FF;font-family:sans-serif;color:#1B1730}
+h1{font-size:18px;margin:0 0 6px}
+.sum{font-size:30px;font-weight:900;color:#5B3BD6}
+.row{display:flex;gap:6px;margin:10px 0}
+input{flex:1;height:42px;border:1px solid #E2DBFF;border-radius:12px;padding:0 10px;font-size:14px;background:#fff;outline:none}
+button{height:42px;border:0;border-radius:12px;padding:0 14px;background:#6B4BFF;color:#fff;font-weight:900;font-size:14px}
+li{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #EDE8FF;border-radius:12px;padding:10px 12px;margin:7px 0;font-size:14px;list-style:none}
+ul{padding:0;margin:8px 0}
+.x{color:#C0392B;font-weight:900;padding:0 6px}
+.in{color:#1F9D63;font-weight:900}
+.out{color:#C0392B;font-weight:900}
+</style></head><body>
+<h1>记账本</h1><div>合计 <span class="sum" id="sum">0.00</span> 元</div>
+<div class="row"><input id="n" placeholder="买了什么"><input id="v" type="number" placeholder="金额" style="max-width:100px">
+<button onclick="add(1)">支出</button><button onclick="add(-1)" style="background:#1F9D63">收入</button></div>
+<ul id="list"></ul>
+<script>
+var K="cosine_ledger_v1";
+function get(){try{return JSON.parse(localStorage.getItem(K)||"[]")}catch(e){return[]}}
+function save(a){localStorage.setItem(K,JSON.stringify(a))}
+function add(sign){
+  var n=document.getElementById("n").value.trim(),v=parseFloat(document.getElementById("v").value);
+  if(!n||!v){alert("写清楚买了什么、多少钱");return}
+  var a=get();a.unshift({n:n,v:v*sign,t:Date.now()});save(a);
+  document.getElementById("n").value="";document.getElementById("v").value="";render();
+}
+function del(i){var a=get();a.splice(i,1);save(a);render()}
+function render(){
+  var a=get(),sum=0,h="";
+  a.forEach(function(x,i){sum+=x.v;
+    h+='<li><span>'+x.n+'</span><span class="'+(x.v>0?"out":"in")+'">'+(x.v>0?"-":"+")+Math.abs(x.v).toFixed(2)
+      +'</span><span class="x" onclick="del('+i+')">✕</span></li>';});
+  document.getElementById("sum").textContent=sum.toFixed(2);
+  document.getElementById("list").innerHTML=h||'<li style="color:#9A95AC">还没记账</li>';
+}
+render();
+</script></body></html>

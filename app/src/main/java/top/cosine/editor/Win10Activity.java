@@ -1,6 +1,8 @@
 package top.cosine.editor;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
@@ -8,7 +10,9 @@ import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.ValueCallback;
 import android.webkit.WebSettings;
+import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
@@ -30,6 +34,9 @@ public class Win10Activity extends Activity {
     private static final String URL = "file:///android_asset/win10/index.html";
     private WebView web;
     private final Handler h = new Handler(Looper.getMainLooper());
+    // 网页里点「选择文件 / 选择文件夹 / 导入 EXE」时，把安卓的文件选择器接上
+    private ValueCallback<Uri[]> fileCb;
+    private static final int REQ_PICK = 4101;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -53,7 +60,44 @@ public class Win10Activity extends Activity {
             s.setAllowUniversalAccessFromFileURLs(true);
         } catch (Throwable ignored) { }
         web.setBackgroundColor(0xFF00050F);
-        web.setWebViewClient(new WebViewClient());
+        final String dev = getIntent() == null ? null : getIntent().getStringExtra("device");
+        final String sm = StyleCenterActivity.mode(this);
+        final String dv = StyleCenterActivity.device(this);
+        web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView v, String url) {
+                String mode = dev != null ? dev : sm;
+                String css = "";
+                if ("watch".equals(mode)) css = "html{font-size:80%}body{zoom:.8}";
+                else if ("phone".equals(mode)) css = "body{zoom:.86}";
+                else if ("tv".equals(mode)) css = "body{zoom:1.12}html{font-size:115%}";
+                else if ("pad".equals(mode)) css = "body{zoom:1.05}";
+                else if ("smart".equals(mode)) css = "body{zoom:1.18}html{font-size:120%}";
+                else if ("laptop".equals(mode)) css = "body{zoom:.94}html{font-size:96%}";
+                String js = "(function(){var d=document.createElement('style');d.id='cos-mode';"
+                        + "d.textContent=" + org.json.JSONObject.quote(css) + ";document.head.appendChild(d);"
+                        + "document.body.classList.add('cos-" + mode + "');"
+                        + "try{window.COS_DEVICE=" + org.json.JSONObject.quote(dv == null ? "" : dv) + ";}catch(e){}"
+                        + "})()";
+                v.evaluateJavascript(js, null);
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (fileCb != null) { fileCb.onReceiveValue(null); }
+                fileCb = cb;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                try {
+                    startActivityForResult(Intent.createChooser(i, "选择文件（电脑里能打开图片 / 文本 / 视频）"), REQ_PICK);
+                    return true;
+                } catch (Throwable t) {
+                    fileCb = null;
+                    return false;
+                }
+            }
+        });
         web.loadUrl(URL);
         web.setAlpha(0f);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
@@ -128,6 +172,24 @@ public class Win10Activity extends Activity {
                 return true;
             }
         });
+    }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        if (req == REQ_PICK) {
+            Uri[] out = null;
+            if (res == RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    int n = data.getClipData().getItemCount();
+                    out = new Uri[n];
+                    for (int i = 0; i < n; i++) out[i] = data.getClipData().getItemAt(i).getUri();
+                } else if (data.getData() != null) {
+                    out = new Uri[]{ data.getData() };
+                }
+            }
+            if (fileCb != null) { fileCb.onReceiveValue(out); fileCb = null; }
+            return;
+        }
+        super.onActivityResult(req, res, data);
     }
 
     @Override public void onBackPressed() {

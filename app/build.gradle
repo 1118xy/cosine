@@ -7,9 +7,9 @@ android {
         applicationId "top.cosine.editor"
         minSdk 21
         targetSdk 34
-        versionCode 64
-        versionName "1.48.3"
-        ndk { abiFilters 'arm64-v8a' }
+        versionCode 75
+        versionName "1.53.0"
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
     }
     buildFeatures { buildConfig true }
     compileOptions {
@@ -57,6 +57,67 @@ android {
             dimension "variant"
             applicationId "top.cosine.editor.store"
             resValue "string", "app_name", "cosine"
+        }
+        // ——— 1.50.0 新增七版：和上面七版同源，包名 / 名字 / 首屏主功能不同 ———
+        // 增强版：所有入口全开，团队 + 安全中心 + 多样式 + 建模 都在首屏
+        enh {
+            dimension "variant"
+            applicationId "top.cosine.editor.plus"
+            resValue "string", "app_name", "cosine 增强版"
+        }
+        // 安全中心版：首屏就是安全中心，问题归档 + 解法优先
+        sec {
+            dimension "variant"
+            applicationId "top.cosine.editor.sec"
+            resValue "string", "app_name", "cosine 安全中心版"
+        }
+        // 团队版：首屏团队中心，连 GitHub 仓库协作
+        team {
+            dimension "variant"
+            applicationId "top.cosine.editor.team"
+            resValue "string", "app_name", "cosine 团队版"
+        }
+        // 多样式版：六种屏幕形态，电脑 / 手表 / 平板 / 手机 / 电视 / 三折屏
+        style {
+            dimension "variant"
+            applicationId "top.cosine.editor.style"
+            resValue "string", "app_name", "cosine 多样式版"
+        }
+        // 64 位笔记本电脑：桌面按笔记本形态排，任务栏更矮、窗口更紧凑
+        laptop {
+            dimension "variant"
+            applicationId "top.cosine.editor.laptop"
+            resValue "string", "app_name", "cosine 64位笔记本电脑"
+        }
+        // 32 位智能电脑：一体机形态，大屏单栏，适合老设备
+        smart {
+            dimension "variant"
+            applicationId "top.cosine.editor.smart"
+            resValue "string", "app_name", "cosine 32位智能电脑"
+        }
+        // 建模工具版：首屏 Christian 建模，网格 / 拉伸 / 材质
+        model {
+            dimension "variant"
+            applicationId "top.cosine.editor.model"
+            resValue "string", "app_name", "cosine 建模工具版"
+        }
+        // 安装包：只管十四个版本的下载、智能切换与隐私空间
+        setup {
+            dimension "variant"
+            applicationId "top.cosine.setup"
+            resValue "string", "app_name", "Cosine"
+        }
+        // ——— 1.50.0 两个合集包：编程版（内含七版）/ 工具箱（内含七工具）———
+        prog {
+            dimension "variant"
+            applicationId "top.cosine.prog"
+            resValue "string", "app_name", "Cosine 编程版"
+            ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+        }
+        toolbox {
+            dimension "variant"
+            applicationId "top.cosine.toolbox"
+            resValue "string", "app_name", "cosine增强"
         }
     }
     buildTypes { release { minifyEnabled false } }

@@ -1,0 +1,3113 @@
+{
+ "latest": "1.52.3",
+ "updated": "2026-12-31 07:58",
+ "total": 71,
+ "versions": [
+  {
+   "v": "1.0.0",
+   "date": "",
+   "title": "第一个能用的版本",
+   "add": [
+    "工程列表、新建工程、写 HTML、预览",
+    "打包 APK 并签名安装"
+   ],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.0.0.apk",
+     "mb": 0.2,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.1.0",
+   "date": "",
+   "title": "开始查「装不上」",
+   "add": [],
+   "fix": [
+    "资源表不压缩、4 字节对齐、各种签名组合、自检卡片"
+   ],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.1.0.apk",
+     "mb": 0.3,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.2.0",
+   "date": "",
+   "title": "继续查「装不上」",
+   "add": [],
+   "fix": [
+    "把打包流程拆成可检测的几步"
+   ],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.2.0.apk",
+     "mb": 0.3,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.3.0",
+   "date": "",
+   "title": "继续查「装不上」",
+   "add": [],
+   "fix": [
+    "换签名组合，仍未闭环"
+   ],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.3.0.apk",
+     "mb": 0.3,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.4.0",
+   "date": "",
+   "title": "继续查「装不上」",
+   "add": [],
+   "fix": [
+    "自检结果逐条写进卡片"
+   ],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.4.0.apk",
+     "mb": 0.3,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.5.0",
+   "date": "",
+   "title": "加工程配置",
+   "add": [
+    "顶栏、状态栏、颜色、横屏配置"
+   ],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.5.0 更新说明.txt",
+     "mb": 0.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.5.0.apk",
+     "mb": 0.8,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.6.0",
+   "date": "",
+   "title": "图标可替换",
+   "add": [
+    "工程图标替换"
+   ],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.6.0 更新说明.txt",
+     "mb": 0.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.6.0.apk",
+     "mb": 0.8,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.7.0",
+   "date": "",
+   "title": "文件管理",
+   "add": [
+    "新建、重命名、删除、回收站"
+   ],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.7.0 更新说明.txt",
+     "mb": 0.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.7.0.apk",
+     "mb": 0.8,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.8.0",
+   "date": "",
+   "title": "编辑器体验",
+   "add": [
+    "行号、缩进、自动保存、查找",
+    "预览页日志面板与 FPS"
+   ],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.8.0 更新说明.txt",
+     "mb": 0.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.8.0.apk",
+     "mb": 0.8,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.8.1",
+   "date": "",
+   "title": "体验修补",
+   "add": [],
+   "fix": [
+    "编辑器细节问题"
+   ],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.8.1 安装问题说明.txt",
+     "mb": 0.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.8.1.apk",
+     "mb": 0.8,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.8.2",
+   "date": "",
+   "title": "体验修补",
+   "add": [],
+   "fix": [
+    "预览页细节"
+   ],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.8.2.apk",
+     "mb": 0.8,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.9.0",
+   "date": "",
+   "title": "复刻打包逻辑",
+   "add": [
+    "桌面工具复刻打包逻辑，单独跑一遍验证"
+   ],
+   "fix": [
+    "证明 Java 那段代码本身没问题"
+   ],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.9.0 更新说明.txt",
+     "mb": 0.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.9.0.apk",
+     "mb": 0.8,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.9.1",
+   "date": "",
+   "title": "继续验证",
+   "add": [],
+   "fix": [
+    "对比两端产物差异"
+   ],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.9.1 说明.txt",
+     "mb": 0.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.9.1.apk",
+     "mb": 0.9,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.9.2",
+   "date": "",
+   "title": "继续验证",
+   "add": [],
+   "fix": [
+    "排查范围缩小"
+   ],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.9.2.apk",
+     "mb": 0.9,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.9.3",
+   "date": "",
+   "title": "签名第一次稳定通过",
+   "add": [
+    "自检里加入验签"
+   ],
+   "fix": [
+    "关掉 v1 签名，改 v2 + v3"
+   ],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.9.3 打包自检说明.txt",
+     "mb": 0.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.9.3.apk",
+     "mb": 0.9,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.9.4",
+   "date": "",
+   "title": "五种签名逐级降级",
+   "add": [
+    "每种签完立刻验，失败换下一种"
+   ],
+   "fix": [
+    "失败原因逐条写进卡片"
+   ],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.9.4 签名修复说明.txt",
+     "mb": 0.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.9.4.apk",
+     "mb": 0.9,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.9.5",
+   "date": "",
+   "title": "工程页按钮重排",
+   "add": [],
+   "fix": [
+    "操作按钮改成横向滚动",
+    "预览按钮从抽屉挪到工具栏"
+   ],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.9.5.apk",
+     "mb": 0.9,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.9.6",
+   "date": "",
+   "title": "找到真凶：包名",
+   "add": [
+    "自动编号改成 top.cosine.p00001"
+   ],
+   "fix": [
+    "包名每段必须字母开头，老工程自动纠正"
+   ],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.9.6 打包真因说明.txt",
+     "mb": 0.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.9.6.apk",
+     "mb": 0.9,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.9.7",
+   "date": "",
+   "title": "存储清理与音乐模板",
+   "add": [
+    "存储清理按来源分类",
+    "音乐播放器框架"
+   ],
+   "fix": [
+    "工程删除统一走回收站"
+   ],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.9.7 说明.txt",
+     "mb": 0.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.9.7.apk",
+     "mb": 0.9,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.9.8",
+   "date": "",
+   "title": "播放器自动读文件",
+   "add": [],
+   "fix": [
+    "自动读 music/song.mp3 与 song.lrc，不再弹选择框"
+   ],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.9.8.apk",
+     "mb": 0.9,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.9.9",
+   "date": "",
+   "title": "工程级版本更新",
+   "add": [
+    "每个工程有自己的更新信息与历史，最多 10 条",
+    "支持取消上次更新"
+   ],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.9.9 说明.txt",
+     "mb": 0.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.9.9.apk",
+     "mb": 4.6,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.10.0",
+   "date": "",
+   "title": "最低安卓 8.0",
+   "add": [
+    "内置示例音频和封面"
+   ],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.10.0 使用说明.txt",
+     "mb": 0.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.10.0.apk",
+     "mb": 4.6,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.11.0",
+   "date": "",
+   "title": "大幅删功能",
+   "add": [
+    "隐私政策与年龄确认：首次启动必须读完并同意"
+   ],
+   "fix": [],
+   "del": [
+    "热点页与应用内浏览器",
+    "整个工具箱（广告拦截、内存加速、应用卸载）",
+    "首页从三页签变单页"
+   ],
+   "files": [
+    {
+     "n": "cosine-1.11.0 使用说明.txt",
+     "mb": 0.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.11.0.apk",
+     "mb": 4.6,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.12.0",
+   "date": "",
+   "title": "预览页选文件修好",
+   "add": [
+    "主页设置：主题色四选一、界面缩放、预览方向、存储与缓存",
+    "框架选择改成按钮面板，分网页框架与娱乐两组",
+    "娱乐新增抽奖转盘、猜数字、打地鼠、番茄钟"
+   ],
+   "fix": [
+    "点选择文件没反应还卡死"
+   ],
+   "del": [
+    "开发者模式和开发者密码",
+    "版本更新不再需要密码"
+   ],
+   "files": [
+    {
+     "n": "cosine-1.12.0 使用说明.txt",
+     "mb": 0.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.12.0.apk",
+     "mb": 4.6,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": true
+  },
+  {
+   "v": "1.13.0",
+   "date": "",
+   "title": "设置闪退与全屏退不出",
+   "add": [
+    "网页入口：工程可以填网址",
+    "新手指引：每个框架自带、虚线框标注"
+   ],
+   "fix": [
+    "打开设置闪退",
+    "全屏预览退不出去，右下角常驻全屏和 ×"
+   ],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.13.0-完整包",
+     "mb": 37.4,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.13.0-完整包.zip",
+     "mb": 36.9,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.13.0.apk",
+     "mb": 4.6,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": true
+  },
+  {
+   "v": "1.14.0",
+   "date": "",
+   "title": "去掉不该有的，补上该有的",
+   "add": [
+    "文件转链接模板：data URL / 短链，图片音频视频当场预览"
+   ],
+   "fix": [
+    "保存文件统一走系统另存为，不再写进工程目录"
+   ],
+   "del": [
+    "内置音乐与封面（安装包 4.6MB → 887KB）"
+   ],
+   "files": [
+    {
+     "n": "cosine-1.14.0 使用说明.txt",
+     "mb": 0.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.14.0-B站版.mp4",
+     "mb": 9.8,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.14.0-三端演示.mp4",
+     "mb": 3.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.14.0-完整包",
+     "mb": 38.3,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.14.0-完整包.zip",
+     "mb": 37.7,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.14.0-演示视频.mp4",
+     "mb": 0.9,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.14.0-竖屏版.mp4",
+     "mb": 12.5,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.14.0.apk",
+     "mb": 0.9,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": true
+  },
+  {
+   "v": "1.15.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.15.0-安卓版.apk",
+     "mb": 34.5,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.15.0-完整包",
+     "mb": 72.8,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.15.0-完整包.zip",
+     "mb": 71.5,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.15.0.apk",
+     "mb": 34.5,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.16.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.16.0-安卓版.apk",
+     "mb": 35.7,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.16.0-完整包",
+     "mb": 133.3,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.16.0-完整包.zip",
+     "mb": 130.5,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.16.0.apk",
+     "mb": 35.7,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.17.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.17.0-安卓版.apk",
+     "mb": 35.7,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.17.0-完整包",
+     "mb": 169.0,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.17.0-完整包.zip",
+     "mb": 165.4,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.17.0.apk",
+     "mb": 35.7,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.18.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.18.0-安卓版.apk",
+     "mb": 58.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.18.0-完整包",
+     "mb": 191.3,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.18.0-完整包.zip",
+     "mb": 187.8,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.18.0.apk",
+     "mb": 58.0,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.19.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.19.0-安卓版.apk",
+     "mb": 58.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.19.0-完整包",
+     "mb": 249.3,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.19.0-完整包.zip",
+     "mb": 245.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.19.0.apk",
+     "mb": 58.0,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.20.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.20.0-安卓版.apk",
+     "mb": 58.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.20.0-完整包",
+     "mb": 307.3,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.20.0-完整包.zip",
+     "mb": 302.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.20.0.apk",
+     "mb": 58.0,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.21.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.21.0-安卓版.apk",
+     "mb": 58.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.21.0-完整包",
+     "mb": 365.3,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.21.0-完整包.zip",
+     "mb": 359.5,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.21.0.apk",
+     "mb": 58.0,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.22.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.22.0-安卓版.apk",
+     "mb": 58.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.22.0-完整包",
+     "mb": 258.4,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.22.0-完整包-含全部历史",
+     "mb": 635.5,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.22.0-完整包-含全部历史.zip",
+     "mb": 625.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.22.0-完整包.zip",
+     "mb": 254.4,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.22.0.apk",
+     "mb": 58.0,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.23.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.23.0-安卓版.apk",
+     "mb": 58.0,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": false
+  },
+  {
+   "v": "1.24.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.24.0-安卓版.apk",
+     "mb": 58.1,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": false
+  },
+  {
+   "v": "1.25.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.25.0-安卓版.apk",
+     "mb": 58.1,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": false
+  },
+  {
+   "v": "1.25.1",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.25.1-安卓版.apk",
+     "mb": 58.1,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": false
+  },
+  {
+   "v": "1.26.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.26.0-安卓版.apk",
+     "mb": 58.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.26.0-完整包",
+     "mb": 341.8,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.26.0-完整包-含全部历史.zip",
+     "mb": 949.6,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.26.0-完整包.zip",
+     "mb": 336.9,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.26.0-源码.zip",
+     "mb": 24.7,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.27.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.27.0-安卓版.apk",
+     "mb": 58.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.27.0-完整包",
+     "mb": 403.1,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.27.0-完整包.zip",
+     "mb": 397.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.27.0-源码.zip",
+     "mb": 24.7,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.28.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.28.0-安卓版.apk",
+     "mb": 58.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.28.0-完整包",
+     "mb": 410.8,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.28.0-完整包.zip",
+     "mb": 405.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.28.0-源码.zip",
+     "mb": 24.7,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.29.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.29.0-安卓版.apk",
+     "mb": 58.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.29.0-完整包",
+     "mb": 411.3,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.29.0-完整包.zip",
+     "mb": 405.5,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.29.0-普通包.zip",
+     "mb": 348.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.29.0-源码.zip",
+     "mb": 25.1,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.29.1",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.29.1-安卓版.apk",
+     "mb": 58.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.29.1-完整包",
+     "mb": 411.4,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.29.1-完整包.zip",
+     "mb": 405.6,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.29.1-普通包.zip",
+     "mb": 348.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.29.1-源码.zip",
+     "mb": 25.1,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.30.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.30.0-安卓版.apk",
+     "mb": 58.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.30.0-完整包",
+     "mb": 361.4,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.30.0-完整包.zip",
+     "mb": 356.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.30.0-普通包.zip",
+     "mb": 298.8,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.31.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.31.0-安卓版.apk",
+     "mb": 58.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.31.0-完整包",
+     "mb": 361.6,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.31.0-完整包.zip",
+     "mb": 356.4,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.31.0-普通包.zip",
+     "mb": 298.9,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.32.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.32.0-安卓版.apk",
+     "mb": 58.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.32.0-完整包",
+     "mb": 361.7,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.32.0-完整包.zip",
+     "mb": 356.5,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.32.0-普通包.zip",
+     "mb": 299.0,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.33.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.33.0-介绍视频-横屏.mp4",
+     "mb": 1.8,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.33.0-介绍视频.mp4",
+     "mb": 5.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.33.0-安卓版.apk",
+     "mb": 34.8,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.33.0-完整包",
+     "mb": 239.5,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.33.0-完整包.zip",
+     "mb": 239.4,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.33.0-普通包.zip",
+     "mb": 181.9,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.34.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.34.0-安卓版.apk",
+     "mb": 34.8,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.34.0-完整包",
+     "mb": 274.3,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.34.0-完整包.zip",
+     "mb": 268.4,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.34.0-普通包.zip",
+     "mb": 176.8,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.35.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.35.0-安卓版.apk",
+     "mb": 35.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.35.0-完整包",
+     "mb": 217.2,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.35.0-完整包.zip",
+     "mb": 212.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.35.0-普通包.zip",
+     "mb": 177.9,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.36.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.36.0-安卓版.apk",
+     "mb": 35.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.36.0-完整包",
+     "mb": 217.6,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.36.0-完整包.zip",
+     "mb": 212.4,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.36.0-普通包.zip",
+     "mb": 178.0,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.37.1",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.37.1-安卓版.apk",
+     "mb": 35.0,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": false
+  },
+  {
+   "v": "1.38.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.38.0-安卓版.apk",
+     "mb": 35.1,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": false
+  },
+  {
+   "v": "1.39.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.39.0-安卓版.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.39.0-安卓版.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.39.0-完整包",
+     "mb": 221.9,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.39.0-完整包.zip",
+     "mb": 214.6,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.39.0-普通包.zip",
+     "mb": 180.2,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.40.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.40.0-full.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.40.0-hard.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.40.0-normal.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.40.0-opt.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.40.0-package.zip",
+     "mb": 221.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.40.0-wifi.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.40.0-安卓版.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.40.0-完整包",
+     "mb": 228.4,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.40.0-完整包.zip",
+     "mb": 221.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.40.0-普通包.zip",
+     "mb": 186.8,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.41.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.41.0-full.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.41.0-hard.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.41.0-normal.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.41.0-opt.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.41.0-package.zip",
+     "mb": 225.9,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.41.0-wifi.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.41.0-安卓版.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.41.0-完整包",
+     "mb": 234.2,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.41.0-完整包.zip",
+     "mb": 225.9,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.41.0-普通包.zip",
+     "mb": 191.5,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.42.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.42.0-WIFI版.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.42.0-full.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.42.0-hard.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.42.0-normal.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.42.0-opt.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.42.0-package.zip",
+     "mb": 226.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.42.0-store.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.42.0-wifi.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.42.0-介绍成片-5分钟.mp4",
+     "mb": 10.7,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.42.0-介绍视频.mp4",
+     "mb": 4.4,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.42.0-优化版.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.42.0-全部交付",
+     "mb": 667.8,
+     "dir": true
+    },
+    {
+     "n": "cosine-1.42.0-全面版.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.42.0-商店精简版.apk",
+     "mb": 35.1,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.43.0",
+   "date": "",
+   "title": "Christian 3D 模块",
+   "add": [
+    "在手机上搭 3D 场景，拖转视角、双指缩放、点选改位置高度旋转大小颜色",
+    "导出单文件 HTML / 安卓 APK / Windows 包 / Linux·macOS 包，落在 Cosine/output/christian",
+    "本机账号 + 电脑配对登录（局域网点对点，6 位配对码）",
+    "画质档按系统版本自动定",
+    "导出直接传 GitHub 仓库目录"
+   ],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.43.0-full.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.43.0-full.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.43.0-hard.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.43.0-hard.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.43.0-normal-package.zip",
+     "mb": 213.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.43.0-normal.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.43.0-normal.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.43.0-opt.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.43.0-opt.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.43.0-package.zip",
+     "mb": 247.7,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.43.0-store.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.43.0-store.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.43.0-wifi.apk",
+     "mb": 35.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.43.0-wifi.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": true
+  },
+  {
+   "v": "1.44.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.44.0-full.apk",
+     "mb": 21.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.44.0-full.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.44.0-hard.apk",
+     "mb": 21.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.44.0-hard.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.44.0-normal-package.zip",
+     "mb": 144.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.44.0-normal.apk",
+     "mb": 21.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.44.0-normal.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.44.0-opt.apk",
+     "mb": 21.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.44.0-opt.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.44.0-package.zip",
+     "mb": 178.8,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.44.0-store.apk",
+     "mb": 21.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.44.0-store.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.44.0-wifi.apk",
+     "mb": 21.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.44.0-wifi.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.45.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.45.0-full.apk",
+     "mb": 21.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.45.0-full.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.45.0-hard.apk",
+     "mb": 21.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.45.0-hard.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.45.0-normal-package.zip",
+     "mb": 142.5,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.45.0-normal.apk",
+     "mb": 21.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.45.0-normal.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.45.0-opt.apk",
+     "mb": 21.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.45.0-opt.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.45.0-package.zip",
+     "mb": 163.0,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.45.0-store.apk",
+     "mb": 21.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.45.0-store.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.45.0-wifi.apk",
+     "mb": 21.1,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.45.0-wifi.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.46.0",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.46.0-full.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.0-full.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.0-hard.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.0-hard.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.0-normal.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.0-normal.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.0-opt.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.0-opt.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.0-store.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.0-store.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.0-wifi.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.0-wifi.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.0-安卓版.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.0-安装包合集.zip",
+     "mb": 123.2,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": false,
+   "logged": false
+  },
+  {
+   "v": "1.46.1",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.46.1-full.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.1-full.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.1-hard.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.1-hard.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.1-normal.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.1-normal.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.1-opt.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.1-opt.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.1-store.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.1-store.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.1-wifi.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.1-wifi.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.1-安装包合集.zip",
+     "mb": 123.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.46.1-完整包.zip",
+     "mb": 183.9,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.47.2",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.47.2-full.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.47.2-full.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.47.2-hard.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.47.2-hard.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.47.2-normal.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.47.2-normal.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.47.2-opt.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.47.2-opt.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.47.2-pro.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.47.2-pro.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.47.2-store.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.47.2-store.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.47.2-wifi.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.47.2-wifi.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.48.3",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.48.3-full.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.48.3-full.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.48.3-hard.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.48.3-hard.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.48.3-normal.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.48.3-normal.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.48.3-opt.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.48.3-opt.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.48.3-pro.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.48.3-pro.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.48.3-store.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.48.3-store.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.48.3-wifi.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.48.3-wifi.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.49.4",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.49.4-full.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.4-full.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.4-hard.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.4-hard.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.4-normal.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.4-normal.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.4-opt.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.4-opt.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.4-pro.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.4-pro.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.4-store.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.4-store.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.4-wifi.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.4-wifi.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.49.5",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.49.5-full.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.5-full.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.5-hard.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.5-hard.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.5-normal.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.5-normal.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.5-opt.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.5-opt.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.5-pro.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.5-pro.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.5-store.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.5-store.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.5-wifi.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.5-wifi.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.49.6",
+   "date": "",
+   "title": "这一版只留了安装包，没有单独的更新说明",
+   "add": [],
+   "fix": [],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.49.6-full.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.6-full.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.6-hard.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.6-hard.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.6-normal.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.6-normal.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.6-opt.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.6-opt.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.6-pro.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.6-pro.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.6-store.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.6-store.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.6-wifi.apk",
+     "mb": 21.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.49.6-wifi.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": false
+  },
+  {
+   "v": "1.50.0",
+   "date": "",
+   "title": "拆成十四个版本",
+   "add": [
+    "normal / opt / hard / wifi / full / pro / store / enh / sec / team / style / laptop / smart / model",
+    "setup 安装器：一个页面挑版本装",
+    "完整包：主文件、源码、历史版本、在线更新数据库"
+   ],
+   "fix": [
+    "每个版本按名字裁剪首屏，不再把全部功能塞进每一版"
+   ],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.50.0-enh.apk",
+     "mb": 21.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.50.0-enh.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.50.0-full.apk",
+     "mb": 21.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.50.0-full.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.50.0-hard.apk",
+     "mb": 21.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.50.0-hard.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.50.0-laptop.apk",
+     "mb": 21.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.50.0-laptop.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.50.0-model.apk",
+     "mb": 21.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.50.0-model.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.50.0-normal.apk",
+     "mb": 21.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.50.0-normal.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.50.0-opt.apk",
+     "mb": 21.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.50.0-opt.apk.idsig",
+     "mb": 0.2,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": true
+  },
+  {
+   "v": "1.51.0",
+   "date": "2026-12-29",
+   "title": "双架构与崩溃兜底",
+   "add": [
+    "开屏双入口：进编辑器 / 挑版本",
+    "白底男声介绍视频 17 段",
+    "arm64-v8a + armeabi-v7a 双 ABI"
+   ],
+   "fix": [
+    "崩溃时先出崩溃页再退出，不再直接弹「已停止运行」",
+    "崩溃页独立进程 :crash"
+   ],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.51.0-enh.apk",
+     "mb": 36.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.51.0-enh.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.51.0-full.apk",
+     "mb": 36.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.51.0-full.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.51.0-hard.apk",
+     "mb": 36.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.51.0-hard.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.51.0-laptop.apk",
+     "mb": 36.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.51.0-laptop.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.51.0-model.apk",
+     "mb": 36.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.51.0-model.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.51.0-normal.apk",
+     "mb": 36.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.51.0-normal.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.51.0-opt.apk",
+     "mb": 36.2,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.51.0-opt.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": true
+  },
+  {
+   "v": "1.52.1",
+   "date": "2026-12-30",
+   "title": "工具箱变成真 App",
+   "add": [
+    "工程列表首页：图标 / 搜索 / 空态 / 每行 新建·改·备份·进入·删除 / 多选加删 / ＋ / ≡",
+    "模板库六张真模板：像素时钟、记账本、待办清单、AI 对话页、个人主页、打砖块",
+    "AI 接口对话写代码，回来的代码块能复制",
+    "评：0-100 分 + 问题点 + 改进点，配了接口还有 AI 评语",
+    "计：所有动作写进本机记录",
+    "备份单个 / 多选 / 整个应用，zip 进 Download",
+    "历史版本：全选自选导出清单 zip，已装的直接启动",
+    "产物：目录里所有 apk / zip / 文档点开就装或看",
+    "背景：默认白色，网图 + 流动 / 粒子 / 纯色，随时切换",
+    "悬浮窗：名字、大小、颜色、形状、功能，长按变麦克风",
+    "工程图标直接用应用真图标，不再自己生成",
+    "统计 / 收藏 / 排序 / 批量重命名 / 清理缓存 / 导出工程清单",
+    "网页版历史版本内置在 App 里，可换自己的网址"
+   ],
+   "fix": [
+    "布局不再横向溢出",
+    "安装版本下完自动弹安装"
+   ],
+   "del": [],
+   "files": [
+    {
+     "n": "cosine-1.52.1-enh-signed.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.1-enh-signed.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.1-enh.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.1-full-signed.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.1-full-signed.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.1-full.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.1-hard-signed.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.1-hard-signed.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.1-hard.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.1-laptop-signed.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.1-laptop-signed.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.1-laptop.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.1-model-signed.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.1-model-signed.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": true
+  },
+  {
+   "v": "1.52.2",
+   "date": "2026-12-30",
+   "title": "修闪退 + 照展示图 1 重排 + 直接进",
+   "add": [
+    "首页完全照展示图 1：顶栏 7 项、第二行（使用说明/计/切换服务器/排序/只看收藏）、搜索行（回收站/导入）、整框列表、底部 ＋/≡",
+    "工程行按手稿：图标+名称+新建·改·备份·进入，下一行日期与模板，右侧删除",
+    "四个文件随时下载：玩法文档、使用说明、更新说明、历史版本网页，加 versions.json 与工具箱 APK",
+    "导入：选历史版本清单 zip，读出里面所有版本和地址，点哪条下哪条",
+    "编辑器首页图标旁新增「Cosine 工具箱」入口，点进工具箱，长按下载独立 APK",
+    "首次启动不再问新手/老手，不再问工程放哪儿，不再走系统文件向导——权限一给自动铺文件"
+   ],
+   "fix": [
+    "悬浮窗在安卓 12–16 闪退（ForegroundServiceDidNotStartInTime）",
+    "悬浮窗失败会连累主界面"
+   ],
+   "del": [
+    "新手/老手选择",
+    "存储位置选择",
+    "系统文件向导"
+   ],
+   "files": [
+    {
+     "n": "cosine-1.52.2-enh-signed.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.2-enh-signed.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.2-enh.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.2-full-signed.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.2-full-signed.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.2-full.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.2-hard-signed.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.2-hard-signed.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.2-hard.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.2-laptop-signed.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.2-laptop-signed.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.2-laptop.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.2-model-signed.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.2-model-signed.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    }
+   ],
+   "apk": "",
+   "zip": "",
+   "zipAvail": true,
+   "logged": true
+  },
+  {
+   "v": "1.52.3",
+   "date": "2026-12-31",
+   "title": "工具箱是能下载的选项 + 紫色激光 + 长按两种",
+   "add": [
+    "首页图标旁的「Cosine 工具箱」变成选项：点进去弹两行——下载工具箱 APK（37MB，装完独立使用）／直接打开工具箱（已内置，不用装），长按直接下载",
+    "工具栏图标改成真应用图标（不再是字母 C）",
+    "长按工程图标＝从相册选图换图标（自动裁方 192px 存进工程，列表立刻生效）",
+    "长按工程其他地方＝菜单：进入编辑器／重命名·改模板／备份／复制一份／删除／永久删除",
+    "每个选项都套紫色激光描边（永久删除红光），选中呼吸闪动",
+    "安装器内置历史版本（1.0 → 1.52.3，点哪版下哪版）+ 四个文件随时下载",
+    "工具箱内置历史版本网页与四个文件，随时下载",
+    "历史版本网页右下角新增「存一份 versions.json」",
+    "文档更新到 1.52.3：使用说明、更新说明（增删改逐条列）"
+   ],
+   "fix": [
+    "工具箱当按钮、不能下载的问题",
+    "长按不能换图标",
+    "历史版本网页不能导出数据"
+   ],
+   "del": [
+    "setup 里旧的字母 C 图标"
+   ],
+   "files": [
+    {
+     "n": "cosine-1.52.3-enh-signed.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.3-enh-signed.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.3-enh.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.3-full-signed.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.3-full-signed.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.3-full.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.3-hard-signed.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.3-hard-signed.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.3-hard.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.3-laptop-signed.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.3-laptop-signed.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.3-laptop.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.3-model-signed.apk",
+     "mb": 36.3,
+     "dir": false
+    },
+    {
+     "n": "cosine-1.52.3-model-signed.apk.idsig",
+     "mb": 0.3,
+     "dir": false
+    }
+   ],
+   "apk": "https://aka.doubaocdn.com/s/s8Ch2NP8kH",
+   "zip": "https://aka.doubaocdn.com/s/qUUoflpHAF",
+   "zipAvail": true,
+   "logged": true
+  }
+ ]
+}

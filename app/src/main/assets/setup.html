@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Cosine</title>
+<style>
+:root{--bg:#0b1017;--card:#131c27;--line:#22303f;--tx:#e8eef7;--tx2:#9aa8bb;--blue:#4c8dff;--purple:#a06bff;--green:#39d98a;--yellow:#ffbf47;--red:#ff6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Noto Sans CJK SC","PingFang SC",sans-serif;padding-bottom:90px}
+.hd{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#0d1520 70%,rgba(13,21,32,.86));border-bottom:1px solid var(--line);padding:14px 16px 10px;display:flex;align-items:center;gap:10px}
+/* 顶部图标用真应用图标 */
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.logo{overflow:hidden;width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#4c8dff,#a06bff);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;box-shadow:0 6px 18px rgba(76,141,255,.35)}
+.hd .t{font-size:17px;font-weight:800;letter-spacing:.5px}
+.hd .s{font-size:11px;color:var(--tx2);margin-top:2px}
+.hd .sw{margin-left:auto;font-size:12px;font-weight:700;color:#0b1017;background:linear-gradient(135deg,#39d98a,#4c8dff);border-radius:999px;padding:8px 13px;border:0}
+.tabs{display:flex;gap:8px;padding:12px 16px 4px;overflow-x:auto}
+.tab{flex:none;font-size:13px;padding:7px 14px;border-radius:999px;background:#182231;color:var(--tx2);border:1px solid var(--line)}
+.tab.on{background:linear-gradient(135deg,#4c8dff,#7f6bff);color:#fff;border-color:transparent;font-weight:800}
+h2{font-size:15px;margin:18px 16px 8px;display:flex;align-items:center;gap:8px}
+h2 i{width:4px;height:15px;border-radius:2px;background:linear-gradient(180deg,#4c8dff,#a06bff);display:inline-block}
+.hint{margin:0 16px 10px;font-size:12px;color:var(--tx2);line-height:1.7}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 16px 10px;padding:13px 14px;display:flex;gap:12px;align-items:flex-start;position:relative;overflow:hidden}
+.ico{width:46px;height:46px;border-radius:12px;flex:none;background:linear-gradient(135deg,#233246,#182231);border:1px solid #2a3a4d;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#8fc7ff}
+.card .mid{flex:1;min-width:0}
+.nm{font-size:14px;font-weight:800}
+.pk{font-size:11px;color:#7c8aa0;margin-top:3px;word-break:break-all}
+.ds{font-size:12px;color:var(--tx2);margin-top:5px;line-height:1.65}
+.sz{font-size:11px;color:#6f7d92;margin-top:5px}
+.bt{flex:none;align-self:center;font-size:12px;font-weight:800;padding:8px 12px;border-radius:9px;border:0;background:var(--blue);color:#06101c}
+.bt.g{background:var(--green)}
+.bt.y{background:#2a3648;color:#9fb0c6}
+.pg{height:6px;background:#0b1420;border-radius:99px;margin-top:9px;overflow:hidden}
+.pg b{display:block;height:100%;width:0;background:linear-gradient(90deg,#4c8dff,#a06bff,#39d98a);border-radius:99px;transition:width .3s}
+.tag{font-size:10px;padding:2px 7px;border-radius:99px;border:1px solid #2a3a4d;color:#8fc7ff;margin-left:6px}
+.tag.new{color:#c7a6ff;border-color:#4a3a6a;background:#1d1830}
+.doc{margin:0 16px;font-size:13px;line-height:1.85;color:#cdd8e8}
+.doc h3{font-size:14px;margin:20px 0 8px;color:#fff}
+.doc p{margin:0 0 10px}
+.doc ol,.doc ul{margin:0 0 12px;padding-left:20px}
+.doc li{margin-bottom:6px}
+.doc .box{background:#111a24;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.doc .warn{border-color:#5a3a3a;background:#1d1416}
+.shot{width:100%;border-radius:10px;border:1px solid var(--line);margin:6px 0 14px;display:block}
+.foot{margin:24px 16px 10px;font-size:11px;color:#66748a;line-height:1.8;text-align:center}
+.dlpanel{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(10,16,24,.97);border-top:1px solid #22303f;padding:10px 16px 14px;display:none}
+.dlpanel.show{display:block}
+.dlpanel .row{display:flex;align-items:center;gap:10px;font-size:12px;color:#cdd8e8}
+.dlpanel .row b{color:#fff}
+.dlpanel .row .x{margin-left:auto;font-size:11px;color:#7f8da3}
+#pcv{width:100%;height:44px;display:block;margin-top:2px}
+.mask{position:fixed;inset:0;z-index:40;background:rgba(6,10,16,.86);display:none;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(6px)}
+.mask.show{display:flex}
+.pv{width:100%;max-width:360px;background:#101a25;border:1px solid #2a3a4d;border-radius:16px;padding:20px}
+.pv h4{margin:0 0 6px;font-size:16px}
+.pv p{margin:0 0 14px;font-size:12px;color:#94a3b8;line-height:1.7}
+.pv input{width:100%;border:1px solid #2a3a4d;background:#0b1420;color:#fff;border-radius:10px;padding:11px 12px;font-size:14px;outline:none}
+.pv .bts{display:flex;gap:10px;margin-top:12px}
+.pv .bts button{flex:1;border:0;border-radius:10px;padding:11px;font-size:13px;font-weight:800}
+.pv .ok{background:linear-gradient(135deg,#4c8dff,#a06bff);color:#fff}
+.pv .no{background:#1b2634;color:#9fb0c6}
+
+.hero{display:flex;flex-direction:column;gap:10px;margin:14px 16px 4px}
+.hcard{display:flex;align-items:center;gap:12px;border-radius:16px;padding:15px 14px;position:relative;overflow:hidden}
+.hcard.go{background:linear-gradient(135deg,#ffffff,#eaf1ff);box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.hcard.pick{background:#131c27;border:1px solid #2b3b4f}
+.hcard.go .hi{background:linear-gradient(135deg,#4c8dff,#7f6bff);color:#fff}
+.hcard.pick .hi{background:#1b2634;color:#8fc7ff;border:1px solid #2a3a4d}
+.hi{width:46px;height:46px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px}
+.ht{flex:1;min-width:0}
+.ht b{display:block;font-size:16px;font-weight:900}
+.ht span{display:block;font-size:11px;line-height:1.6;margin-top:3px}
+.hcard.go .ht b,.hcard.go .ht span{color:#0b1017}
+.hcard.go .ht span{color:#4a5a70}
+.hcard.pick .ht b{color:#fff}
+.hcard.pick .ht span{color:#9aa8bb}
+.ha{flex:none;font-size:12px;font-weight:800}
+.hcard.go .ha{color:#2f6bff}
+.hcard.pick .ha{color:#7f8da3}
+
+.dlrow{display:flex;gap:8px;margin:10px 16px 4px;flex-wrap:wrap}
+.dlrow button{flex:1;min-width:92px;border:0;border-radius:10px;padding:11px 10px;font-size:13px;font-weight:800}
+.docitem{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 16px 8px;padding:11px 13px;display:flex;gap:10px;align-items:center}
+.docitem .chk{width:20px;height:20px;border-radius:6px;border:1.5px solid #3a4b60;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:#0b1017}
+.docitem .chk.on{background:linear-gradient(135deg,#39d98a,#4c8dff);border-color:transparent;color:#04121c;font-weight:900}
+.docitem .nm{font-size:13px;font-weight:700;word-break:break-all}
+.docitem .sz{font-size:10px;color:#6f7d92;margin-top:2px}
+.docitem .rd{margin-left:auto;font-size:11px;color:#8fc7ff;flex:none}
+#reader{position:fixed;inset:0;z-index:60;background:#0b1017;display:none;flex-direction:column}
+#reader .rh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:#0d1520}
+#reader .rt{font-size:14px;font-weight:800;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#reader .rb{flex:none;font-size:12px;font-weight:800;color:#0b1017;background:linear-gradient(135deg,#39d98a,#4c8dff);border:0;border-radius:9px;padding:7px 12px}
+#reader .rc{flex:1;overflow:auto;padding:14px 16px 40px;font-size:13px;line-height:1.85;color:#cdd8e8;white-space:pre-wrap;word-break:break-word}
+.swgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 16px 0}
+.switem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.switem b{display:block;font-size:13px}
+.switem span{display:block;font-size:10px;color:#7c8aa0;margin-top:4px}
+.switem.on{border-color:#4c8dff;box-shadow:0 0 0 2px rgba(76,141,255,.22) inset}
+/* 历史版本 / 四个文件 列表 */
+.item{display:flex;align-items:center;gap:10px;margin:8px 16px;padding:10px 12px;background:var(--card);
+  border:1px solid var(--line);border-radius:12px}
+.item .ic2{width:44px;height:44px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:900;color:#9fd0ff;background:#141d2a;border:1px solid #26384c}
+.item .mid{flex:1;min-width:0}
+.item .n{font-size:13px;font-weight:900;color:#e8eef7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .d{font-size:10px;color:#7c8aa0;margin-top:3px}
+.item .dl{border:0;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:900;color:#fff;
+  background:linear-gradient(135deg,#4c8dff,#a06bff)}
+.item .no{font-size:10px;color:#5f6d80}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <div class="logo"><img src="appicon.png" alt=""></div>
+  <div>
+    <div class="t">Cosine</div>
+    <div class="s">1.53.0 · 十四个版本 + 全套资料 + 11 个新功能</div>
+  </div>
+  <button class="sw" onclick="showSwitch()">智能切换</button>
+  <button class="sw" style="margin-left:6px;background:linear-gradient(135deg,#a06bff,#4c8dff)" onclick="location.href='m153.html'">1.53 新功能</button>
+  <button class="sw" style="margin-left:6px;background:linear-gradient(135deg,#4c8dff,#39d98a)" onclick="location.href='pack.html'">全套</button>
+</div>
+
+<div class="tabs" id="tabs">
+  <div class="tab on" data-t="apk">十四个版本</div>
+  <div class="tab" data-t="doc">资料库</div>
+  <div class="tab" data-t="res">资源包</div>
+  <div class="tab" data-t="vid">介绍视频</div>
+  <div class="tab" data-t="set">设置</div>
+  <div class="tab" data-t="src">源码</div>
+  <div class="tab" data-t="law">隐私政策</div>
+  <div class="tab" data-t="log">更新日志</div>
+</div>
+
+<!-- ================= 十四个版本 ================= -->
+<div id="p-apk">
+  <div class="hero">
+    <div class="hcard go" onclick="enterEditor()">
+      <div class="hi">▶</div>
+      <div class="ht">
+        <b>进入编辑器</b>
+        <span>直接进<b style="color:#fff">全面版</b>编辑器；没装全面版就自动切到手机里已装的版本</span>
+      </div>
+      <div class="ha">进入 ›</div>
+    </div>
+    <div class="hcard pick" onclick="pickVersion()">
+      <div class="hi">14</div>
+      <div class="ht">
+        <b>选择其他版本</b>
+        <span>十四个版本，包名各不同，可以装好几个；点开挑一版</span>
+      </div>
+      <div class="ha">挑选 ›</div>
+    </div>
+  </div>
+
+  <h2><i></i>原七版 · 编程用</h2>
+  <div class="hint">这七个是编辑器本体，包名各不相同，可同时装；同一套证书，装新版能覆盖旧版，工程不丢。长按左侧图标可以打开隐私空间。</div>
+  <div id="apk-list"></div>
+</div>
+
+
+<!-- ================= 资料库 ================= -->
+<div id="p-doc" style="display:none">
+  <h2><i></i>资料库 · 12 份文档</h2>
+  <div class="hint">这些文档就在安装包里，不联网也能读。读完想留一份，去「设置 → 保存到手机」，勾上要的、点保存，就能在文件管理里看到。</div>
+  <div id="doc-list"></div>
+  <h2><i></i>历史版本 · 想下哪版点哪版</h2>
+  <div class="hint">老版本都留着，装错版本也能退回去。没有直链的那些，只留了说明（当年没存下载地址）。</div>
+  <div id="hist-list"></div>
+  <h2><i></i>四个文件 · 随时下载</h2>
+  <div class="hint">玩法文档、使用说明、更新说明、历史版本网页，点一下存到 Download。</div>
+  <div id="four-list"></div>
+  <div class="doc">
+    <h3>资料库还带什么</h3>
+    <div class="box">
+      <p>· <b>下载链接清单.txt</b>：十四个版本的包名 + 直链，一行一个，复制就能下。</p>
+      <p>· <b>版本对照表.txt</b>：APK 名字 ↔ 包名 ↔ 一句话定位，防止下错版本。</p>
+      <p>· 这两份也在「设置 → 保存到手机」里一起写出去。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 介绍视频 ================= -->
+<div id="p-vid" style="display:none">
+  <h2><i></i>十四个版本介绍视频</h2>
+  <div class="hint">一条一段，竖屏 1080×1920，点开就播；整套视频在完整包 <span style="color:#8fc7ff">主文件/视频-1.51.0/</span> 里。</div>
+  <div id="vid-list"></div>
+</div>
+
+<!-- ================= 资源包 ================= -->
+<div id="p-res" style="display:none">
+  <h2><i></i>完整包与资源</h2>
+  <div class="hint">装完 APK 还想拿全套文件（源码、文档、打印图、引擎、电脑端）就下这些。下载进度会存在本机，断网会自动暂停，联网从断点接着下。</div>
+  <div id="res-list"></div>
+</div>
+
+<!-- ================= 源码 ================= -->
+<div id="p-src" style="display:none">
+  <h2><i></i>源码与构建</h2>
+  <div class="hint">源码包已剔除 build 缓存和签名密钥，解压后改完能直接编。</div>
+  <div id="src-list"></div>
+  <div class="doc">
+    <h3>怎么编出安装包</h3>
+    <div class="box">
+      <p>1. 用 Android Studio 打开解压出来的目录（或命令行进到目录）。</p>
+      <p>2. 需要 JDK 17 与 Android SDK（compileSdk 34 / build-tools 34.0.0）。</p>
+      <p>3. 命令：<br><span style="color:#8fc7ff">gradle --offline :app:assembleNormalRelease</b></span></p>
+      <p>4. 产物在 <span style="color:#8fc7ff">app/build/outputs/apk/normal/release/</span>。</p>
+      <p>5. 签名：zipalign 对齐后用 apksigner 签，证书要跟旧版一致，否则不能覆盖升级。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 隐私政策 ================= -->
+<div id="p-law" style="display:none">
+  <div class="doc">
+    <h3>Cosine 安装包 · 隐私政策与安全隐患说明</h3>
+    <p>版本：2026-12-29（随 1.50.0 发布）　适用：本安装包 App 及其引导下载的全部 cosine 版本</p>
+
+    <div class="box">
+      <p><b>一、十四个版本是怎么来的</b></p>
+      <p>cosine 最早只有一版。2026-11 起按“给不同的人不同的刀”拆版本：</p>
+      <ol>
+        <li><b>原始版</b>（top.cosine.editor）—— 全功能，默认推荐。</li>
+        <li><b>优化版</b>（.opt）—— 只留编辑 / 预览 / 保存 / 打包，给只想写代码的人。</li>
+        <li><b>高难版</b>（.hard）—— 语音圆钮、ADB、无障碍、代码助手，给折腾的人。</li>
+        <li><b>WIFI 版</b>（.wifi）—— 编程能力全在，另加网络与蓝牙一整套。</li>
+        <li><b>全面版</b>（.full）—— 一个包装七版，启动时选版本，装机最省事。</li>
+        <li><b>专业版</b>（.pro）—— 密码箱、人脸锁、引擎、终端、虚拟机入口全开。</li>
+        <li><b>商店精简版</b>（.store）—— 去掉提权 / 自动化 / 拦截，低风险上架用。</li>
+        <li><b>增强版</b>（.plus）—— 原七版能力加四个中心，一个不裁（1.50.0 新增）。</li>
+        <li><b>安全中心版</b>（.sec）—— 开屏就是排错台：12 类问题归档、本机报错、AI 离线包（1.50.0 新增）。</li>
+        <li><b>团队版</b>（.team）—— 开屏就是团队中心，连 GitHub 仓库看成员、权限、提交（1.50.0 新增）。</li>
+        <li><b>多样式版</b>（.style）—— 开屏就是六种屏幕形态：电脑 / 平板 / 手机 / 电视 / 手表 / 三折屏（1.50.0 新增）。</li>
+        <li><b>64 位笔记本电脑</b>（.laptop）—— 开屏直接进 Win10 桌面，笔记本紧凑排版（1.50.0 新增）。</li>
+        <li><b>32 位智能电脑</b>（.smart）—— 开屏直接进 Win10 桌面，一体机大图标单栏，老机省资源（1.50.0 新增）。</li>
+        <li><b>建模工具版</b>（.model）—— 开屏直接进 Christian 建模，导出场景 JSON（1.50.0 新增）。</li>
+      </ol>
+      <p>后七版不是“同一个编辑器塞满”：每版按名字裁剪首屏与入口，别的版本的功能不会出现在它的界面里。</p>
+    </div>
+
+    <div class="box">
+      <p><b>二、“历史版本”是怎么留的</b></p>
+      <p>每次发版，旧的安装包与压缩包不删，统一放进 <span style="color:#8fc7ff">完整包/历史版本/</span>，并保留当时的说明文档。项目根目录另有 <span style="color:#8fc7ff">历史归档/</span>，存放 1.13.0 以来的全部旧 zip（共 73 个，扫描报告逐条列了文件名、体积、内部版本号）。</p>
+      <p>为什么留：一是出问题时能退回上一版对比；二是能查“这个功能是哪一版加的”。历史包里的版本号是当时真实的版本号，不会被改成新版本号——这是审计需要，不是文件没更新。</p>
+    </div>
+
+    <div class="box">
+      <p><b>三、版本更新记录（近几版）</b></p>
+      <ol>
+        <li><b>1.49.6</b> —— 七个版本，稳定版基线。</li>
+        <li><b>1.50.0 / versionCode 70</b> —— 新增七版（增强 / 安全中心 / 团队 / 多样式 / 64位笔记本 / 32位智能电脑 / 建模工具）；隐私政策加三节；Win10 桌面按形态注入缩放（0.8～1.18）。</li>
+        <li><b>1.51.0（下一版）</b> —— 编程版与工具箱合成两个启动器，插件式资源包、断点续传，32 位机型支持。</li>
+      </ol>
+      <p>每次更新的完整说明在 <span style="color:#8fc7ff">完整包/主文件/更新说明/</span>，按版本号一个文件。</p>
+    </div>
+
+    <div class="box">
+      <p><b>四、下载页与两张打印图</b></p>
+      <p>下载页：<span style="color:#8fc7ff">1118xy.github.io/cosine/pc/</span>，列着十四个版本、每个版本的包名与说明，点一下直接下 APK；页面还挂着 AI 离线包（ai-pack.zip）与系统文件包（sys-pack.zip）。</p>
+      <p>两张打印图是给不方便看手机的人用的：A4 300dpi、一页一张、右下角有紫色连笔签名，二维码是当前版本的下载链接。第一张是“下载地址”，第二张是“怎么用、文件放哪”。</p>
+      <img class="shot" src="shots/p1.png" alt="打印图一：下载地址">
+      <img class="shot" src="shots/p2.png" alt="打印图二：使用方法与结构">
+      <p>这两张图也随完整包一起发（<span style="color:#8fc7ff">完整包/主文件/打印图/</span>），二维码过期就作废，每版重出一次。</p>
+    </div>
+
+    <div class="box warn">
+      <p><b>五、安全隐患与我们知道的上限（务必看完）</b></p>
+      <ol>
+        <li><b>安卓跑不了 Windows 的 EXE。</b>电脑界面里导入 EXE 只做识别与登记（名字、图标、版本、大小），不会执行。谁跟你说“手机上跑 EXE”都是模拟层。</li>
+        <li><b>镜像包只读。</b>ISO / IMG 只能列目录、看文件、单独提取，不做挂载引导，也不能从镜像启动系统。</li>
+        <li><b>装未知来源应用有风险。</b>装 APK 前请核对设置里显示的包名与版本号；来源不明的“cosine 破解版”我们一律不认。</li>
+        <li><b>令牌是敏感信息。</b>团队中心填的 GitHub 令牌只存本机（SharedPreferences），不上传；建议只给最小权限，用完点断开并删除。</li>
+        <li><b>隐私空间密码丢了打不开。</b>密码只在本地做哈希比对，没有服务器也没有后门，忘了只能清数据，里面的文件一起没。</li>
+        <li><b>root / ADB / 无障碍是高权限。</b>高难版与专业版里这些入口会改系统设置，误操作可能导致应用异常；不确定就别开。</li>
+        <li><b>下载要校验。</b>本站下载的包都带同一套签名；用 <span style="color:#8fc7ff">apksigner verify</span> 能验。校验不过的包不要装。</li>
+        <li><b>断点续传会写本地文件。</b>下载中的 .part 文件存在应用私有目录，卸载即清；不收集、不上传你的任何文件内容。</li>
+        <li><b>截图与外发。</b>本安装包不截屏、不读通讯录、不读短信；分享出去的打印图里有你的下载链接，注意别发到公开群。</li>
+        <li><b>数据备份。</b>刷机 / 清数据 / 重装系统前，先把工程目录整包导出，我们没有云端备份服务。</li>
+      </ol>
+    </div>
+
+    <div class="box">
+      <p><b>六、本安装包收集什么</b></p>
+      <p>什么也不收集。它只做三件事：列出十四个版本、把文件下到你手机上、记住你上次下到百分之几。没有账号、没有埋点、没有统计上传。下载链接是公开直链，不携带你的设备信息。</p>
+    </div>
+
+    <div class="box">
+      <p><b>七、隐私空间</b></p>
+      <p>长按任意版本卡片左侧的图标会弹出隐私空间入口。第一次进去自己设密码（至少 4 位），之后每次要输。密码只在本机做哈希保存，明文不落地、不上传。里面可以放你不想给人看的工程与文件，位置在应用私有目录，别的应用读不到。</p>
+    </div>
+
+    <div class="box">
+      <p><b>八、联系与出处</b></p>
+      <p>作者：谢勇（xy）　仓库：github.com/1118xy/cosine　下载页：1118xy.github.io/cosine/pc/</p>
+      <p>发现安全问题或想反馈，走仓库 Issues；涉及未成年人的内容一律先给监护人看。</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================= 设置 ================= -->
+<div id="p-set" style="display:none">
+  <h2><i></i>设置 · 保存到手机</h2>
+  <div class="hint">下载完找不到文件？多半是还没保存。这里勾上要的文件，点<b>保存到手机</b>，就会写进
+    <span style="color:#8fc7ff">内部存储/Download/Cosine资料库</span>；文件管理 → 内部存储 → Download → Cosine资料库 就能看到。
+    另外还会写一份到应用目录（Android/data/top.cosine.setup/files/Cosine资料库），两份互为备份。</div>
+  <div class="dlrow">
+    <button class="bt y" onclick="pickAll(1)">全选</button>
+    <button class="bt y" onclick="pickAll(0)">全不选</button>
+    <button class="bt g" id="savebtn" onclick="doSave()">保存到手机</button>
+  </div>
+  <div id="set-list"></div>
+  <div id="set-result" class="box" style="margin:12px 16px;display:none"></div>
+  <h2><i></i>手机里已经有的</h2>
+  <div id="saved-list" class="hint">点上面的「保存到手机」之后，这里会列出来。</div>
+
+  <h2><i></i>关于这个 App</h2>
+  <div class="doc">
+    <div class="box">
+      <p>名字：<b>Cosine</b>（原来叫「Cosine 安装包」，去掉“安装包”三个字，因为它现在不只装包）。</p>
+      <p>作用：十四个版本集中下载、整套资料随身带、把文件保存到手机内存、长按图标进隐私空间。</p>
+      <p id="verline">版本：1.52.3 · versionCode 74</p>
+      <p>包名：top.cosine.setup　证书与十四个版本同一套</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 更新日志 ================= -->
+<div id="p-log" style="display:none">
+  <div class="doc">
+    <h3>1.50.0 · 2026-12-29</h3>
+    <ul>
+      <li>新增七个版本：增强 / 安全中心 / 团队 / 多样式 / 64位笔记本电脑 / 32位智能电脑 / 建模工具版</li>
+      <li>后七版按名字裁剪首屏与入口，开屏直接进本版主场</li>
+      <li>新增本安装包：十四个版本集中下载，带炫酷进度与断点续传</li>
+      <li>隐私政策新增：十四版来历、历史版本、更新记录、下载页与两张截图、十项安全隐患</li>
+      <li>Win10 桌面按屏幕形态注入缩放：手表 0.8 / 手机 0.86 / 笔记本 0.94 / 平板 1.05 / 电视 1.12 / 智能电脑 1.18</li>
+    </ul>
+    <h3>1.49.6</h3>
+    <ul><li>七版稳定基线，修复安卓 6.0 安装与打包问题</li></ul>
+    <h3>1.48.3</h3>
+    <ul><li>在线更新数据库、思维导图与文件夹说明图补齐</li></ul>
+  </div>
+</div>
+
+<div class="foot">cosine 1.52.3 · versionCode 74 · 作者 谢勇（xy）<br>github.com/1118xy/cosine · 隐私政策 2026-12-30</div>
+
+<div class="dlpanel" id="dlp">
+  <div class="row"><b id="dlname">下载中</b><span id="dlpct">0%</span><span class="x" onclick="hideDl()">收起</span></div>
+  <canvas id="pcv"></canvas>
+</div>
+
+<div id="reader"></div>
+
+<div class="mask" id="mask">
+  <div class="pv">
+    <h4 id="mvt">隐私空间</h4>
+    <p id="mvd">输入密码进入。密码只存本机，忘了只能清数据。</p>
+    <input id="mvp" type="password" inputmode="numeric" placeholder="密码（至少 4 位）">
+    <div class="bts"><button class="no" onclick="closeMask()">取消</button><button class="ok" id="mvok">进入</button></div>
+  </div>
+</div>
+
+<script>
+/* ===== 历史版本与四个文件（1.52.2 内置，不联网也能下） ===== */
+var HIST=[
+ ["1.52.2","修闪退 + 照展示图 1 重排 + 直接进","2026-12-30",""],
+ ["1.52.1","工具箱变成真 App","2026-12-30","mnbk3UKBbu"],
+ ["1.51.0","双架构与崩溃兜底","2026-12-29","lsmiYrcPly"],
+ ["1.50.0","拆成十四个版本","2026-12-28",""],
+ ["1.49.6","历史版本双包","2026-12-27",""],
+ ["1.49.5","电脑版与离线包","2026-12-26",""],
+ ["1.43.0","Christian 3D","2026-12-18",""],
+ ["1.14.0","去掉不该有的，补上该有的","2026-12-10",""],
+ ["1.13.0","设置闪退与全屏退不出","2026-12-08",""],
+ ["1.12.0","预览页选文件修好","2026-12-06",""],
+ ["1.9.6","找到真凶：包名","2026-12-02",""],
+ ["1.0.0","第一个能用的版本","2026-11-28",""]
+];
+var FOUR=[
+ ["玩法文档（18 节）","doc"],
+ ["使用说明（一页看完）","usage"],
+ ["更新说明（1.52.2 改了什么）","update"],
+ ["历史版本网页","hist"],
+ ["历史版本数据 versions.json","json"]
+];
+function renderHist(){
+  var box=document.getElementById("hist-list"); if(!box)return;
+  var h="";
+  HIST.forEach(function(x){
+    h+='<div class="item"><div class="ic2">'+x[0]+'</div><div class="mid"><div class="n">'+x[1]+'</div>'
+     +'<div class="d">'+x[2]+(x[3]?' · 可下载':' · 只留了说明')+'</div></div>'
+     +(x[3]?'<button class="dl" onclick="dlHist(\''+x[3]+'\',\'cosine-'+x[0]+'.apk\')">下载</button>':'<span class="no">无直链</span>')
+     +'</div>';
+  });
+  box.innerHTML=h;
+}
+function dlHist(code,name){ if(window.CosSet&&CosSet.download) CosSet.download("https://aka.doubaocdn.com/s/"+code,name); }
+function renderFour(){
+  var box=document.getElementById("four-list"); if(!box)return;
+  var h="";
+  FOUR.forEach(function(x){
+    h+='<div class="item"><div class="ic2">档</div><div class="mid"><div class="n">'+x[0]+'</div><div class="d">Download/</div></div>'
+     +'<button class="dl" onclick="saveFour(\''+x[1]+'\')">保存</button></div>';
+  });
+  box.innerHTML=h;
+}
+function saveFour(k){ if(window.CosSet&&CosSet.saveFile){ var r=CosSet.saveFile(k); if(r&&r.indexOf("ok")>=0) alert("已存到 Download"); else alert("没存成"); } }
+renderHist(); renderFour();
+
+var V=[
+ {n:"安卓版（原始版）",p:"top.cosine.editor",u:"s8Ch2NP8kH",d:"功能全开，默认推荐。写代码、预览、打包、文件管理都在。",b:""},
+ {n:"优化版",p:"top.cosine.editor.opt",u:"gIU82WsfSF",d:"只留编辑 / 预览 / 保存 / 打包，去掉 3D 与重功能，启动最快。",b:""},
+ {n:"高难版",p:"top.cosine.editor.hard",u:"OXejLWZpwc",d:"语音圆钮、ADB、无障碍、代码助手，给愿意折腾的人。",b:""},
+ {n:"WIFI 版",p:"top.cosine.editor.wifi",u:"ERAA6vtT0m",d:"编程能力全在，另加网络抓包、蓝牙、局域网分享。",b:""},
+ {n:"全面版",p:"top.cosine.editor.full",u:"Hy6aSddnkp",d:"一个包装七版，启动时选版本，装机最省事。",b:""},
+ {n:"专业版",p:"top.cosine.editor.pro",u:"clc0rk1M5i",d:"密码箱、人脸锁、引擎、终端、虚拟机入口全开。",b:""},
+ {n:"商店精简版",p:"top.cosine.editor.store",u:"fV7wghS3vC",d:"去掉提权 / 自动化 / 拦截，低风险上架用。",b:""},
+ {n:"增强版",p:"top.cosine.editor.plus",u:"hNUbILpxf7",d:"原七版能力 + 四个中心 + 电脑桌面，一个不裁。",b:"新"},
+ {n:"安全中心版",p:"top.cosine.editor.sec",u:"fCUTcCfaBt",d:"开屏就是排错台：12 类问题归档、本机最近 4 条报错、AI 离线包。",b:"新"},
+ {n:"团队版",p:"top.cosine.editor.team",u:"VbOuVDAxby",d:"开屏就是团队中心：填 GitHub 令牌与仓库，看成员、权限、最近提交。",b:"新"},
+ {n:"多样式版",p:"top.cosine.editor.style",u:"pEf3chDUSy",d:"开屏就是六形态：电脑 / 平板 / 手机 / 电视 / 手表 / 三折屏。",b:"新"},
+ {n:"64位笔记本电脑",p:"top.cosine.editor.laptop",u:"AXUbUaeggH",d:"开屏直接进 Win10 桌面，笔记本 0.94 紧凑排版。",b:"新"},
+ {n:"32位智能电脑",p:"top.cosine.editor.smart",u:"wYOepPN4Yo",d:"开屏直接进 Win10 桌面，一体机 1.18 大图标单栏，老机省资源。",b:"新"},
+ {n:"建模工具版",p:"top.cosine.editor.model",u:"381bXN2PWJ",d:"开屏直接进 Christian 建模：图元、材质、导出场景 JSON。",b:"新"}
+,{n:"工具箱",p:"top.cosine.toolbox",u:"FIsUnU9Cqa",d:"工程列表、模板库、AI 对话、评析、设置、网页版历史版本，一个包里全在。",b:"新"}
+];
+var R=[
+ {n:"完整包 ZIP（1.52.3 全套）",p:"apk + 源码 + 历史版本 + 电脑版 + 资源",u:"EHLI203Vkr",d:"十六个 APK、工具箱与安装器、源码、电脑版十四文件 + cosine 全能版、历史版本网页、在线库、视频、打印图，一个压缩包全给。",s:"668MB"},
+ {n:"安装包合集 ZIP",p:"只要 APK 就下这个",u:"efTvU3oKIe",d:"十四个 APK 打包，省得一个个点。",s:"150MB"},
+ {n:"系统包 1.50.0",p:"six modes",u:"XlMW34xDf0",d:"六种屏幕形态的布局与缩放，切模式前先装。",s:"1.1KB"},
+ {n:"电脑包 1.1",p:"top.cosine.pc",u:"2spYfriB5L",d:"独立电脑 APK + Windows10 网页版，浏览器打开就能用。",s:"147KB"},
+ {n:"整套介绍视频",p:"17 段 mp4",u:"pJ4FjIVarY",d:"片头 + 十四版 + 片尾 + 合辑，竖屏 1080×1920。",s:"2MB"},
+ {n:"Christian 引擎包",p:"engine-16",u:"VvdDP4LiSk",d:"3D 场景与模板，建模与引擎功能要用。",s:"238KB"}
+];
+var S=[
+ {n:"cosine 1.50.0 源码",p:"已剔除 build 与密钥",u:"",d:"完整工程，改完能直接编；构建说明在下面。",s:"3.5MB"}
+];
+
+function q(u){return "https://aka.doubaocdn.com/s/"+u;}
+function render(){
+  var a="";
+  V.forEach(function(v,i){
+    a+='<div class="card"><div class="ico" data-i="'+i+'">C'+(i+1)+'</div><div class="mid">'
+      +'<div class="nm">'+v.n+(v.b?'<span class="tag new">'+v.b+'</span>':'')+'</div>'
+      +'<div class="pk">'+v.p+'</div><div class="ds">'+v.d+'</div><div class="sz">约 22MB · 同一套签名可覆盖升级</div>'
+      +'<div class="pg" id="pg'+i+'"><b></b></div></div>'
+      +'<button class="bt" onclick="dl(\''+q(v.u)+'\',\''+v.n+'.apk\',\''+i+'\')">下载</button></div>';
+  });
+  document.getElementById("apk-list").innerHTML=a;
+  var b="";
+  R.forEach(function(v,i){
+    b+='<div class="card"><div class="ico">R'+(i+1)+'</div><div class="mid"><div class="nm">'+v.n+'</div>'
+      +'<div class="pk">'+v.p+'</div><div class="ds">'+v.d+'</div><div class="sz">'+v.s+'</div></div>'
+      +'<button class="bt" onclick="dl(\''+q(v.u)+'\',\''+v.n.replace(/ /g,"")+'.zip\',\'r'+i+'\')">下载</button></div>';
+  });
+  document.getElementById("res-list").innerHTML=b;
+  var c="";
+  S.forEach(function(v,i){
+    c+='<div class="card"><div class="ico">S'+(i+1)+'</div><div class="mid"><div class="nm">'+v.n+'</div>'
+      +'<div class="ds">'+v.d+'</div><div class="sz">'+v.s+'</div></div>'
+      +'<button class="bt" onclick="dl(\''+q("VvdDP4LiSk")+'\',\'cosine-1.50.0-source.zip\',\'s'+i+'\')">下载</button></div>';
+  });
+  document.getElementById("src-list").innerHTML=c;
+  // 长按图标 → 隐私空间
+  var icons=document.querySelectorAll(".ico");
+  for(var i=0;i<icons.length;i++){
+    (function(el){
+      var t=0;
+      el.addEventListener("touchstart",function(){t=Date.now();},{passive:true});
+      el.addEventListener("touchend",function(){ if(Date.now()-t>550) openMask("privacy"); });
+      el.addEventListener("mousedown",function(){t=Date.now();});
+      el.addEventListener("mouseup",function(){ if(Date.now()-t>550) openMask("privacy"); });
+    })(icons[i]);
+  }
+}
+
+/* ---------- 下载：断点续传 + 粒子进度 ---------- */
+var cur=null, curId=-1, timer=null;
+function dl(url,name,key){
+  if(window.CosSet && CosSet.download){
+    curId=CosSet.download(url,name);
+    showDl(name,0);
+    if(timer) clearInterval(timer);
+    timer=setInterval(function(){
+      var s=CosSet.progress(curId);  // "pct|state"
+      var a=s.split("|"); var p=parseInt(a[0]||"0",10);
+      showDl(name,p);
+      if(a[1]==="done"){ clearInterval(timer); showDl(name,100); setTimeout(function(){
+          if(window.CosSet && CosSet.install) CosSet.install(curId);
+          hideDl(); },700); }
+      else if(a[1]==="fail"){ clearInterval(timer); document.getElementById("dlpct").textContent="失败，稍后自动重试"; }
+    },400);
+    // 同步卡片进度条
+    var g=document.getElementById("pg"+key);
+    if(g){ var iv=setInterval(function(){ var s=CosSet.progress(curId); var p=parseInt(s.split("|")[0]||"0",10);
+      g.firstElementChild.style.width=p+"%"; if(p>=100) clearInterval(iv); },500); }
+  } else { location.href=url; }
+}
+
+function showDl(name,p){
+  document.getElementById("dlp").classList.add("show");
+  document.getElementById("dlname").textContent=name;
+  document.getElementById("dlpct").textContent=p+"%";
+  drawParticles(p);
+}
+function hideDl(){ document.getElementById("dlp").classList.remove("show"); }
+
+var cv=document.getElementById("pcv"), cx=cv.getContext("2d"), parts=[], raf=null, pct=0;
+function drawParticles(p){
+  pct=p;
+  cv.width=cv.clientWidth*2; cv.height=88;
+  if(!parts.length){ for(var i=0;i<70;i++) parts.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.8+0.4,v:Math.random()*0.7+0.25,a:Math.random()*0.8+0.2}); }
+  if(raf) cancelAnimationFrame(raf);
+  loop();
+}
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  var w=cv.width, h=cv.height, lim=w*pct/100;
+  for(var i=0;i<parts.length;i++){
+    var q2=parts[i]; q2.x+=q2.v; if(q2.x>w) q2.x=0;
+    var inside=q2.x<lim;
+    var g=cx.createRadialGradient(q2.x,q2.y,0,q2.x,q2.y,q2.r*6);
+    g.addColorStop(0, inside?"rgba(140,210,255,.95)":"rgba(90,120,160,.30)");
+    g.addColorStop(1,"rgba(0,0,0,0)");
+    cx.fillStyle=g; cx.beginPath(); cx.arc(q2.x,q2.y,q2.r*6,0,6.283); cx.fill();
+  }
+  var gr=cx.createLinearGradient(0,0,w,0);
+  gr.addColorStop(0,"#4c8dff"); gr.addColorStop(.6,"#a06bff"); gr.addColorStop(1,"#39d98a");
+  cx.fillStyle="rgba(20,30,44,.9)"; cx.fillRect(0,h-8,w,8);
+  cx.fillStyle=gr; cx.fillRect(0,h-8,lim,8);
+  // 亮头
+  cx.shadowBlur=18; cx.shadowColor="#a06bff"; cx.fillStyle="#fff";
+  cx.beginPath(); cx.arc(lim,h-4,3.4,0,6.283); cx.fill(); cx.shadowBlur=0;
+  raf=requestAnimationFrame(loop);
+}
+
+/* ---------- 智能切换 ---------- */
+function showSwitch(){
+  var installed={};
+  if(window.CosSet && CosSet.installedList){ try{ installed=JSON.parse(CosSet.installedList()); }catch(e){} }
+  var h='<h4>智能切换 · 选一个版本进去</h4><p>已安装的会直接打开；没装的先去「十四个版本」下载。这里只做跳转，不改任何数据。</p><div class="swgrid">';
+  V.forEach(function(v,i){
+    var ok=installed[v.p]?true:false;
+    h+='<div class="switem'+(ok?' on':'')+'" onclick="jump(\''+v.p+'\')"><b>'+v.n+'</b><span>'+(ok?'已安装 · 点击打开':'未安装')+'</span></div>';
+  });
+  h+='</div><div class="bts" style="margin-top:14px"><button class="no" onclick="closeMask()">关掉</button></div>';
+  document.getElementById("pv-inner")?0:0;
+  var pv=document.querySelector(".pv");
+  pv.innerHTML=h; document.getElementById("mask").classList.add("show");
+  window.__mode="switch";
+}
+function jump(pkg){ try{ window.CosSet.launch(pkg); }catch(e){} closeMask(); }
+
+/* ---------- 隐私空间 ---------- */
+var maskMode="";
+function openMask(mode){
+  maskMode=mode; window.__mode=mode;
+  var pv=document.querySelector(".pv");
+  if(mode==="privacy"){
+    var has = window.CosSet && CosSet.hasPrivacy ? CosSet.hasPrivacy() : false;
+    pv.innerHTML='<h4>隐私空间</h4><p>'+(has?'输入密码进入。密码只存本机，忘了只能清数据。':'第一次进来，先设一个密码（至少 4 位）。之后长按图标就能进。')
+      +'</p><input id="mvp" type="password" inputmode="numeric" placeholder="密码（至少 4 位）">'
+      +'<div class="bts"><button class="no" onclick="closeMask()">取消</button><button class="ok" onclick="'+(has?'tryIn()':'setPw()')+'">'+(has?'进入':'设置')+'</button></div>';
+  }
+  document.getElementById("mask").classList.add("show");
+}
+function closeMask(){ document.getElementById("mask").classList.remove("show"); }
+function setPw(){
+  var v=document.getElementById("mvp").value;
+  if(!v||v.length<4){ alert("至少 4 位"); return; }
+  try{ CosSet.setPrivacy(v); }catch(e){}
+  closeMask(); setTimeout(function(){ alert("隐私空间已开：长按任意图标可再次进入。"); },100);
+}
+function tryIn(){
+  var v=document.getElementById("mvp").value;
+  var ok=false; try{ ok=CosSet.checkPrivacy(v); }catch(e){}
+  if(ok){ closeMask(); try{ CosSet.openVault(); }catch(e){} } else { alert("密码不对"); }
+}
+
+/* ---------- tab ---------- */
+document.getElementById("tabs").addEventListener("click",function(e){
+  var t=e.target; if(!t.classList.contains("tab")) return;
+  var all=document.querySelectorAll(".tab");
+  for(var i=0;i<all.length;i++) all[i].classList.remove("on");
+  t.classList.add("on");
+  ["apk","doc","res","vid","src","law","set","log"].forEach(function(k){ document.getElementById("p-"+k).style.display="none"; });
+  document.getElementById("p-"+t.getAttribute("data-t")).style.display="block";
+  window.scrollTo(0,0);
+});
+
+
+
+/* ================= 开屏两个入口 ================= */
+function enterEditor(){
+  var r=""; try{ r=CosSet.launchEditor(); }catch(e){ r="{\"ok\":0}"; }
+  var o={}; try{ o=JSON.parse(r); }catch(e){ o={ok:0}; }
+  if(o && o.ok) return;
+  alert("手机里还没装编辑器。\n\n先点下面任意一版下载安装（推荐「全面版」，一个包就有七版），装完再回来点这里。");
+  pickVersion();
+}
+function pickVersion(){
+  var el=document.getElementById("apk-list");
+  if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+  else window.scrollTo(0,260);
+}
+
+/* ================= 1.51.0：资料库 / 设置 / 视频 ================= */
+var DOCS=[];
+try{ DOCS=JSON.parse(CosSet.docs()); }catch(e){ DOCS=[]; }
+var PICK={};
+DOCS.forEach(function(d){ PICK[d.n]=1; });
+
+var VIDS=[
+ {n:"片头 · cosine 1.51.0（男声旁白）",u:"3ccALvBosC",d:"十四个版本一口气讲清：哪些是编辑器，哪些是工具。",t:"16 秒"},
+ {n:"01 安卓版（原始版）",u:"gCBvJC7DVX",d:"功能全开，默认推荐；写代码、预览、打包、文件管理都在。",t:"13 秒"},
+ {n:"02 优化版",u:"U8hOcKQMsE",d:"只留编辑 / 预览 / 保存 / 打包，启动最快。",t:"11 秒"},
+ {n:"03 高难版",u:"vbSbY2uujN",d:"语音圆钮、ADB、无障碍、代码助手全开。",t:"12 秒"},
+ {n:"04 WIFI 版",u:"ZLsrSsQeQ5",d:"编程能力全在，另加网络抓包、蓝牙、局域网分享。",t:"9 秒"},
+ {n:"05 全面版",u:"hmzkS31gaf",d:"一个包装七版，启动时选版本，装机最省事。",t:"11 秒"},
+ {n:"06 专业版",u:"jWwQlk8wiF",d:"密码箱、人脸锁、引擎、终端、虚拟机入口全开。",t:"10 秒"},
+ {n:"07 商店精简版",u:"ltIHCqqWod",d:"去掉提权 / 自动化 / 拦截，低风险上架用。",t:"10 秒"},
+ {n:"08 增强版",u:"Uj5XnV5xcr",d:"原七版能力 + 四个中心 + 电脑桌面，一个不裁。",t:"11 秒"},
+ {n:"09 安全中心版",u:"jF4MXRWe7P",d:"开屏就是排错台：12 类问题归档、本机报错、AI 离线包。",t:"11 秒"},
+ {n:"10 团队版",u:"JVHrbUint9",d:"开屏就是团队中心，连 GitHub 仓库看成员、权限、提交。",t:"10 秒"},
+ {n:"11 多样式版",u:"GZz0zZcbiM",d:"六形态：电脑 / 平板 / 手机 / 电视 / 手表 / 三折屏。",t:"8 秒"},
+ {n:"12 64位笔记本电脑",u:"GtD4YfSrkX",d:"开屏直接进 Win10 桌面，笔记本 0.94 紧凑排版。",t:"9 秒"},
+ {n:"13 32位智能电脑",u:"xrUWWdZDTA",d:"一体机 1.18 大图标单栏，老机省资源。",t:"8 秒"},
+ {n:"14 建模工具版",u:"3SjBeZQ7CQ",d:"图元、材质、导出场景 JSON 直接进 Christian。",t:"11 秒"},
+ {n:"片尾 · 十四版合辑",u:"pJ4FjIVarY",d:"十六段拼成一条，从片头走到片尾。",t:"2 分 53 秒"}
+];
+function renderDocs(){
+  var h="";
+  DOCS.forEach(function(d){
+    h+='<div class="docitem" onclick="openDoc(\''+encodeURIComponent(d.n)+'\')">'
+      +'<div class="nm">'+d.n+'<div class="sz">'+kb(d.s)+'</div></div>'
+      +'<div class="rd">读 ›</div></div>';
+  });
+  if(!DOCS.length) h='<div class="hint">这份安装包里没读到文档，重装一次试试。</div>';
+  document.getElementById("doc-list").innerHTML=h;
+}
+function kb(n){ n=n||0; return n>1024? (n/1024).toFixed(1)+" KB" : n+" B"; }
+function openDoc(enc){
+  var n=decodeURIComponent(enc);
+  var t=""; try{ t=CosSet.readDoc(n); }catch(e){ t="读不到："+e; }
+  var box=document.getElementById("reader");
+  box.innerHTML='<div class="rh"><div class="rt">'+n+'</div>'
+   +'<button class="rb" onclick="saveOne(\''+encodeURIComponent(n)+'\')">保存这份</button>'
+   +'<button class="rb" style="background:#1b2634;color:#9fb0c6" onclick="closeReader()">关闭</button></div>'
+   +'<div class="rc">'+esc(t)+'</div>';
+  box.style.display="flex";
+}
+function closeReader(){ document.getElementById("reader").style.display="none"; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function saveOne(enc){
+  var n=decodeURIComponent(enc);
+  var r=""; try{ r=CosSet.saveDocs(n); }catch(e){ alert("保存失败："+e); return; }
+  var o={}; try{ o=JSON.parse(r); }catch(e){}
+  alert("已保存："+n+"\n位置："+(o.dir||""));
+  loadSaved();
+}
+
+function renderSet(){
+  var h="";
+  DOCS.forEach(function(d,i){
+    h+='<div class="docitem" onclick="toggle(\''+encodeURIComponent(d.n)+'\')">'
+      +'<div class="chk '+(PICK[d.n]?"on":"")+'" id="chk'+i+'">'+(PICK[d.n]?"✓":"")+'</div>'
+      +'<div class="nm">'+d.n+'<div class="sz">'+kb(d.s)+'</div></div></div>';
+  });
+  h+='<div class="docitem"><div class="chk on">✓</div><div class="nm">下载链接清单.txt<div class="sz">十四个版本的包名 + 直链</div></div></div>';
+  h+='<div class="docitem"><div class="chk on">✓</div><div class="nm">版本对照表.txt<div class="sz">APK 名字 ↔ 包名 ↔ 定位</div></div></div>';
+  document.getElementById("set-list").innerHTML=h;
+}
+function toggle(enc){ var n=decodeURIComponent(enc); PICK[n]=PICK[n]?0:1; renderSet(); }
+function pickAll(on){ DOCS.forEach(function(d){ PICK[d.n]=on?1:0; }); renderSet(); }
+function doSave(){
+  var list=[]; DOCS.forEach(function(d){ if(PICK[d.n]) list.push(d.n); });
+  if(!list.length){ alert("一份都没勾"); return; }
+  var btn=document.getElementById("savebtn");
+  btn.textContent="保存中…";
+  setTimeout(function(){
+    var r=""; try{ r=CosSet.saveDocs(list.join("\n")); }catch(e){ btn.textContent="保存到手机"; alert("保存失败："+e); return; }
+    var o={}; try{ o=JSON.parse(r); }catch(e){}
+    btn.textContent="保存到手机";
+    var box=document.getElementById("set-result");
+    box.style.display="block";
+    box.innerHTML='<p><b>保存完成：'+((o.ok)||0)+' 份</b>'+(o.fail?('　失败 '+(o.fail)+' 份'):'')+'</p>'
+      +'<p>看得见的位置：<span style="color:#8fc7ff">'+(o.dir||"—")+'</span></p>'
+      +'<p>另一份在：<span style="color:#8fc7ff">'+(o.app||"—")+'</span></p>'
+      +'<p>打开手机「文件管理 → 内部存储 → Download → Cosine资料库」，就在里面。'
+      +'如果那里没有，去 <b>Android/data/top.cosine.setup/files/Cosine资料库</b>，两份一模一样。</p>';
+    loadSaved();
+  },60);
+}
+function loadSaved(){
+  var list=[]; try{ list=JSON.parse(CosSet.savedList()); }catch(e){}
+  var box=document.getElementById("saved-list");
+  if(!list.length){ box.innerHTML="点上面的「保存到手机」之后，这里会列出来。"; return; }
+  var h='<div class="hint" style="margin:0 0 8px">本机应用目录里已有 '+list.length+' 个文件：</div>';
+  list.forEach(function(f){ h+='<div class="docitem"><div class="nm">'+f.n+'<div class="sz">'+kb(f.s)+'</div></div></div>'; });
+  box.innerHTML=h;
+}
+
+function renderVid(){
+  var h="";
+  VIDS.forEach(function(v,i){
+    h+='<div class="card" onclick="playVid(\''+v.u+'\',\''+v.n+'\')"><div class="ico">▶</div>'
+      +'<div class="mid"><div class="nm">'+v.n+'</div><div class="ds">'+v.d+'</div>'
+      +'<div class="sz">竖屏 1080×1920 · '+v.t+'</div></div><button class="bt">播放</button></div>';
+  });
+  document.getElementById("vid-list").innerHTML=h;
+}
+function playVid(u,n){ window.open(q(u),"_blank"); }
+
+renderDocs(); renderSet(); renderVid(); loadSaved();
+
+render();
+</script>
+</body>
+</html>

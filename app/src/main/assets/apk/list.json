@@ -1,0 +1,120 @@
+{
+ "ver": "1.53.0",
+ "code": 75,
+ "note": "cosine增强 是本包自身；cosine 真包就在包里点「装」；其余 14 个一键下载即装",
+ "items": [
+  {
+   "k": "normal",
+   "name": "cosine",
+   "pkg": "top.cosine.editor",
+   "note": "编辑器本体",
+   "file": "normal-1.53.0.apk"
+  },
+  {
+   "k": "toolbox",
+   "name": "cosine增强",
+   "pkg": "top.cosine.toolbox",
+   "note": "你手上这个包，已装",
+   "self": true,
+   "url": "https://aka.doubaocdn.com/s/VADYwokp2Q"
+  },
+  {
+   "k": "full",
+   "name": "cosine 全面版",
+   "pkg": "top.cosine.editor.full",
+   "note": "全部功能打开",
+   "url": "https://aka.doubaocdn.com/s/Hy6aSddnkp"
+  },
+  {
+   "k": "pro",
+   "name": "cosine 专业版",
+   "pkg": "top.cosine.editor.pro",
+   "note": "专业打包/签名",
+   "url": "https://aka.doubaocdn.com/s/clc0rk1M5i"
+  },
+  {
+   "k": "opt",
+   "name": "cosine 优化版",
+   "pkg": "top.cosine.editor.opt",
+   "note": "省内存模式",
+   "url": "https://aka.doubaocdn.com/s/gIU82WsfSF"
+  },
+  {
+   "k": "hard",
+   "name": "cosine 高难版",
+   "pkg": "top.cosine.editor.hard",
+   "note": "高难模板/关卡",
+   "url": "https://aka.doubaocdn.com/s/OXejLWZpwc"
+  },
+  {
+   "k": "wifi",
+   "name": "cosine WIFI版",
+   "pkg": "top.cosine.editor.wifi",
+   "note": "局域网传工程",
+   "url": "https://aka.doubaocdn.com/s/ERAA6vtT0m"
+  },
+  {
+   "k": "store",
+   "name": "cosine 商店版",
+   "pkg": "top.cosine.editor.store",
+   "note": "商店/资源下载",
+   "url": "https://aka.doubaocdn.com/s/fV7wghS3vC"
+  },
+  {
+   "k": "enh",
+   "name": "cosine 增强版",
+   "pkg": "top.cosine.editor.plus",
+   "note": "入口全开",
+   "url": "https://aka.doubaocdn.com/s/hNUbILpxf7"
+  },
+  {
+   "k": "sec",
+   "name": "cosine 安全中心版",
+   "pkg": "top.cosine.editor.sec",
+   "note": "问题归档",
+   "url": "https://aka.doubaocdn.com/s/fCUTcCfaBt"
+  },
+  {
+   "k": "team",
+   "name": "cosine 团队版",
+   "pkg": "top.cosine.editor.team",
+   "note": "连仓库协作",
+   "url": "https://aka.doubaocdn.com/s/VbOuVDAxby"
+  },
+  {
+   "k": "style",
+   "name": "cosine 多样式版",
+   "pkg": "top.cosine.editor.style",
+   "note": "六种屏幕形态",
+   "url": "https://aka.doubaocdn.com/s/pEf3chDUSy"
+  },
+  {
+   "k": "laptop",
+   "name": "cosine 64位笔记本",
+   "pkg": "top.cosine.editor.laptop",
+   "note": "笔记本形态",
+   "url": "https://aka.doubaocdn.com/s/AXUbUaeggH"
+  },
+  {
+   "k": "smart",
+   "name": "cosine 智能版",
+   "pkg": "top.cosine.editor.smart",
+   "note": "AI 助手优先",
+   "url": "https://aka.doubaocdn.com/s/wYOepPN4Yo"
+  },
+  {
+   "k": "model",
+   "name": "cosine 建模版",
+   "pkg": "top.cosine.editor.model",
+   "note": "3D/建模",
+   "url": "https://aka.doubaocdn.com/s/381bXN2PWJ"
+  },
+  {
+   "k": "setup",
+   "name": "cosine 安装器",
+   "pkg": "top.cosine.setup",
+   "note": "批量装 14 版",
+   "url": "https://aka.doubaocdn.com/s/ArNWFt2vh4"
+  }
+ ]
+}

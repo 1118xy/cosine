@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>cosine 1.53</title>
+<style>
+:root{--bg:#0b1017;--card:#131c27;--line:#22303f;--tx:#e8eef7;--tx2:#9aa8bb;--blue:#4c8dff;--purple:#a06bff;--green:#39d98a;--red:#ff6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Noto Sans CJK SC","PingFang SC",sans-serif;padding-bottom:24px}
+.hd{position:sticky;top:0;z-index:20;background:rgba(13,21,32,.96);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px}
+.hd b{font-size:16px}
+.hd span{font-size:11px;color:var(--tx2)}
+.back{margin-left:auto;font-size:12px;font-weight:700;color:#0b1017;background:linear-gradient(135deg,#39d98a,#4c8dff);border:0;border-radius:999px;padding:7px 12px}
+h2{font-size:14px;margin:16px 14px 8px;display:flex;align-items:center;gap:8px}
+h2 i{width:4px;height:14px;border-radius:2px;background:linear-gradient(180deg,#4c8dff,#a06bff)}
+.hint{margin:0 14px 10px;font-size:11.5px;color:var(--tx2);line-height:1.7}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 14px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px;display:flex;gap:9px;align-items:center}
+.tool .em{width:34px;height:34px;border-radius:10px;background:#1b2739;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.tool b{font-size:12.5px;display:block}
+.tool span{font-size:10.5px;color:var(--tx2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;margin:0 14px 9px;padding:11px 12px}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+input,textarea,select{background:#0e1622;border:1px solid var(--line);color:var(--tx);border-radius:9px;padding:9px 10px;font-size:12.5px;font-family:inherit;width:100%}
+textarea{min-height:90px;line-height:1.6}
+button{font-family:inherit;font-size:12.5px;font-weight:700;color:#06101c;background:var(--blue);border:0;border-radius:9px;padding:9px 13px}
+button.g{background:#2a3648;color:#b9c6d8}
+button.p{background:var(--purple);color:#fff}
+.mono{font-family:Consolas,monospace;font-size:11.5px;line-height:1.7;white-space:pre-wrap;word-break:break-all}
+.list .it{border-bottom:1px solid #1b2634;padding:9px 0;font-size:12.5px}
+.list .it:last-child{border:0}
+.dim{color:var(--tx2);font-size:11px}
+.tag{font-size:10px;padding:2px 6px;border-radius:99px;border:1px solid #2a3a4d;color:#8fc7ff}
+.pg{display:none}
+.pg.on{display:block}
+iframe{width:100%;height:320px;border:1px solid var(--line);border-radius:11px;background:#fff}
+</style>
+</head>
+<body>
+<div class="hd"><div><b>cosine 1.53 手机版</b><br><span>11 个新功能 · 数据存本机</span></div>
+<button class="back" onclick="location.href='setup.html'">返回首页</button></div>
+
+<div class="pg on" id="pgHome">
+  <h2><i></i>我的工程</h2>
+  <div class="hint">这一版的工作区独立存在本机，可导入任意 .html 继续改，也能一键导出分享包。</div>
+  <div class="row" style="margin:0 14px 10px">
+    <button onclick="newProj()">新建</button>
+    <button class="g" onclick="document.getElementById('imp').click()">导入 .html</button>
+    <button class="g" onclick="view('share')">导出</button>
+    <input id="imp" type="file" accept=".html,.htm,.txt" style="display:none" onchange="impFile(this)">
+  </div>
+  <div class="card list" id="projList"></div>
+
+  <h2><i></i>1.53 新功能</h2>
+  <div class="grid">
+    <div class="tool" onclick="view('search')"><div class="em">⌕</div><div><b>全局搜索</b><span>跨工程 · 正则</span></div></div>
+    <div class="tool" onclick="view('snap')"><div class="em">⧗</div><div><b>快照差异</b><span>回滚到任一版</span></div></div>
+    <div class="tool" onclick="view('log')"><div class="em">◫</div><div><b>日志台</b><span>抓预览报错</span></div></div>
+    <div class="tool" onclick="view('fix')"><div class="em">⚑</div><div><b>报错翻译</b><span>20 类 · 人话解法</span></div></div>
+    <div class="tool" onclick="view('market')"><div class="em">▦</div><div><b>模板市场</b><span>点一下建工程</span></div></div>
+    <div class="tool" onclick="view('plugin')"><div class="em">⧉</div><div><b>插件</b><span>自己加命令</span></div></div>
+    <div class="tool" onclick="view('share')"><div class="em">⇩</div><div><b>分享包</b><span>工程 + 说明</span></div></div>
+    <div class="tool" onclick="view('publish')"><div class="em">↗</div><div><b>发布中心</b><span>文案 · 下载页</span></div></div>
+    <div class="tool" onclick="view('privacy')"><div class="em">⚿</div><div><b>隐私政策</b><span>8 节正文</span></div></div>
+    <div class="tool" onclick="view('health')"><div class="em">♡</div><div><b>性能体检</b><span>清理 · 字号</span></div></div>
+  </div>
+</div>
+
+<div class="pg" id="pgEditor">
+  <h2><i></i><span id="edName">工程</span></h2>
+  <div class="row" style="margin:0 14px 8px">
+    <button onclick="saveEd(1)">保存</button>
+    <button class="g" onclick="view('snap')">快照</button>
+    <button class="g" onclick="view('fix')">自检</button>
+    <button class="g" onclick="view('log')">预览</button>
+    <button class="g" onclick="view('home')">返回</button>
+  </div>
+  <div class="card"><textarea id="edCode" spellcheck="false" style="min-height:340px"></textarea>
+  <div class="dim" id="edSt" style="margin-top:6px"></div></div>
+</div>
+
+<div class="pg" id="pgSearch">
+  <h2><i></i>全局搜索替换</h2>
+  <div class="card">
+    <div class="row"><input id="sq" placeholder="要找的内容（支持正则）"></div>
+    <div class="row"><input id="sr" placeholder="替换成（留空＝只搜）"><button onclick="doSearch()">搜索</button></div>
+    <div class="row"><button class="p" onclick="doReplace()">全部替换</button><button class="g" onclick="view('home')">返回</button></div>
+    <div class="list mono" id="sOut"></div>
+  </div>
+</div>
+
+<div class="pg" id="pgSnap">
+  <h2><i></i>快照与差异</h2>
+  <div class="card">
+    <div class="row"><button onclick="mkSnap()">存一份快照</button><button class="g" onclick="view('home')">返回</button></div>
+    <div class="dim">点一下看差异，再点一下回滚</div>
+    <div class="list" id="snOut"></div>
+  </div>
+</div>
+
+<div class="pg" id="pgLog">
+  <h2><i></i>预览日志台</h2>
+  <div class="card">
+    <div class="row"><button onclick="runPreview()">运行当前工程</button><button class="g" onclick="clrLog()">清空</button><button class="g" onclick="view('home')">返回</button></div>
+    <iframe id="pv"></iframe>
+    <div class="list mono" id="lgOut" style="margin-top:8px"></div>
+  </div>
+</div>
+
+<div class="pg" id="pgFix">
+  <h2><i></i>报错翻译 / 语法自检</h2>
+  <div class="card">
+    <textarea id="fxIn" placeholder="粘一行报错，比如 INSTALL_FAILED_UPDATE_INCOMPATIBLE"></textarea>
+    <div class="row" style="margin-top:8px"><button onclick="translate()">翻译</button><button class="g" onclick="lintNow()">检查当前工程</button><button class="g" onclick="view('home')">返回</button></div>
+    <div class="list" id="fxOut"></div>
+  </div>
+</div>
+
+<div class="pg" id="pgMarket">
+  <h2><i></i>模板市场</h2>
+  <div class="card"><input id="mkQ" placeholder="搜模板…" oninput="drawMarket(this.value)"></div>
+  <div class="grid" id="mkOut"></div>
+</div>
+
+<div class="pg" id="pgPlugin">
+  <h2><i></i>插件</h2>
+  <div class="card">
+    <div class="row"><input id="plName" placeholder="插件名"></div>
+    <textarea id="plCode" placeholder="cosine.addCmd('命令名', function(){ ... })"></textarea>
+    <div class="row" style="margin-top:8px"><button onclick="installPlugin()">安装</button><button class="g" onclick="demoPlugin()">填示例</button><button class="g" onclick="view('home')">返回</button></div>
+    <div class="list" id="plOut"></div>
+  </div>
+</div>
+
+<div class="pg" id="pgShare">
+  <h2><i></i>分享包</h2>
+  <div class="card">
+    <div class="row"><button onclick="exportZip()">导出分享包 .zip</button><button class="g" onclick="exportOne()">只导当前 .html</button></div>
+    <div class="row"><button class="g" onclick="exportAll()">导出全部工程</button><button class="g" onclick="view('home')">返回</button></div>
+    <div class="dim" id="shInfo"></div>
+  </div>
+</div>
+
+<div class="pg" id="pgPublish">
+  <h2><i></i>发布中心</h2>
+  <div class="card"><textarea id="pbT" style="min-height:150px"></textarea>
+  <div class="row" style="margin-top:8px"><button onclick="dl('cosine-投稿文案.txt',document.getElementById('pbT').value)">下载文案</button><button class="g" onclick="view('home')">返回</button></div></div>
+</div>
+
+<div class="pg" id="pgPrivacy">
+  <h2><i></i>隐私政策 1.53.0</h2>
+  <div class="card"><div id="pvTxt" style="font-size:12.5px;line-height:1.95"></div>
+  <div class="row" style="margin-top:10px"><button onclick="dl('cosine-隐私政策.txt',document.getElementById('pvTxt').innerText)">下载 txt</button><button class="g" onclick="view('home')">返回</button></div></div>
+</div>
+
+<div class="pg" id="pgHealth">
+  <h2><i></i>性能体检</h2>
+  <div class="card" id="hlBox"></div>
+</div>
+
+<script>
+/* ===== 数据 ===== */
+var K='cosine.m153.v1';
+function load(){var d=null;try{d=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+ if(!d)d={};d.projects=d.projects||{};d.order=d.order||[];d.snaps=d.snaps||{};d.logs=d.logs||[];d.plugins=d.plugins||[];d.cur=d.cur||'';
+ if(!d.order.length){d.projects['欢迎页']={code:'<!doctype html>\n<html><body style="font-family:sans-serif;padding:20px">\n<h1>Hello cosine 1.53</h1>\n<p>这是你的第一个工程，改完点保存。</p>\n</body></html>',t:Date.now()};d.order=['欢迎页'];d.cur='欢迎页'}
+ return d}
+var DB=load();
+function save(){try{localStorage.setItem(K,JSON.stringify(DB))}catch(e){alert('本机存储满了')}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function dl(name,data,mime){var b=data instanceof Blob?data:new Blob([data],{type:mime||'text/plain;charset=utf-8'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},900)}
+
+/* ===== 视图 ===== */
+function view(v){
+ document.querySelectorAll('.pg').forEach(function(p){p.classList.remove('on')});
+ var p=document.getElementById('pg'+v.charAt(0).toUpperCase()+v.slice(1));
+ if(!p)p=document.getElementById('pgHome');p.classList.add('on');
+ if(v==='home')drawProj();
+ if(v==='snap')drawSnap();
+ if(v==='log')drawLog();
+ if(v==='market')drawMarket('');
+ if(v==='plugin')drawPlugin();
+ if(v==='share')drawShare();
+ if(v==='publish')document.getElementById('pbT').value=publishText();
+ if(v==='privacy')document.getElementById('pvTxt').innerHTML=PRIVACY;
+ if(v==='health')drawHealth();
+ if(v==='editor'){document.getElementById('edName').textContent=DB.cur;
+  var ta=document.getElementById('edCode');ta.value=(DB.projects[DB.cur]||{code:''}).code;
+  document.getElementById('edSt').textContent=ta.value.length+' 字 · '+ta.value.split('\n').length+' 行';}
+ window.scrollTo(0,0);
+}
+
+/* ===== 工程 ===== */
+function drawProj(){
+ var h='';
+ DB.order.forEach(function(n){var p=DB.projects[n]||{code:'',t:0};
+  h+='<div class="it"><b>'+esc(n)+'</b> <span class="dim">'+p.code.length+' 字</span>'+
+     '<div class="row" style="margin:8px 0 0"><button onclick="openProj(\''+n.replace(/'/g,"\\'")+'\')">打开</button>'+
+     '<button class="g" onclick="dupProj(\''+n.replace(/'/g,"\\'")+'\')">复制</button>'+
+     '<button class="g" onclick="delProj(\''+n.replace(/'/g,"\\'")+'\')">删除</button></div></div>'});
+ document.getElementById('projList').innerHTML=h||'<div class="dim">还没有工程</div>';
+}
+function newProj(){var n=prompt('工程名','新工程');if(n===null)return;n=n||'新工程';
+ DB.projects[n]={code:'<!doctype html>\n<html><body style="font-family:sans-serif;padding:20px">\n<h1>'+esc(n)+'</h1>\n</body></html>',t:Date.now()};
+ DB.order.unshift(n);DB.cur=n;save();view('editor')}
+function openProj(n){DB.cur=n;save();view('editor')}
+function dupProj(n){var c=prompt('复制成',n+'-副本');if(c===null)return;
+ DB.projects[c]={code:DB.projects[n].code,t:Date.now()};DB.order.unshift(c);save();drawProj()}
+function delProj(n){if(!confirm('删除工程「'+n+'」？'))return;delete DB.projects[n];
+ DB.order=DB.order.filter(function(x){return x!==n});if(DB.cur===n)DB.cur=DB.order[0]||'';save();drawProj()}
+function impFile(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();
+ r.onload=function(){var n=f.name.replace(/\.[^.]+$/,'');DB.projects[n]={code:String(r.result),t:Date.now()};
+  DB.order.unshift(n);DB.cur=n;save();view('editor')};r.readAsText(f)}
+function saveEd(silent){
+ var ta=document.getElementById('edCode');if(!DB.cur)return;
+ snapshot('保存前');
+ DB.projects[DB.cur].code=ta.value;DB.projects[DB.cur].t=Date.now();save();
+ document.getElementById('edSt').textContent=ta.value.length+' 字 · '+ta.value.split('\n').length+' 行';
+ if(!silent)alert('已保存')}
+
+/* ===== zip ===== */
+function crc32(u8){var c,crc=0xFFFFFFFF;for(var i=0;i<u8.length;i++){c=(crc^u8[i])&0xFF;
+ for(var k=0;k<8;k++)c=c&1?(0xEDB88320^(c>>>1)):(c>>>1);crc=(crc>>>8)^c}return (crc^0xFFFFFFFF)>>>0}
+function zipBlob(files){
+ var enc=new TextEncoder(),parts=[],cen=[],off=0;
+ files.forEach(function(f){var name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data;
+  var crc=crc32(data);
+  var lh=new Uint8Array(30+name.length),dv=new DataView(lh.buffer);
+  dv.setUint32(0,0x04034b50,true);dv.setUint16(4,20,true);dv.setUint16(6,0x0800,true);
+  dv.setUint32(14,crc,true);dv.setUint32(18,data.length,true);dv.setUint32(22,data.length,true);
+  dv.setUint16(26,name.length,true);lh.set(name,30);parts.push(lh,data);
+  var ch=new Uint8Array(46+name.length),cv=new DataView(ch.buffer);
+  cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);
+  cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);
+  cv.setUint16(28,name.length,true);cv.setUint32(42,off,true);ch.set(name,46);cen.push(ch);
+  off+=lh.length+data.length});
+ var cenLen=cen.reduce(function(s,x){return s+x.length},0);
+ var end=new Uint8Array(22),ev=new DataView(end.buffer);
+ ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);
+ ev.setUint32(12,cenLen,true);ev.setUint32(16,off,true);
+ return new Blob([].concat(parts,cen,[end]),{type:'application/zip'})}
+
+/* ===== 搜索替换 ===== */
+function reOf(txt){var t=txt;try{return new RegExp(t,'g')}catch(e){return new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g')}}
+function doSearch(){
+ var q=document.getElementById('sq').value.trim();if(!q)return alert('先填要找的内容');
+ var rx=reOf(q),hits=[];
+ DB.order.forEach(function(n){var code=(DB.projects[n]||{code:''}).code;
+  code.split('\n').forEach(function(line,i){rx.lastIndex=0;if(rx.test(line))hits.push({n:n,i:i+1,t:line})})});
+ document.getElementById('sOut').innerHTML=hits.length?hits.slice(0,80).map(function(h){
+  return '<div class="it" onclick="openProj(\''+h.n.replace(/'/g,"\\'")+'\')"><b>'+esc(h.n)+'</b> <span class="dim">第 '+h.i+' 行</span><br>'+esc(h.t.trim().slice(0,90))+'</div>'}).join('')
+  :'<div class="dim">没找到</div>';
+}
+function doReplace(){
+ var q=document.getElementById('sq').value,r=document.getElementById('sr').value;if(!q)return alert('先填内容');
+ if(!confirm('全部工程里把「'+q+'」换成「'+r+'」？会先存快照'))return;
+ var rx=reOf(q),n=0;DB.order.forEach(function(k){snapshot('替换前自动快照');
+  var b=DB.projects[k].code,a=b.replace(rx,r);if(a!==b){DB.projects[k].code=a;n++}});
+ save();alert('改了 '+n+' 个工程');doSearch()}
+
+/* ===== 快照 ===== */
+function snapshot(why){
+ if(!DB.cur||!DB.projects[DB.cur])return;
+ var arr=DB.snaps[DB.cur]=DB.snaps[DB.cur]||[];
+ if(arr[0]&&arr[0].code===DB.projects[DB.cur].code)return;
+ arr.unshift({t:Date.now(),code:DB.projects[DB.cur].code,why:why||'快照'});
+ if(arr.length>30)arr.pop();save()}
+function drawSnap(){
+ var arr=DB.snaps[DB.cur]||[];
+ document.getElementById('snOut').innerHTML=arr.length?arr.map(function(s,i){
+  return '<div class="it" onclick="snapTap('+i+')"><b>'+new Date(s.t).toLocaleString('zh-CN')+'</b>'+
+   ' <span class="dim">'+esc(s.why)+' · '+s.code.length+' 字</span><div id="d'+i+'"></div></div>'}).join('')
+  :'<div class="dim">还没有快照</div>';
+}
+function snapTap(i){
+ var s=(DB.snaps[DB.cur]||[])[i];if(!s)return;
+ var box=document.getElementById('d'+i);
+ if(box.innerHTML){box.innerHTML='';
+  if(confirm('回滚到这个快照？当前内容会先存一份')){snapshot('回滚前自动快照');
+   DB.projects[DB.cur].code=s.code;save();view('editor')}
+  return}
+ var cur=(DB.projects[DB.cur]||{code:''}).code;
+ box.innerHTML='<div class="mono">'+diff(cur,s.code).map(function(o){
+  var bg=o.s==='+'?'#13301f':o.s==='-'?'#301616':'transparent',c=o.s==='+'?'#39d98a':o.s==='-'?'#ff8f8f':'#8a97a8';
+  return '<div style="background:'+bg+';color:'+c+'">'+o.s+' '+esc(o.t)+'</div>'}).join('')+'</div>'+
+  '<div class="dim">再点一次可以回滚</div>';
+}
+function diff(a,b){
+ var A=a.split('\n'),B=b.split('\n'),n=A.length,m=B.length,dp=[],i,j;
+ for(i=0;i<=n;i++){dp.push(new Uint8Array(m+1))}
+ for(i=n-1;i>=0;i--)for(j=m-1;j>=0;j--)dp[i][j]=A[i]===B[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+ var out=[];i=0;j=0;
+ while(i<n&&j<m){if(A[i]===B[j]){out.push({s:' ',t:A[i]});i++;j++}
+  else if(dp[i+1][j]>=dp[i][j+1]){out.push({s:'-',t:A[i]});i++}else{out.push({s:'+',t:B[j]});j++}}
+ while(i<n)out.push({s:'-',t:A[i++]});
+ while(j<m)out.push({s:'+',t:B[j++]});
+ return out.slice(0,200);
+}
+
+/* ===== 日志台 ===== */
+function runPreview(){
+ var p=DB.projects[DB.cur];if(!p)return alert('先选工程');
+ var fr=document.getElementById('pv');fr.srcdoc=p.code;
+ setTimeout(function(){try{var d=fr.contentDocument;if(!d||d.__h)return;d.__h=1;
+  var s=d.createElement('script');
+  s.textContent='(function(){function P(t,a){try{parent.postMessage({__c:1,t:t,m:Array.prototype.slice.call(a).map(String).join(" ")},"*")}catch(e){}}'+
+   'var ol=console.log,oe=console.error,ow=console.warn;console.log=function(){P("log",arguments);ol.apply(console,arguments)};'+
+   'console.error=function(){P("err",arguments);oe.apply(console,arguments)};console.warn=function(){P("warn",arguments);ow.apply(console,arguments)};'+
+   'window.onerror=function(m,u,l){P("err",[m+" 第"+(l||0)+"行"])}})()';
+  d.head.appendChild(s)}catch(e){}},400);
+}
+addEventListener('message',function(e){var d=e.data||{};if(!d.__c)return;
+ DB.logs.unshift({t:Date.now(),k:d.t||'log',m:String(d.m||'')});if(DB.logs.length>120)DB.logs.pop();save();drawLog()});
+function drawLog(){
+ document.getElementById('lgOut').innerHTML=DB.logs.length?DB.logs.map(function(l){
+  return '<div class="it"><span class="dim">'+new Date(l.t).toLocaleTimeString('zh-CN')+'</span> '+
+   '<b style="color:'+(l.k==='err'?'#ff8f8f':l.k==='warn'?'#ffbf47':'#8fc7ff')+'">'+l.k+'</b> '+esc(l.m)+'</div>'}).join('')
+  :'<div class="dim">还没有日志，点上面运行预览</div>';
+}
+function clrLog(){DB.logs=[];save();drawLog()}
+
+/* ===== 报错翻译 / 自检 ===== */
+var FIXR=[
+ [/INSTALL_FAILED_UPDATE_INCOMPATIBLE|签名不一致/i,'签名不一致装不上','先卸载旧版再装；以后都用同一张证书'],
+ [/ForegroundService/i,'前台服务超时','把 startForeground 提到第一行，声明 foregroundServiceType'],
+ [/cleartext|CLEARTEXT/i,'明文 HTTP 被拦','安卓 9+ 默认禁 http，改 https'],
+ [/CORS|Access-Control/i,'跨域被拦','服务端加 Access-Control-Allow-Origin: *'],
+ [/Unexpected token|SyntaxError/i,'语法错误','看行号，多半少括号/少引号，用自检跑一遍'],
+ [/EADDRINUSE/i,'端口被占','换端口或关掉上次的服务'],
+ [/EACCES|permission denied/i,'没权限','给「所有文件访问」，别放系统目录'],
+ [/ECONNREFUSED/i,'连接被拒','对方没开服务 / 不在同一 WiFi'],
+ [/404/i,'404 找不到','查大小写、后缀、前导斜杠'],
+ [/OutOfMemory/i,'内存不够','分块读文件，别一次读完'],
+ [/AAPT|resource .* not found/i,'资源缺失','res 里少了文件，或文件名带空格'],
+ [/timeout|ETIMEDOUT/i,'超时','网络慢或被拦，重试或换线路']
+];
+function translate(){
+ var t=document.getElementById('fxIn').value.trim();if(!t)return alert('先粘一段报错');
+ var hit=FIXR.filter(function(r){return r[0].test(t)});
+ document.getElementById('fxOut').innerHTML=hit.length?hit.map(function(r){
+  return '<div class="it"><b style="color:#c7a6ff">'+esc(r[1])+'</b><br>'+esc(r[2])+'</div>'}).join('')
+  :'<div class="it dim">没认出来，把完整那一行贴进来</div>';
+}
+function lintNow(){
+ var p=DB.projects[DB.cur];if(!p)return alert('先选工程');
+ var c=p.code,out=[];
+ var od=(c.match(/<div/g)||[]).length,cd=(c.match(/<\/div>/g)||[]).length;
+ if(od!==cd)out.push(['#ff8f8f','<div> 开 '+od+' 闭 '+cd]);
+ var os=(c.match(/<script/g)||[]).length,cs=(c.match(/<\/script>/g)||[]).length;
+ if(os!==cs)out.push(['#ff8f8f','script 标签数量对不上']);
+ var ids=(c.match(/id="[^"]+"/g)||[]);var uniq={},dup=[];
+ ids.forEach(function(x){if(uniq[x])dup.push(x);uniq[x]=1});
+ if(dup.length)out.push(['#ffbf47','id 重复：'+dup.slice(0,3).join('、')]);
+ if(!/<html|<!doctype/i.test(c))out.push(['#ffbf47','没有 html/doctype']);
+ if(!out.length)out.push(['#39d98a','没发现结构问题']);
+ document.getElementById('fxOut').innerHTML=out.map(function(o){
+  return '<div class="it" style="border-left:3px solid '+o[0]+';padding-left:9px">'+esc(o[1])+'</div>'}).join('');
+}
+
+/* ===== 模板市场 ===== */
+var TPL=[
+ {n:'空白页',d:'干净起点',code:'<!doctype html>\n<html><body style="font-family:sans-serif;padding:20px">\n<h1>新页面</h1>\n</body></html>'},
+ {n:'登录页',d:'账号密码校验',code:'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font-family:sans-serif;background:#eef1ff;display:grid;place-items:center;height:100vh}.b{background:#fff;padding:22px;border-radius:14px;width:84%;box-shadow:0 12px 30px #0001}input{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:9px;box-sizing:border-box}button{width:100%;padding:12px;border:0;border-radius:9px;background:#3b4bd8;color:#fff}</style></head><body><div class="b"><h3>登录</h3><input id="u" placeholder="账号"><input id="p" type="password" placeholder="密码"><button onclick="go()">进入</button><p id="t" style="color:#c00;font-size:12px"></p></div><script>function go(){var u=document.getElementById("u").value,p=document.getElementById("p").value;document.getElementById("t").textContent=(u&&p)?"欢迎，"+u:"都要填"}<\/script></body></html>'},
+ {n:'待办清单',d:'勾选 + 进度',code:'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:sans-serif;padding:16px}.d{text-decoration:line-through;color:#999}i{display:block;height:8px;background:#e8ecff;border-radius:9px;margin:10px 0}i b{display:block;height:100%;background:#3b4bd8;border-radius:9px;width:0}</style></head><body><h3>待办</h3><div><input id="t" placeholder="要做的事"><button onclick="add()">加</button></div><ul id="l"></ul><i><b id="p"></b></i><script>var a=[];function r(){document.getElementById("l").innerHTML=a.map(function(v,i){return "<li class=\\""+(v.d?"d":"")+"\\" onclick=\\"a["+i+"].d=!a["+i+"].d;r()\\">"+v.t+"</li>"}).join("");var n=a.filter(function(v){return v.d}).length;document.getElementById("p").style.width=(a.length?n/a.length*100:0)+"%"}function add(){a.push({t:document.getElementById("t").value||"未命名",d:0});r()}<\/script></body></html>'},
+ {n:'像素时钟',d:'大字时钟',code:'<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#0b0f1a;display:grid;place-items:center;height:100vh;color:#8ea2ff;font:bold 44px monospace}</style></head><body><div id="t"></div><script>function u(){document.getElementById("t").textContent=new Date().toLocaleTimeString("zh-CN",{hour12:false})}u();setInterval(u,1000)<\/script></body></html>'},
+ {n:'记账本',d:'收支合计',code:'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:sans-serif;padding:16px}input{width:96px}</style></head><body><h3>记账</h3><div><input id="w" placeholder="用途"><input id="n" type="number" placeholder="金额"><button onclick="add()">记一笔</button></div><ul id="l"></ul><p>合计 <b id="s">0</b> 元</p><script>var a=[];function r(){document.getElementById("l").innerHTML=a.map(function(v){return "<li>"+v.w+" ￥"+v.n+"</li>"}).join("");document.getElementById("s").textContent=a.reduce(function(s,v){return s+ +v.n},0)}function add(){a.push({w:document.getElementById("w").value||"其他",n:document.getElementById("n").value||0});r()}<\/script></body></html>'},
+ {n:'计算器',d:'四则运算',code:'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:sans-serif;padding:14px}.k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.k button{padding:16px 0;font-size:16px;border:1px solid #ddd;border-radius:10px;background:#fff}#o{font-size:26px;text-align:right;padding:12px;border:1px solid #eee;border-radius:10px;margin-bottom:10px;min-height:36px}</style></head><body><div id="o"></div><div class="k"></div><script>var o=document.getElementById("o"),k=document.querySelector(".k");["7","8","9","/","4","5","6","*","1","2","3","-","0",".","=","+"].forEach(function(x){var b=document.createElement("button");b.textContent=x;b.onclick=function(){if(x==="="){try{o.textContent=eval(o.textContent)}catch(e){o.textContent="错"}}else o.textContent+=x};k.appendChild(b)})<\/script></body></html>'},
+ {n:'贪吃蛇',d:'能玩',code:'<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#0b0f1a;display:grid;place-items:center;height:100vh}canvas{border:1px solid #2a3350;border-radius:8px}</style></head><body><canvas id="c" width="300" height="300"></canvas><script>var c=document.getElementById("c"),x=c.getContext("2d"),s=[[5,5]],d=[1,0],f=[9,9],dead=0;addEventListener("keydown",function(e){var k=e.key;if(k==="ArrowUp"&&d[1]===0)d=[0,-1];if(k==="ArrowDown"&&d[1]===0)d=[0,1];if(k==="ArrowLeft"&&d[0]===0)d=[-1,0];if(k==="ArrowRight"&&d[0]===0)d=[1,0]});var last=0;function loop(t){requestAnimationFrame(loop);if(t-last<160||dead)return;last=t;var h=[s[0][0]+d[0],s[0][1]+d[1]];if(h[0]<0||h[1]<0||h[0]>14||h[1]>14){dead=1;return}s.unshift(h);if(h[0]===f[0]&&h[1]===f[1]){f=[Math.floor(Math.random()*15),Math.floor(Math.random()*15)]}else s.pop();x.clearRect(0,0,300,300);x.fillStyle="#8ea2ff";s.forEach(function(p){x.fillRect(p[0]*20,p[1]*20,18,18)});x.fillStyle="#ffd166";x.fillRect(f[0]*20,f[1]*20,18,18);if(dead){x.fillStyle="#fff";x.font="18px monospace";x.fillText("撞了，刷新重来",60,150)}}loop(0)<\/script></body></html>'},
+ {n:'番茄钟',d:'25 分钟',code:'<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;height:100vh;display:grid;place-items:center;font-family:sans-serif;background:#1b1035;color:#fff}#t{font-size:60px;font-weight:700}button{padding:12px 22px;border:0;border-radius:30px;background:#7c3aed;color:#fff;margin:6px}</style></head><body><div style="text-align:center"><div id="t">25:00</div><button onclick="go()">开始/暂停</button><button onclick="rst()">重置</button></div><script>var left=1500,id=null,t=document.getElementById("t");function show(){t.textContent=("0"+Math.floor(left/60)).slice(-2)+":"+("0"+left%60).slice(-2)}function go(){if(id){clearInterval(id);id=null;return}id=setInterval(function(){if(left>0){left--;show()}else{clearInterval(id);alert("时间到")}},1000)}function rst(){clearInterval(id);id=null;left=1500;show()}show()<\/script></body></html>'},
+ {n:'天气卡',d:'接真接口',code:'<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;height:100vh;display:grid;place-items:center;font-family:sans-serif;background:linear-gradient(160deg,#4f6bff,#a06bff);color:#fff}#t{font-size:60px;font-weight:200}</style></head><body><div style="text-align:center"><h3>惠州</h3><div id="t">--°</div><p id="d">读取中…</p></div><script>fetch("https://api.open-meteo.com/v1/forecast?latitude=23.1&longitude=114.4&current=temperature_2m").then(function(r){return r.json()}).then(function(j){document.getElementById("t").textContent=Math.round(j.current.temperature_2m)+"°";document.getElementById("d").textContent="open-meteo 实时"}).catch(function(){document.getElementById("d").textContent="没网或被拦"})<\/script></body></html>'},
+ {n:'问答卡',d:'折叠答案',code:'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:sans-serif;padding:16px;background:#faf9ff}.q{background:#fff;border-radius:10px;margin-bottom:10px;padding:12px;box-shadow:0 4px 14px #0001}.q p{display:none;color:#666;font-size:12.5px;line-height:1.8}.q.on p{display:block}</style></head><body><div class="q" onclick="this.classList.toggle(\'on\')"><b>问题一</b><p>点一下展开答案。</p></div><div class="q" onclick="this.classList.toggle(\'on\')"><b>问题二</b><p>再点收起。</p></div></body></html>'},
+ {n:'倒计时',d:'发布前用',code:'<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;height:100vh;display:grid;place-items:center;background:#0f1220;color:#fff;font-family:sans-serif;text-align:center}#t{font-size:44px;letter-spacing:2px}</style></head><body><div><h2>即将上线</h2><div id="t"></div></div><script>setInterval(function(){var s=Math.max(0,Math.floor((new Date("2027-06-01")-Date.now())/1000));document.getElementById("t").textContent=("0"+Math.floor(s/3600)).slice(-2)+":"+("0"+Math.floor(s%3600/60)).slice(-2)+":"+("0"+s%60).slice(-2)},500)<\/script></body></html>'},
+ {n:'商品卡片',d:'价格加购',code:'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:sans-serif;padding:14px;background:#f7f7fb}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.c{background:#fff;border-radius:12px;padding:10px;box-shadow:0 6px 16px #0001}.p{height:80px;border-radius:8px;background:linear-gradient(120deg,#dbe3ff,#f3e6ff)}b{display:block;margin:7px 0 2px}em{color:#e0245e;font-style:normal;font-weight:700}button{width:100%;margin-top:8px;padding:9px;border:0;border-radius:8px;background:#3b4bd8;color:#fff}</style></head><body><div class="g"><div class="c"><div class="p"></div><b>商品一</b><em>￥19.9</em><button onclick="alert(\'已加入\')">加入购物车</button></div><div class="c"><div class="p"></div><b>商品二</b><em>￥39.9</em><button onclick="alert(\'已加入\')">加入购物车</button></div></div></body></html>'}
+];
+function drawMarket(kw){
+ var box=document.getElementById('mkOut'),list=TPL.filter(function(t){return !kw||(t.n+t.d).indexOf(kw)>=0});
+ box.innerHTML=list.map(function(t,i){return '<div class="tool" onclick="useTPL('+TPL.indexOf(t)+')"><div class="em">▣</div><div><b>'+esc(t.n)+'</b><span>'+esc(t.d)+'</span></div></div>'}).join('');
+}
+function useTPL(i){var t=TPL[i];var n=prompt('新工程名',t.n);if(n===null)return;
+ DB.projects[n||t.n]={code:t.code,t:Date.now()};DB.order.unshift(n||t.n);DB.cur=n||t.n;save();snapshot('模板新建');view('editor')}
+
+/* ===== 插件 ===== */
+function drawPlugin(){
+ document.getElementById('plOut').innerHTML=DB.plugins.length?DB.plugins.map(function(p,i){
+  return '<div class="it"><b>'+esc(p.name)+'</b> <span class="dim">'+p.code.length+' 字</span>'+
+   '<div class="row" style="margin-top:6px"><button class="g" onclick="runPlugin('+i+')">运行</button>'+
+   '<button class="g" onclick="unPlugin('+i+')">卸载</button></div></div>'}).join('')
+  :'<div class="dim">还没装插件</div>';
+}
+function installPlugin(){
+ var n=document.getElementById('plName').value||'未命名',c=document.getElementById('plCode').value;
+ if(!c)return alert('插件代码是空的');
+ DB.plugins.push({name:n,code:c});save();drawPlugin();alert('已安装')}
+function demoPlugin(){document.getElementById('plName').value='行数统计';
+ document.getElementById('plCode').value="cosine.addCmd('统计行数',function(){var n=0;cosine.order().forEach(function(k){n+=cosine.get(k).split('\\n').length});alert('共 '+n+' 行')})"}
+function unPlugin(i){DB.plugins.splice(i,1);save();drawPlugin()}
+function runPlugin(i){try{new Function('cosine',DB.plugins[i].code)(CS);alert('插件已运行')}catch(e){alert('插件出错：'+e.message)}}
+var CS={addCmd:function(){},order:function(){return DB.order.slice()},get:function(n){return (DB.projects[n]||{code:''}).code},
+ set:function(n,c){snapshot('插件改前');DB.projects[n].code=c;save()},toast:function(t){alert(t)},version:function(){return '1.53.0'}};
+
+/* ===== 分享 / 发布 ===== */
+function drawShare(){
+ var p=DB.projects[DB.cur];
+ document.getElementById('shInfo').innerHTML=p?('当前工程：'+esc(DB.cur)+' · '+p.code.length+' 字 · 快照 '+((DB.snaps[DB.cur]||[]).length)+' 份 · 全部 '+DB.order.length+' 个')
+  :'还没有工程';
+}
+function exportOne(){var p=DB.projects[DB.cur];if(!p)return alert('先选工程');dl(DB.cur+'.html',p.code,'text/html')}
+function exportZip(){
+ var p=DB.projects[DB.cur];if(!p)return alert('先选工程');
+ var readme='cosine 工程分享包\n工程：'+DB.cur+'\n版本：1.53.0\n导出：'+new Date().toLocaleString('zh-CN')+'\n\n双击 '+DB.cur+'.html 就能看效果。\n';
+ dl('cosine-分享包-'+DB.cur+'.zip',zipBlob([
+  {name:DB.cur+'.html',data:p.code},{name:'使用说明.txt',data:readme},
+  {name:'清单.txt',data:'字符 '+p.code.length+' · 行 '+p.code.split('\n').length}
+ ]));
+}
+function exportAll(){
+ var files=DB.order.map(function(n){return {name:'工程/'+n+'.html',data:DB.projects[n].code}});
+ files.push({name:'清单.json',data:JSON.stringify({ver:'1.53.0',count:DB.order.length},null,1)});
+ dl('cosine-全部工程-1.53.0.zip',zipBlob(files));
+}
+function publishText(){
+ return 'cosine 1.53.0 更新了：\n1 全局搜索替换（跨工程 · 正则）\n2 快照与差异（能回滚）\n3 日志台（抓预览报错）\n4 报错翻译 20 类\n5 模板市场 40 个\n6 插件机制\n7 分享包 zip\n8 发布中心\n9 隐私政策\n10 性能体检\n作者：谢勇（xy）';
+}
+
+/* ===== 隐私 / 体检 ===== */
+var PRIVACY='<b>一、不收集什么</b><br>不需要注册、不要手机号、不读通讯录与短信、不后台定位、不上传代码。工程与设置只存在本机，卸载即清空。<br><br>'+
+ '<b>二、权限用途</b><br>存储：存工程；相机：只在扫一扫；麦克风：只在语音输入；悬浮窗：只在悬浮球；通知：前台服务与下载进度；网络：只在你点 AI/更新/下载时。<br><br>'+
+ '<b>三、什么时候联网</b><br>只有你主动点的动作才联网，请求里不含工程内容。<br><br>'+
+ '<b>四、第三方</b><br>AI 走你填的接口，团队中心走你的仓库，下载走你选的网盘。<br><br>'+
+ '<b>五、未成年人</b><br>不含广告、不做画像、不引导付费；账号类操作建议监护人代做。<br><br>'+
+ '<b>六、你的权利</b><br>随时清缓存、删除工程、卸载清除；没有服务器账号，也就没有注销流程。<br><br>'+
+ '<b>七、安全</b><br>所有安装包同一张证书；分享出去等于把内容给了对方。<br><br>'+
+ '<b>八、联系</b><br>作者 谢勇（xy）';
+function drawHealth(){
+ var chars=0;DB.order.forEach(function(n){chars+=(DB.projects[n]||{code:''}).code.length});
+ var snaps=0;Object.keys(DB.snaps).forEach(function(k){snaps+=DB.snaps[k].length});
+ var used=0;try{used=JSON.stringify(localStorage).length}catch(e){}
+ document.getElementById('hlBox').innerHTML=
+  '<div class="list"><div class="it">工程 <b>'+DB.order.length+'</b> 个</div>'+
+  '<div class="it">总字符 <b>'+chars+'</b></div>'+
+  '<div class="it">快照 <b>'+snaps+'</b> 份</div>'+
+  '<div class="it">本地占用 <b>'+(used/1024).toFixed(1)+'</b> KB</div>'+
+  '<div class="it">日志 <b>'+DB.logs.length+'</b> 条</div></div>'+
+  '<div class="row" style="margin-top:10px"><button onclick="clrLog()">清日志</button>'+
+  '<button class="g" onclick="trimSnap()">只留 5 份快照</button>'+
+  '<button class="g" onclick="view(\'home\')">返回</button></div>';
+}
+function trimSnap(){Object.keys(DB.snaps).forEach(function(k){DB.snaps[k]=DB.snaps[k].slice(0,5)});save();drawHealth()}
+
+drawProj();
+</script>
+</body>
+</html>

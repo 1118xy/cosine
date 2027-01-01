@@ -42,6 +42,7 @@ public class ModePickerActivity extends Activity {
         ScrollView sv = new ScrollView(this);
         LinearLayout list = Ui.column(this);
         for (int i = 0; i < 6; i++) list.addView(card(i));
+        list.addView(pcCard());
         sv.addView(list);
         root.addView(sv, Ui.lp(-1, 0, 1));
 
@@ -53,7 +54,11 @@ public class ModePickerActivity extends Activity {
                     askProPack();
                     return;
                 }
-                confirm();
+                // 编程版：每个版本第一次用先下它自己的资源包
+                ResourceGate.ensure(ModePickerActivity.this, "prog" + pick, "prog-" + pick + ".zip",
+                        new Runnable() {
+                            @Override public void run() { confirm(); }
+                        });
             }
         });
         root.addView(go, Ui.lp(-1, -2));
@@ -65,6 +70,43 @@ public class ModePickerActivity extends Activity {
 
         setContentView(root);
         paint();
+    }
+
+    /** 第七张卡：电脑。点一下直接进 Win10 桌面，不用先选版本。 */
+    private LinearLayout pcCard() {
+        LinearLayout box = Ui.column(this);
+        box.setPadding(Ui.dp(this, 14), Ui.dp(this, 13), Ui.dp(this, 14), Ui.dp(this, 13));
+        box.setBackground(Ui.roundRect(Ui.SURFACE2, 14, 0xFF2B78C2, this));
+
+        LinearLayout top = Ui.row(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        TextView ico = Ui.text(this, "🖥", 13, Ui.TEXT, false);   // 图标故意小，不抢戏
+        top.addView(ico);
+        TextView name = Ui.text(this, "电脑", 15, Ui.TEXT, true);
+        LinearLayout.LayoutParams nlp = Ui.lp(0, -2, 1);
+        nlp.leftMargin = Ui.dp(this, 8);
+        top.addView(name, nlp);
+        TextView go = Ui.text(this, "直接进入 ›", 12, 0xFF2B78C2, true);
+        top.addView(go);
+        box.addView(top);
+
+        TextView ds = Ui.text(this, "Windows 10 桌面：此电脑、回收站、Edge、Store、设置、控制面板、"
+                + "任务管理器、RTX 5090 面板、记事本、计算器、画图；另有 210 条安全法规、娱乐与生活、使用说明。"
+                + "点这张卡就直接进系统，不占版本名额。", 11, Ui.TEXT2, false);
+        ds.setLineSpacing(Ui.dp(this, 3), 1f);
+        ds.setPadding(Ui.dp(this, 23), Ui.dp(this, 6), 0, 0);
+        box.addView(ds);
+
+        box.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                try { startActivity(new Intent(ModePickerActivity.this, Win10Activity.class)); }
+                catch (Throwable t) { Ui.toast(ModePickerActivity.this, "打不开电脑：" + t.getMessage()); }
+            }
+        });
+        LinearLayout.LayoutParams lp = Ui.lp(-1, -2);
+        lp.bottomMargin = Ui.dp(this, 8);
+        box.setLayoutParams(lp);
+        return box;
     }
 
     private LinearLayout card(final int m) {

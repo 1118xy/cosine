@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>cosine 全套</title>
+<style>
+:root{--bg:#0b1017;--card:#131c27;--line:#22303f;--tx:#e8eef7;--tx2:#9aa8bb;--blue:#4c8dff;--purple:#a06bff;--green:#39d98a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Noto Sans CJK SC",sans-serif;padding-bottom:26px}
+.hd{position:sticky;top:0;z-index:9;background:rgba(13,21,32,.97);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px}
+.hd b{font-size:16px}.hd span{font-size:11px;color:var(--tx2);display:block}
+.back{margin-left:auto;font-size:12px;font-weight:700;color:#06101c;background:linear-gradient(135deg,#39d98a,#4c8dff);border:0;border-radius:999px;padding:7px 12px}
+h2{font-size:14px;margin:16px 14px 8px;display:flex;align-items:center;gap:8px}
+h2 i{width:4px;height:14px;border-radius:2px;background:linear-gradient(180deg,#4c8dff,#a06bff)}
+.hint{margin:0 14px 9px;font-size:11.5px;color:var(--tx2);line-height:1.7}
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;margin:0 14px 9px;padding:10px 12px}
+.it{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #1b2634}
+.it:last-child{border:0}
+.it b{font-size:12.5px}.it em{font-style:normal;font-size:10.5px;color:var(--tx2);display:block;line-height:1.5}
+.it .r{margin-left:auto;display:flex;gap:6px;flex:none}
+button{font-family:inherit;font-size:11.5px;font-weight:700;color:#06101c;background:var(--blue);border:0;border-radius:8px;padding:7px 10px}
+button.g{background:#2a3648;color:#b9c6d8}
+button.p{background:var(--purple);color:#fff}
+.ok{color:var(--green)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 14px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px;display:flex;gap:9px;align-items:center}
+.tool .em{width:34px;height:34px;border-radius:10px;background:#1b2739;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.tool b{font-size:12.5px;display:block}.tool span{font-size:10.5px;color:var(--tx2)}
+#log{font-size:11px;color:#8fc7ff;line-height:1.7;white-space:pre-wrap;word-break:break-all}
+</style>
+</head>
+<body>
+<div class="hd">
+  <div><b>cosine 全套</b><span id="ver">1.53.0 · 一个包里什么都有</span></div>
+  <button class="back" onclick="location.href='setup.html'">返回</button>
+</div>
+
+<h2><i></i>十四个版本</h2>
+<div class="hint">包内自带两个真包（cosine、cosine增强），点「装」直接调系统安装器；其余点「下装」走内置下载，下完自动弹安装。同一个签名，能互相覆盖。</div>
+<div class="card" id="apkList"></div>
+
+<h2><i></i>压缩包解压</h2>
+<div class="hint">下面这些 zip 是随包带的，点「解压」就地摊开，存到 下载/Cosine解压/。</div>
+<div class="card" id="packList"></div>
+
+<h2><i></i>万能插件</h2>
+<div class="hint">四个能真跑的能力，不 root、不改系统目录。</div>
+<div class="grid">
+  <div class="tool" onclick="shot()"><div class="em">📷</div><div><b>截屏</b><span>存 下载/Cosine截图</span></div></div>
+  <div class="tool" onclick="rec()"><div class="em">🎥</div><div><b>录屏</b><span>系统授权后录</span></div></div>
+  <div class="tool" onclick="adb()"><div class="em">🚫</div><div><b>拦广告域名</b><span>VPN 授权 · 只本机</span></div></div>
+  <div class="tool" onclick="cache()"><div class="em">🧹</div><div><b>优化缓存</b><span id="cMB">计算中…</span></div></div>
+</div>
+<div class="card" style="margin-top:9px"><div id="log">点上面任意一个，结果会写在这里。</div></div>
+
+<h2><i></i>进编辑器</h2>
+<div class="card">
+  <div class="it"><div><b>cosine</b><em>编辑器本体，工程/模板/快照都在里面</em></div>
+    <div class="r"><button onclick="go()">进入</button></div></div>
+  <div class="it"><div><b>1.53 新功能</b><em>搜索/快照/日志/模板/插件/分享包</em></div>
+    <div class="r"><button class="p" onclick="location.href='m153.html'">打开</button></div></div>
+</div>
+
+<script>
+function L(t){var d=document.getElementById('log');d.textContent=t;console.log(t)}
+var MY='';try{MY=CosSet.myPkg?CosSet.myPkg():''}catch(e){}
+function has(){return !!(window.CosSet&&CosSet.assetList)}
+
+function drawApk(){
+  var box=document.getElementById('apkList');
+  if(!has()){box.innerHTML='<div class="hint">浏览器里打开没有本机能力，装到手机上才有。</div>';return}
+  var d;try{d=JSON.parse(CosSet.assetList())}catch(e){d={items:[]}}
+  document.getElementById('ver').textContent='1.53.0 · 包内 '+((d.items||[]).filter(function(x){return x.file}).length)+' 个真包 + 14 个版本入口';
+  var inst={};try{inst=JSON.parse(CosSet.installedList())}catch(e){}
+  box.innerHTML=(d.items||[]).map(function(x,i){
+    var mine=(x.pkg===MY);
+    var got=inst[x.pkg]||mine;
+    var b=mine?'<button class="g" disabled>本包</button>':(x.file?'<button onclick="ins(\''+x.file+'\')">装</button>'
+      :'<button class="g" onclick="dwl(&quot;'+x.url+'&quot;,&quot;'+x.k+'-1.53.0.apk&quot;)">下装</button>');
+    return '<div class="it"><div><b>'+x.name+(got?' <span class="ok">已装</span>':'')+'</b>'+
+      '<em>'+x.note+' · '+x.pkg+'</em></div><div class="r">'+b+'</div></div>'}).join('');
+}
+function ins(f){L('正在解出 '+f+' …');var r=CosSet.installAsset(f);L(r.indexOf('ok|')===0?'已弹出系统安装器（'+Math.round(+r.split('|')[1]/1048576)+' MB）':'失败：'+r)}
+function dwl(url,name){L('开始下载 '+name+' …');CosSet.download(url,name);L('已丢给系统下载，下完在通知栏点一下就能装')}
+
+function drawPack(){
+  var box=document.getElementById('packList');
+  if(!has()){box.innerHTML='<div class="hint">装到手机上才显示</div>';return}
+  var a=[];try{a=JSON.parse(CosSet.packList())}catch(e){}
+  if(!a.length){box.innerHTML='<div class="hint">包里没找到压缩包</div>';return}
+  var desc={'plugins.zip':'万能插件 4 个 + 3 个模板 + 说明','历史版本.zip':'历史版本网页 + 72 版清单'};
+  box.innerHTML=a.map(function(n){
+    return '<div class="it"><div><b>'+n+'</b><em>'+(desc[n]||'随包资料')+'</em></div>'+
+      '<div class="r"><button onclick="uz(\''+n+'\')">解压</button></div></div>'}).join('');
+}
+function uz(n){L('解压 '+n+' …');var r=CosSet.unzipAsset(n);var p=r.split('|');
+  L(r.indexOf('ok|')===0?('解压完：'+p[1]+' 个文件 / '+(p[2]/1024).toFixed(1)+' KB\n位置：'+p[3]):'失败：'+p[1])}
+
+function shot(){if(!has())return L('要装在手机上');var r=CosSet.shot();
+  L(r.indexOf('ok|')===0?('截好了：'+r.split('|')[1]):'截屏失败：'+r)}
+function rec(){if(!has())return L('要装在手机上');
+  try{CosSet.launch('top.cosine.editor.full')}catch(e){}
+  L('系统会弹「开始录制或投放屏幕」，同意后开始；录完在 相册/Cosine。\n不想用这个就下拉控制中心点屏幕录制。')}
+function adb(){if(!has())return L('要装在手机上');CosSet.openAdBlock();L('打开拦截设置页：点开关 → 系统弹「允许建立 VPN 连接」→ 同意后按推荐模式拦')}
+function cache(){if(!has())return L('要装在手机上');
+  var b=CosSet.cacheInfo();document.getElementById('cMB').textContent=b+' MB';
+  if(confirm('当前缓存 '+b+' MB，清掉？工程和快照不会动')){CosSet.clearCache();
+    var a=CosSet.cacheInfo();document.getElementById('cMB').textContent=a+' MB';
+    L('清了：'+b+' MB → '+a+' MB')}}
+function go(){if(!has())return L('要装在手机上');
+  var r=CosSet.launchEditor();if(r.indexOf('"ok":1')<0)L('还没装编辑器，先在上面点「装」')}
+
+drawApk();drawPack();
+if(has()){try{document.getElementById('cMB').textContent=CosSet.cacheInfo()+' MB'}catch(e){}}
+</script>
+</body>
+</html>

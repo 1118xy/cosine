@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>待办清单</title>
+<style>
+body{margin:0;padding:16px;background:#FBFAFF;font-family:sans-serif;color:#1B1730}
+h1{font-size:18px;margin:0 0 12px}
+.row{display:flex;gap:6px}
+input{flex:1;height:44px;border:1px solid #E2DBFF;border-radius:12px;padding:0 12px;font-size:14px;outline:none}
+button{height:44px;border:0;border-radius:12px;padding:0 16px;background:#6B4BFF;color:#fff;font-weight:900}
+ul{list-style:none;padding:0;margin:14px 0}
+li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #EDE8FF;border-radius:14px;padding:12px;margin:8px 0;font-size:14px}
+li.done span{text-decoration:line-through;color:#9A95AC}
+li span{flex:1}
+.box{width:20px;height:20px;border-radius:6px;border:2px solid #C9BDFF;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff}
+li.done .box{background:#6B4BFF;border-color:#6B4BFF}
+.x{color:#C0392B;font-weight:900}
+</style></head><body>
+<h1>待办清单</h1>
+<div class="row"><input id="t" placeholder="要做的事"><button onclick="add()">加</button></div>
+<ul id="list"></ul>
+<script>
+var K="cosine_todo_v1";
+function get(){try{return JSON.parse(localStorage.getItem(K)||"[]")}catch(e){return[]}}
+function save(a){localStorage.setItem(K,JSON.stringify(a))}
+function add(){var e=document.getElementById("t"),v=e.value.trim();if(!v)return;
+  var a=get();a.unshift({t:v,d:0,tm:Date.now()});save(a);e.value="";render();}
+function tg(i){var a=get();a[i].d=a[i].d?0:1;save(a);render();}
+function del(i){var a=get();a.splice(i,1);save(a);render();}
+function render(){var a=get().sort(function(x,y){return x.d-y.d||y.tm-x.tm}),h="";
+  a.forEach(function(x,i){h+='<li class="'+(x.d?"done":"")+'" onclick="tg('+i+')"><div class="box">'+(x.d?"✓":"")+'</div>'
+    +'<span>'+x.t+'</span><span class="x" onclick="event.stopPropagation();del('+i+')">✕</span></li>';});
+  document.getElementById("list").innerHTML=h||'<li style="color:#9A95AC;border:0">还没有待办</li>';}
+render();
+</script></body></html>

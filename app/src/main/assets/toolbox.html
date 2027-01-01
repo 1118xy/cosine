@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Cosine 工具箱</title>
+<style>
+:root{--ink:#2C2540;--ink2:#6E6788;--ink3:#A9A3BC;--pp:#7B4BFF;--pp2:#F1EDFF;--line:#E6E2F2;--ok:#1B9E6B;--bg:#FFFFFF}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"Noto Sans CJK SC","PingFang SC",sans-serif}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.wrap{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column}
+.hd{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;overflow-x:auto}
+.hd .lg{width:30px;height:30px;border-radius:9px;overflow:hidden;flex:none;background:#EDE8FA;display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--pp)}
+.hd .lg img{width:100%;height:100%;object-fit:cover}
+.hd .tt{font-size:16px;font-weight:900;white-space:nowrap;margin-right:2px}
+.hd b,.bar2 b,.bar3 b,.bar4 b,.dock b{font-size:11.5px;font-weight:700;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 10px;white-space:nowrap}
+.hd b:active,.bar2 b:active,.bar3 b:active,.bar4 b:active{background:var(--pp2);border-color:#C9BDFF}
+.bar2,.bar3,.bar4{display:flex;gap:6px;padding:6px 12px;overflow-x:auto}
+.bar3{align-items:center}
+.bar3 .lab{font-size:11.5px;font-weight:800;flex:none}
+.bar3 .box{flex:1;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:7px 11px;min-width:110px}
+.bar3 .box input{border:0;outline:0;font-size:12px;width:100%;background:transparent;color:var(--ink)}
+.bar3 .box span,.bar3 .box i{font-size:12px;color:var(--ink3);font-style:normal}
+.bar2 b.on{background:var(--pp2);border-color:#C9BDFF;color:#5B3DF5}
+.body{flex:1;padding:4px 12px 96px;overflow-y:auto}
+.empty{padding:56px 0 6px;text-align:center;font-size:13px;color:var(--ink3)}
+.mkcenter{text-align:center;padding:14px 0 20px}
+.mkcenter button,.btn{font-family:inherit;font-size:13px;font-weight:900;color:#fff;background:var(--pp);border:0;border-radius:10px;padding:12px 22px}
+.btn2{background:#EFEBFB;color:#5B3DF5}
+.secrow{display:flex;align-items:baseline;gap:8px;padding:8px 2px 4px}
+.secrow b{font-size:12.5px;font-weight:900}
+.secrow span{font-size:10.5px;color:var(--ink3)}
+.mkrow{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:9px;overflow:hidden}
+.mkrow .r1{display:flex;align-items:center;gap:10px;padding:11px 12px 8px}
+.mkrow .ic{width:40px;height:40px;border-radius:11px;flex:none;background:var(--pp2);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:var(--pp);overflow:hidden}
+.mkrow .ic img{width:100%;height:100%;object-fit:cover}
+.mkrow .namebox{flex:1;min-width:0;overflow:hidden}
+.mkrow .nm{font-size:13.5px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mkrow .nm .star{color:#E0B000;font-size:12px}
+.mkrow .pkg{font-size:10.5px;color:var(--ink3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mkrow .ops{display:flex;gap:5px;flex:none}
+.mkrow .ops b{font-size:10.5px;font-weight:800;color:#5B3DF5;background:var(--pp2);border:1px solid #DCD3FF;border-radius:7px;padding:5px 7px;white-space:nowrap}
+.mkrow .ops b.g{color:#4A445C;background:#F4F2F9;border-color:#E6E2F2}
+.mkrow .r2{display:flex;align-items:center;gap:8px;padding:0 12px 10px;font-size:10.5px;color:var(--ink3)}
+.mkrow .r2 .del{margin-left:auto;color:#E24B4B;font-weight:800}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:9px 12px calc(9px + env(safe-area-inset-bottom))}
+.dock .d1{display:flex;align-items:center;gap:10px;font-size:11.5px}
+.dock .d1 .sel{font-weight:900;color:#5B3DF5;background:var(--pp2);border:1px solid #DCD3FF;border-radius:20px;padding:6px 11px}
+.dock .d1 .more{margin-left:auto;color:var(--ink3);font-size:11px}
+.dock .d2{display:flex;justify-content:flex-end;gap:10px;margin-top:8px}
+.circ{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:19px;color:var(--ink);font-weight:700}
+.circ.p{background:var(--pp);color:#fff;border-color:var(--pp)}
+.pop{position:fixed;right:8px;width:min(330px,92vw);background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 14px 34px rgba(44,37,64,.22);padding:12px;z-index:30;overflow:auto}
+.pop .ph{display:flex;align-items:center;margin-bottom:6px}
+.pop .ph b{font-size:13.5px;font-weight:900}
+.pop .ph span{margin-left:auto;font-size:11.5px;color:var(--ink3)}
+.row{display:flex;align-items:center;gap:8px;margin:7px 0}
+.row label{font-size:11.5px;font-weight:800;color:var(--ink2);width:38px;flex:none}
+.row input,.row select{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:12.5px;font-family:inherit;color:var(--ink);background:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chips b{font-size:11.5px;font-weight:800;padding:6px 9px;border-radius:7px;background:#fff;color:var(--ink);border:1px solid var(--line)}
+.chips b.on{background:var(--pp);color:#fff;border-color:var(--pp)}
+.hint{font-size:11px;color:var(--ink3);line-height:1.75;margin:6px 0}
+.panel{position:fixed;inset:0;z-index:40;background:#fff;overflow-y:auto;padding-bottom:26px;display:none}
+.panel.on{display:block}
+.panel .ph2{position:sticky;top:0;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px}
+.panel .ph2 b{font-size:15px;font-weight:900}
+.panel .ph2 span{margin-left:auto;font-size:12px;font-weight:800;color:#5B3DF5}
+.panel .in{padding:12px 14px}
+.purple{border-radius:14px;padding:16px 14px;background:linear-gradient(150deg,#7B4BFF,#A97BFF 55%,#C9B6FF);color:#fff;box-shadow:0 10px 24px rgba(123,75,255,.28)}
+.purple .t{font-size:16px;font-weight:900}
+.purple .s{font-size:11.5px;line-height:1.7;opacity:.93;margin-top:5px}
+.tile{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:9px;background:#fff}
+.tile .k{width:32px;height:32px;border-radius:9px;background:var(--pp2);color:var(--pp);display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.tile .x{flex:1;min-width:0}
+.tile .x b{font-size:13px;font-weight:900;display:block}
+.tile .x i{font-style:normal;font-size:10.5px;color:var(--ink3);display:block;margin-top:2px}
+.tile .go{color:var(--ink3);font-size:15px}
+.vrow{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:9px;background:#fff}
+.vrow .l1{display:flex;align-items:center;gap:8px}
+.vrow .nm2{flex:1;min-width:0;font-size:13.5px;font-weight:900}
+.vrow .nm2 u{text-decoration:none;font-size:10.5px;font-weight:700;color:var(--pp);background:var(--pp2);padding:2px 6px;border-radius:6px;margin-left:5px}
+.vrow .meta{font-size:10.5px;color:var(--ink3);margin-top:3px;word-break:break-all}
+.vrow .st{font-size:10.5px;margin-top:3px}
+.vrow .act{flex:none;font-size:11.5px;font-weight:900;color:#fff;background:var(--pp);padding:8px 12px;border-radius:8px;white-space:nowrap;text-align:center}
+.vrow .act.ok{background:var(--ok)}
+.chipx{font-size:11.5px;font-weight:800;padding:6px 10px;border-radius:20px;background:#fff;border:1px solid var(--line);color:var(--ink)}
+.chipx.on{background:var(--pp);border-color:var(--pp);color:#fff}
+.msgbox{background:#F7F5FF;border:1px solid var(--line);border-radius:11px;padding:11px;font-size:12px;color:var(--ink2);line-height:1.75;margin-bottom:9px;white-space:pre-wrap}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:99;background:rgba(20,18,28,.92);color:#fff;font-size:12px;padding:8px 13px;border-radius:8px;max-width:84%;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="wrap">
+  <div class="hd">
+    <div class="lg" id="logo"><img src="appicon.png" alt=""></div>
+    <div class="tt">Cosine 工具箱</div>
+    <b onclick="openPanel('doc')">使用说明</b>
+    <b onclick="enterEditor()">进入</b>
+    <b onclick="openPanel('help')">问</b>
+    <b onclick="openPanel('set')">设置</b>
+    <b onclick="updCheck()">更新</b>
+    <b onclick="back()">返回</b>
+  </div>
+  <div class="bar2">
+    <b onclick="enterEditor()">进入</b>
+    <b onclick="openPanel('versions')">切换</b>
+    <b onclick="enterEditor()">Cosine 编辑器</b>
+    <b onclick="supQQ()">支持我们</b>
+    <b id="chipFav" onclick="toggleFavFilter()">收藏</b>
+    <b id="chipSort" onclick="cycleSort()">排序：时间</b>
+    <b onclick="openPanel('log')">计</b>
+  </div>
+  <div class="bar3">
+    <span class="lab">搜索</span>
+    <div class="box"><span>⌕</span><input id="q" placeholder="输入工程名或包名" oninput="render()"><i onclick="document.getElementById('q').value='';render()">✕</i></div>
+    <b onclick="openPanel('trash')">回收站</b>
+    <b onclick="doImport()">导入</b>
+    <b onclick="createOne()">新建</b>
+  </div>
+  <div class="bar4">
+    <b onclick="openPanel('tpl')">模板</b>
+    <b onclick="openPanel('ai')">AI</b>
+    <b onclick="openPanel('score')">评</b>
+    <b onclick="openPanel('files')">资料</b>
+  </div>
+  <div class="body" id="body"></div>
+</div>
+<div class="dock">
+  <div class="d1"><b class="sel" id="selinfo" onclick="selTap()">多选加/删</b><span class="more" id="cnt">没有更多了</span></div>
+  <div class="d2">
+    <button class="circ p" onclick="createOne()">＋</button>
+    <button class="circ" onclick="openPanel('more')">≡</button>
+  </div>
+</div>
+
+<div class="panel" id="panel"><div class="ph2"><b id="ptitle">页面</b><span onclick="closePanel()">关闭 ✕</span></div><div class="in" id="pbody"></div></div>
+<div id="popHost"></div>
+
+<script>
+/* ========== 基础 ========== */
+var S={projects:[],versions:[],fav:[],recent:[],ai:{},bg:{mode:"static",color:"#FFFFFF",img:""},float:{},root:""};
+var SEL={},SELMODE=false,VERSEL={};
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function el(id){return document.getElementById(id)}
+function toast(m){try{var d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},1900)}catch(e){}}
+function bridge(){return (typeof CS!=="undefined"&&CS)?CS:null}
+function call(fn){var a=[].slice.call(arguments,1);var b=bridge();
+  if(!b||typeof b[fn]!=="function"){return {ok:0,nobridge:1,msg:"这一版没有本机接口（"+fn+"），装到手机上才有"}}
+  try{return JSON.parse(b[fn].apply(b,a)||"{}")}catch(e){return {ok:0,msg:"桥接失败："+e.message}}}
+
+/* ========== 数据 ========== */
+function load(){
+  var r=call("init");
+  if(r&&r.ok){
+    S.projects=r.projects||[];S.versions=r.versions||[];S.fav=r.fav||[];S.recent=r.recent||[];
+    S.ai=r.ai||{};S.bg=r.bg||{mode:"static",color:"#FFFFFF",img:""};S.float=r.float||{};S.root=r.root||"";
+    if(r.icon&&r.icon!=="app"){el("logo").textContent=r.icon}
+  }else{S.projects=[];S.versions=[]}
+  try{var v=call("versionsJson");if(v&&v.length){S.versions=v}}catch(e){}
+  render();
+}
+
+/* ========== 背景 ========== */
+var cvs=el("bg"),cx=cvs.getContext("2d"),T=0,IMG=null;
+function rz(){cvs.width=innerWidth;cvs.height=innerHeight}
+addEventListener("resize",rz);rz();
+function drawImg(w,h){try{var s=Math.max(w/IMG.width,h/IMG.height);cx.drawImage(IMG,(w-IMG.width*s)/2,(h-IMG.height*s)/2,IMG.width*s,IMG.height*s);requestAnimationFrame(paint)}catch(e){}}
+function paint(){
+  try{
+    var w=cvs.width,h=cvs.height;T+=0.006;
+    cx.fillStyle=(S.bg&&S.bg.color)||"#FFFFFF";cx.fillRect(0,0,w,h);
+    if(S.bg&&S.bg.img){
+      if(!IMG){IMG=new Image();IMG.onload=function(){drawImg(w,h)};IMG.src=S.bg.img}
+      else if(IMG.width){drawImg(w,h)}
+      return;
+    }
+    if(!S.bg||S.bg.mode==="static")return;
+    var n=S.bg.mode==="part"?24:4;
+    for(var i=0;i<n;i++){
+      var x=w*(0.5+0.42*Math.sin(T*(0.6+i*0.13)+i)),y=h*(0.5+0.40*Math.cos(T*(0.5+i*0.11)+i));
+      var r=S.bg.mode==="part"?(9+6*Math.sin(T*3+i)):Math.min(w,h)*0.42;
+      var g=cx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,"rgba(155,123,255,.30)");g.addColorStop(.55,"rgba(120,90,255,.12)");g.addColorStop(1,"rgba(255,255,255,0)");
+      cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+    }
+    requestAnimationFrame(paint);
+  }catch(e){}
+}
+paint();
+
+/* ========== 首页列表 ========== */
+function isFav(n){return (S.fav||[]).indexOf(n)>=0}
+function fmt(t){try{var d=new Date(t||Date.now());return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}catch(e){return ""}}
+function icHtml(p){if(p&&p.iconImg)return '<img src="'+esc(p.iconImg)+'" alt="">';if(p&&p.icon&&p.icon!=="app")return esc(p.icon);return "C"}
+function render(){try{doRender()}catch(e){
+  try{el("body").innerHTML='<div class="empty">暂时还没有工程</div><div class="mkcenter"><button onclick="createOne()">添加工程 ＋</button></div><div class="hint">这一页刚才出了点小问题：'+esc(e.message||"未知错误")+'（点上面的按钮照样能建工程）</div>'}catch(_){}}}
+function doRender(){
+  var q=(el("q").value||"").trim().toLowerCase();
+  var list=(S.projects||[]).filter(function(p){if(S.onlyFav&&!isFav(p.n))return false;if(!q)return true;return ((p.n||"")+" "+(p.pkg||"")).toLowerCase().indexOf(q)>=0});
+  var sort=S.sort||"time";
+  list.sort(function(a,b){return sort==="name"?String(a.n).localeCompare(String(b.n),"zh"):sort==="size"?((b.size||0)-(a.size||0)):((b.ts||0)-(a.ts||0))});
+  var h="";
+  if(!list.length&&!q){h+='<div class="empty">暂时还没有工程</div><div class="mkcenter"><button onclick="createOne()">添加工程 ＋</button></div>'}
+  else if(!list.length){h+='<div class="empty">没搜到，换个词试试</div>'}
+  if(list.length)h+='<div class="secrow"><b>我的工程</b><span>长按图标换图，长按别处出菜单</span></div>';
+  list.forEach(function(p){
+    h+='<div class="mkrow"><div class="r1">'
+     +'<div class="ic" onclick="tap(\''+encodeURIComponent(p.n)+'\')">'+icHtml(p)+'</div>'
+     +'<div class="namebox" onclick="tap(\''+encodeURIComponent(p.n)+'\')">'
+     +'<div class="nm">'+esc(p.n)+(isFav(p.n)?' <b class="star">★</b>':'')+'</div>'
+     +'<div class="pkg">'+esc(p.pkg||"")+'</div></div>'
+     +'<div class="ops">'
+     +'<b onclick="act(event,\'new\',\''+encodeURIComponent(p.n)+'\')">新建</b>'
+     +'<b onclick="act(event,\'edit\',\''+encodeURIComponent(p.n)+'\')">改</b>'
+     +'<b class="g" onclick="act(event,\'bak\',\''+encodeURIComponent(p.n)+'\')">备份</b>'
+     +'<b onclick="act(event,\'open\',\''+encodeURIComponent(p.n)+'\')">进入</b>'
+     +'</div></div>'
+     +'<div class="r2"><span>'+fmt(p.ts)+'</span><span>模板：'+esc(p.tplName||p.tpl||"HTML")+' · '+(p.files||0)+' 个文件</span>'
+     +'<span class="del" onclick="act(event,\'del\',\''+encodeURIComponent(p.n)+'\')">删除</span></div></div>';
+  });
+  el("body").innerHTML=h;
+  el("cnt").textContent=(S.projects&&S.projects.length)?("没有更多了（共 "+S.projects.length+" 个）"):"没有更多了";
+  el("chipSort").textContent="排序："+(sort==="name"?"名称":sort==="size"?"体积":"时间");
+  var cf=el("chipFav");cf.textContent=S.onlyFav?"收藏（只看）":"收藏";cf.className=S.onlyFav?"on":"";
+  var n=Object.keys(SEL).filter(function(k){return SEL[k]}).length;
+  el("selinfo").textContent=SELMODE?(n?("删掉这 "+n+" 个"):"多选加/删（点工程选中）"):"多选加/删";
+}
+
+/* ========== 头部动作 ========== */
+function enterEditor(){
+  var L=S.projects||[];
+  if(!L.length){createOne();return}
+  var p=L.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)})[0];
+  var r=call("open",p.n);
+  if(r&&r.ok){toast("已进入："+p.n);return}
+  openPanel('versions');
+  toast((r&&r.msg)||"进不去，先在设置里装一个版本")
+}
+function updCheck(){var r=call("init");toast(r&&r.ver?("当前版本 "+r.ver):"本机查询失败，页面照旧能用")}
+function supQQ(){var r=call("copy","1218742060");toast(r&&r.ok?"QQ 号已复制：1218742060":"QQ：1218742060")}
+function cycleSort(){S.sort=S.sort==="time"?"name":S.sort==="name"?"size":"time";render();toast("排序："+(S.sort==="time"?"时间":S.sort==="name"?"名称":"体积"))}
+function toggleFavFilter(){S.onlyFav=!S.onlyFav;render()}
+function doImport(){var r=call("pickImport");if(r&&r.ok){toast("已导入");load()}else toast((r&&r.msg)||"没选文件")}
+function selTap(){
+  if(!SELMODE){SELMODE=true;SEL={};render();toast("点工程选中，再点这个按钮删");return}
+  var ns=Object.keys(SEL).filter(function(k){return SEL[k]});
+  if(!ns.length){SELMODE=false;render();return}
+  if(!confirm("把选中的 "+ns.length+" 个工程放进回收站？"))return;
+  var r=call("removeMany",ns.join("|"));
+  SELMODE=false;SEL={};load();toast(r&&r.ok?"已移入回收站":"删除失败");
+}
+function tap(enc){
+  var n=decodeURIComponent(enc);
+  if(SELMODE){SEL[n]=!SEL[n];render();return}
+  var r=call("open",n);
+  if(r&&r.ok){toast("已在编辑器打开");return}
+  toast((r&&r.msg)||"打不开这个工程");
+}
+function act(e,what,enc){
+  if(e&&e.stopPropagation)e.stopPropagation();
+  var n=decodeURIComponent(enc);
+  if(what==="open"){tap(enc);return}
+  if(what==="new"){createOne(n);return}
+  if(what==="edit"){openPanel('edit',n);return}
+  if(what==="bak"){var r=call("backup",n);toast(r&&r.ok?("备份好了："+(r.name||"")):((r&&r.msg)||"备份失败"));return}
+  if(what==="del"){
+    if(!confirm("删除「"+n+"」？会先进回收站，能还原。"))return;
+    var rr=call("remove",n);
+    if(rr&&rr.ok){load();toast("已移入回收站")}else toast((rr&&rr.msg)||"删除失败");
+  }
+}
+
+/* ========== 新建（浮层，不跳页） ========== */
+var TPLS=[["html","HTML 网页","一张能直接打开的网页"],["empty","空工程","只有骨架，自己写"],["ai","AI 生成","用 AI 接口生成代码"]];
+function createOne(base){
+  var old=el("popNew");if(old){var f0=el("cn");if(f0)f0.focus();return}
+  var top=120;try{var a=document.querySelector(".bar3");if(a)top=a.getBoundingClientRect().bottom+8}catch(e){}
+  if(top<80)top=80;
+  var maxH=innerHeight-top-16;if(maxH<230)maxH=230;
+  var h='<div class="pop" id="popNew" style="top:'+top+'px;max-height:'+maxH+'px">'
+   +'<div class="ph"><b>新建工程</b><span onclick="closePop()">关闭</span></div>'
+   +'<div class="row"><label>名称</label><input id="cn" placeholder="例如 我的第一个网页" value="'+esc(base?base+" 副本":"")+'"></div>'
+   +'<div class="row"><label>数量</label><input id="cq" type="number" min="1" max="50" value="1"></div>'
+   +'<div class="chips" id="tp">';
+  TPLS.forEach(function(t,i){h+='<b class="'+(i===0?"on":"")+'" data-k="'+t[0]+'" onclick="pickTpl(this)">'+t[1]+'</b>'});
+  h+='</div><div class="hint" id="tpd">'+TPLS[0][2]+'</div>'
+   +'<div class="row" style="justify-content:flex-end;gap:8px;margin-top:6px">'
+   +'<button class="btn btn2" onclick="closePop()">取消</button>'
+   +'<button class="btn" onclick="doCreate()">创建</button></div></div>';
+  el("popHost").innerHTML=h;
+  var f=el("cn");if(f){f.focus();try{f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}
+}
+function closePop(){el("popHost").innerHTML=""}
+function pickTpl(b){[].forEach.call(document.querySelectorAll("#tp b"),function(x){x.className=""});b.className="on";
+  var k=b.getAttribute("data-k");el("tpd").textContent=(TPLS.filter(function(t){return t[0]===k})[0]||TPLS[0])[2]}
+function doCreate(){
+  var n=(el("cn").value||"").trim(),q=parseInt(el("cq").value||"1",10);
+  var on=document.querySelector("#tp b.on"),tpl=on?on.getAttribute("data-k"):"html";
+  if(!n){toast("先写个名称");return}
+  var r=(q<=1)?call("create",n,tpl):call("createMany",String(q),n,tpl);
+  if(!r||!r.ok){toast((r&&r.msg)||"创建失败");return}
+  closePop();load();toast("已创建："+(r.name||n));
+}
+
+/* ========== 面板 ========== */
+var PANELS={},TITLES={set:"设置",versions:"切换 Cosine 版本系统",more:"更多",tpl:"模板",ai:"AI 对话",score:"评析",log:"计 · 操作记录",trash:"回收站",files:"资料",doc:"使用说明",help:"问",bg:"背景",float:"悬浮窗",stats:"统计",hist:"历史版本",edit:"改工程",cleanNow:"清理缓存"};
+function openPanel(name,arg){
+  try{
+    var fn=PANELS[name];
+    var html=fn?fn(arg):'<div class="msgbox">这一页还在做，先看别的。</div>';
+    el("ptitle").textContent=TITLES[name]||name;
+    el("pbody").innerHTML=html;
+    el("panel").className="panel on";el("panel").scrollTop=0;
+    if(name==="versions")loadVersions();
+    if(name==="trash")loadTrash();
+    if(name==="log")loadLog();
+    if(name==="stats")loadStats();
+    if(name==="hist")loadHist();
+  }catch(e){
+    el("ptitle").textContent="这一页打不开";
+    el("pbody").innerHTML='<div class="msgbox">原因：'+esc(e.message||"未知错误")+'\n可以先点右上角「关闭」回首页，功能不受影响。</div>';
+    el("panel").className="panel on";
+  }
+}
+function closePanel(){el("panel").className="panel";render()}
+function back(){if(el("panel").className.indexOf("on")>=0){closePanel();return}if(el("popNew")){closePop();return}toast("已经在首页了")}
+
+function tile(t,d,ico,go){return '<div class="tile" onclick="panelGo(\''+go+'\')"><div class="k">'+ico+'</div><div class="x"><b>'+esc(t)+'</b><i>'+esc(d)+'</i></div><div class="go">›</div></div>'}
+function panelGo(go){
+  if(go==="backupAll"){var r=call("backupAll");toast(r&&r.ok?("备份好了："+(r.name||"")):((r&&r.msg)||"备份失败"));return}
+  openPanel(go);
+}
+PANELS.more=function(){
+  return tile("切换 Cosine 版本系统","版本库在这，下载完就能用，随时切","⇄","versions")
+   +tile("模板","现成工程，点一下建好","▤","tpl")
+   +tile("AI 对话","接口存本机，不上传","◇","ai")
+   +tile("评析工程","打分 + 问题点","◎","score")
+   +tile("操作记录","最近干了什么","▥","log")
+   +tile("回收站","删掉的能还原","♻","trash")
+   +tile("背景","默认白，可换网图 / 流动 / 粒子","◐","bg")
+   +tile("悬浮窗","可拖的球，长按变麦克风","◉","float")
+   +tile("统计","工程数、版本数、体积","∑","stats")
+   +tile("历史版本","1.0 到现在","⏱","hist")
+   +tile("资料","文档 / 说明","▦","files")
+   +tile("备份整个应用","所有工程打成一个 zip","⤓","backupAll");
+};
+PANELS.set=function(){
+  return '<div class="purple"><div class="t">设置</div><div class="s">版本、背景、悬浮窗、备份、资料都在这；点哪项进哪页，随时能关掉回来。</div></div>'
+   +'<div style="height:10px"></div>'
+   +tile("切换 Cosine 版本系统","下载文件 → 装完就能用 → 随时切换","⇄","versions")
+   +tile("模板","现成工程","▤","tpl")
+   +tile("AI 对话","填接口，写代码","◇","ai")
+   +tile("评析工程","给工程打分","◎","score")
+   +tile("操作记录","最近干了什么","▥","log")
+   +tile("回收站","还原删掉的工程","♻","trash")
+   +tile("背景","白 / 网图 / 流动 / 粒子","◐","bg")
+   +tile("悬浮窗","大小、颜色、形状、功能","◉","float")
+   +tile("统计","工程 / 版本 / 体积","∑","stats")
+   +tile("历史版本","1.0 到现在","⏱","hist")
+   +tile("资料","文档与说明","▦","files")
+   +tile("备份整个应用","一个 zip 带走","⤓","backupAll");
+};
+
+/* 版本库（紫色页） */
+PANELS.versions=function(){
+  return '<div class="purple"><div class="t">切换 Cosine 版本系统</div>'
+   +'<div class="s">先在这下载文件，装完就能用；随时切回来，不用卸载。</div>'
+   +'<div class="s" id="vsum">正在读版本清单…</div></div>'
+   +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px">'
+   +'<b class="chipx" onclick="verAll(true)">全选</b>'
+   +'<b class="chipx" onclick="verAll(false)">都不选</b>'
+   +'<b class="chipx on" onclick="verDlSel()">下载选中</b>'
+   +'<b class="chipx" onclick="dlCompiler()">下载网页编译器</b></div>'
+   +'<div id="vlist"><div class="hint">正在读…</div></div>';
+};
+function loadVersions(){
+  var L=S.versions||[],box=el("vlist");if(!box)return;
+  if(!L.length){box.innerHTML='<div class="hint">清单还没读出来。点顶栏「更新」刷新，或去「资料」下载历史版本网页。</div>';return}
+  var nOn=0;L.forEach(function(x){if(x.installed)nOn++});
+  var sum=el("vsum");if(sum)sum.textContent="共 "+L.length+" 个版本 · 已装 "+nOn+" 个 · 同一个签名，可以互相覆盖";
+  box.innerHTML=L.map(function(x){
+    return '<div class="vrow"><div class="l1"><div class="nm2">'+esc(x.name)+'<u>'+esc(x.ver||"")+'</u></div>'
+     +'<div class="act '+(x.installed?"ok":"")+'" onclick="verAct(\''+encodeURIComponent(x.key||"")+'\',\''+encodeURIComponent(x.pkg||"")+'\','+(x.installed?1:0)+')">'
+     +(x.installed?"切换":"下载")+'</div></div>'
+     +'<div class="meta">'+esc(x.pkg||"")+' · 开发者 谢勇</div>'
+     +'<div class="st" style="color:'+(x.installed?"#1B9E6B":"#A9A3BC")+'">'+(x.installed?"● 已装，点右边就能切过去":"○ 还没装，先下载")+'</div></div>';
+  }).join("");
+}
+function verAct(encKey,encPkg,installed){
+  var key=decodeURIComponent(encKey),pkg=decodeURIComponent(encPkg);
+  if(installed){
+    var r=call("switchTo",pkg);
+    if(r&&r.ok){toast("已切到 "+pkg);return}
+    toast((r&&r.msg)||"切换不了，先下载这个版本");
+  }else{
+    var d=call("install",key);
+    toast(d&&d.ok?"已开始下载，下完会自动弹安装":((d&&d.msg)||"下载失败"));
+  }
+}
+function verAll(on){VERSEL={};if(on)(S.versions||[]).forEach(function(x){VERSEL[x.key]=1});toast(on?"已全选":"已全不选")}
+function verDlSel(){
+  var ks=Object.keys(VERSEL).filter(function(k){return VERSEL[k]});
+  if(!ks.length){toast("先点每行的「下载」，或用「全选」再点这个");return}
+  ks.forEach(function(k){call("install",k)});toast("已开始下载 "+ks.length+" 个")
+}
+function dlCompiler(){var r=call("dl","https://aka.doubaocdn.com/s/8SfgUdf74J");toast(r&&r.ok?"已开始下载":"下载失败")}
+
+/* 回收站 */
+PANELS.trash=function(){return '<div id="trashBox" class="hint">正在读…</div>'};
+function loadTrash(){
+  var r=call("trash"),L=(r&&r.list)||[],box=el("trashBox");if(!box)return;
+  if(!L.length){box.innerHTML='<div class="empty">回收站是空的</div>';return}
+  box.innerHTML=L.map(function(x){var n=x.n||x;return '<div class="vrow"><div class="l1"><div class="nm2">'+esc(n)+'</div>'
+   +'<div class="act ok" onclick="doRestore(\''+encodeURIComponent(n)+'\')">还原</div></div></div>'}).join("");
+}
+function doRestore(enc){var r=call("restore",decodeURIComponent(enc));if(r&&r.ok){loadTrash();load();toast("已还原")}else toast((r&&r.msg)||"还原失败")}
+
+/* 模板 */
+PANELS.tpl=function(){
+  var T=[["像素时钟","一个会走的数字时钟"],["记账本","收支记账"],["待办清单","勾选完成"],["个人主页","一屏介绍"],["问答卡","点开折叠"],["贪吃蛇","能玩"]];
+  return '<div class="hint">点一下直接在首页建好。</div>'+T.map(function(t){
+    return '<div class="tile" onclick="tplUse(\''+encodeURIComponent(t[0])+'\')"><div class="k">▣</div><div class="x"><b>'+t[0]+'</b><i>'+t[1]+'</i></div><div class="go">用它</div></div>'}).join("");
+};
+function tplUse(enc){var n=prompt("工程名",decodeURIComponent(enc));if(n===null)return;
+  var r=call("createTpl",n||decodeURIComponent(enc),"html");
+  if(r&&r.ok){closePanel();load();toast("已建："+(r.name||n))}else toast((r&&r.msg)||"建不了")}
+
+/* AI */
+PANELS.ai=function(){var a=S.ai||{};
+  return '<div class="hint">接口、密钥、模型都存在本机，不上传。</div>'
+   +'<div class="row"><label>接口</label><input id="au" value="'+esc(a.url||"")+'" placeholder="https://api.xxx.com/v1/chat/completions"></div>'
+   +'<div class="row"><label>密钥</label><input id="ak" value="'+esc(a.key||"")+'" placeholder="sk-..."></div>'
+   +'<div class="row"><label>模型</label><input id="am" value="'+esc(a.model||"")+'" placeholder="gpt-4o-mini"></div>'
+   +'<div class="row"><button class="btn" onclick="aiSave()">保存接口</button></div>'
+   +'<div class="row"><input id="cin" placeholder="说一句：帮我写个能计数的按钮"><button class="btn" onclick="aiSend()">发送</button></div>'
+   +'<div class="msgbox" id="chatbox" style="min-height:90px">还没有对话。</div>';};
+function aiSave(){var r=call("aiSave",el("au").value,el("ak").value,el("am").value);toast(r&&r.ok?"接口已保存":((r&&r.msg)||"保存失败"))}
+function aiSend(){var t=(el("cin").value||"").trim();if(!t)return;var box=el("chatbox");box.textContent="我："+t+"\n\n（等回答…）";
+  var r=call("chat",t);box.textContent="我："+t+"\n\n"+(r&&r.ok?(r.text||"(空)"):("出错："+((r&&r.msg)||"没配接口")))}
+
+/* 评析 */
+PANELS.score=function(){
+  if(!(S.projects||[]).length)return '<div class="msgbox">还没有工程，先回首页建一个。</div>';
+  return '<div class="row"><label>评哪个</label><select id="sn">'+S.projects.map(function(p){return '<option>'+esc(p.n)+'</option>'}).join("")+'</select></div>'
+   +'<div class="row"><button class="btn" onclick="doScore()">开始评析</button></div><div class="msgbox" id="scoreBox">点上面按钮开始。</div>';};
+function doScore(){var n=el("sn").value,r=call("score",n),box=el("scoreBox");
+  if(!r||!r.ok){box.textContent="评不了："+((r&&r.msg)||"本机接口没给结果");return}
+  box.textContent="分数："+(r.score!=null?r.score:"--")+"\n问题："+((r.issues||[]).join("；")||"没发现")+"\n改进："+((r.tips||[]).join("；")||"暂无")}
+
+/* 计 */
+PANELS.log=function(){return '<div id="logBox" class="hint">正在读…</div>'};
+function loadLog(){var r=call("log"),L=(r&&r.list)||[],box=el("logBox");if(!box)return;
+  box.innerHTML=L.length?L.map(function(x){return '<div class="msgbox">'+esc(x.t||x.time||"")+' '+esc(x.a||x.act||"")+' '+esc(x.d||"")+'</div>'}).join(""):'<div class="empty">还没有记录</div>'}
+
+/* 背景 */
+PANELS.bg=function(){var b=S.bg||{};
+  return '<div class="hint">默认纯白；也能放网图，再叠一层光。</div>'
+   +'<div class="row"><label>图地址</label><input id="bgu" value="'+esc(b.img||"")+'" placeholder="https://...jpg"></div>'
+   +'<div class="chips" id="bgm">'+[["static","纯色"],["flow","流动"],["part","粒子"]].map(function(x){
+      return '<b class="'+((b.mode||"static")===x[0]?"on":"")+'" data-k="'+x[0]+'" onclick="pickBg(this)">'+x[1]+'</b>'}).join("")+'</div>'
+   +'<div class="chips" id="bgp">'+[["白色","#FFFFFF"],["淡紫","#F3F0FF"],["浅蓝","#EEF5FF"],["奶油","#FFF9EE"],["深色","#14121C"]].map(function(x){
+      return '<b class="'+((b.color||"#FFFFFF")===x[1]?"on":"")+'" data-k="'+x[1]+'" onclick="pickColor(this)">'+x[0]+'</b>'}).join("")+'</div>'
+   +'<div class="row"><button class="btn" onclick="saveBg()">就用这个</button></div>';};
+function pickBg(b){[].forEach.call(document.querySelectorAll("#bgm b"),function(x){x.className=""});b.className="on"}
+function pickColor(b){[].forEach.call(document.querySelectorAll("#bgp b"),function(x){x.className=""});b.className="on"}
+function saveBg(){
+  var m=document.querySelector("#bgm b.on"),c=document.querySelector("#bgp b.on");
+  S.bg={mode:m?m.getAttribute("data-k"):"static",color:c?c.getAttribute("data-k"):"#FFFFFF",img:(el("bgu").value||"").trim()};
+  IMG=null;T=0;paint();
+  var r=call("bgSave",S.bg.img||"",S.bg.mode||"static",S.bg.color||"#FFFFFF");toast(r&&r.ok?"背景已换":"背景已换（本机没存，重开可能回白）");
+}
+
+/* 悬浮窗 */
+PANELS.float=function(){var f=S.float||{};
+  return '<div class="hint">开了以后桌面上有个球：能拖、能改样子，点一下回工具箱，长按说话。</div>'
+   +'<div class="row"><label>名字</label><input id="fn" value="'+esc(f.name||"小C")+'"></div>'
+   +'<div class="row"><label>大小</label><input id="fs" type="range" min="40" max="96" value="'+(f.size||56)+'"></div>'
+   +'<div class="row"><label>颜色</label><input id="fc" type="color" value="'+(f.color||"#6B4BFF")+'"></div>'
+   +'<div class="row"><button class="btn" onclick="saveFloat()">开启悬浮窗</button></div>'
+   +'<div class="hint">安卓 12 以上第一次开会弹「显示在其他应用上层」，同意才行。</div>';};
+function saveFloat(){
+  var o={name:el("fn").value||"小C",size:parseInt(el("fs").value||"56",10),color:el("fc").value||"#6B4BFF",shape:"ball",fn:["麦克风","新建工程","AI 对话","更多页"]};
+  var r=call("floatSet",JSON.stringify(o),"1");toast(r&&r.ok?"悬浮窗已开":((r&&r.msg)||"开不了，检查悬浮窗权限"));
+}
+
+/* 统计 / 历史 / 资料 / 说明 / 问 / 改工程 */
+PANELS.stats=function(){return '<div id="stBox" class="hint">正在读…</div>'};
+function loadStats(){
+  var r=call("stats"),box=el("stBox");
+  var s=r&&r.ok?(JSON.stringify(r,null,1)):"读不到统计："+((r&&r.msg)||"");
+  box.innerHTML='<div class="msgbox">'+esc(s)+'</div>';
+}
+PANELS.hist=function(){return '<div id="histBox" class="hint">正在读…</div>'};
+function loadHist(){
+  var r=call("history"),L=(r&&r.list)||[],box=el("histBox");if(!box)return;
+  if(!L.length){box.innerHTML='<div class="hint">本机没有历史清单，去「资料」下载历史版本网页。</div>';return}
+  box.innerHTML=L.map(function(x){return '<div class="vrow"><div class="l1"><div class="nm2">'+esc(x.name||"历史版本")+'<u>'+esc(x.ver||"")+'</u></div>'
+   +'<div class="act" onclick="histDl(\''+encodeURIComponent(x.url||"")+'\')">下载</div></div>'
+   +'<div class="meta">'+esc(x.pkg||"")+' · '+esc(x.date||"")+'</div></div>'}).join("");
+}
+function histDl(enc){var u=decodeURIComponent(enc);if(!u){toast("这一版没有下载地址");return}
+  var r=call("dl",u);toast(r&&r.ok?"已开始下载":"下载失败")}
+PANELS.files=function(){
+  return '<div class="hint">四个文件随时能下载。</div>'
+   +'<div class="tile" onclick="fileGet(\'doc\')"><div class="k">▦</div><div class="x"><b>玩法文档</b><i>工具箱怎么用</i></div><div class="go">下载</div></div>'
+   +'<div class="tile" onclick="fileGet(\'use\')"><div class="k">▤</div><div class="x"><b>使用说明</b><i>这一版说明</i></div><div class="go">下载</div></div>'
+   +'<div class="tile" onclick="fileGet(\'up\')"><div class="k">▥</div><div class="x"><b>更新说明</b><i>改了什么</i></div><div class="go">下载</div></div>'
+   +'<div class="tile" onclick="fileGet(\'hist\')"><div class="k">⏱</div><div class="x"><b>历史版本网页</b><i>1.0 到现在</i></div><div class="go">下载</div></div>'
+   +'<div class="row"><button class="btn" onclick="openPanel(\'versions\')">去下载安装包</button></div>';
+};
+function fileGet(k){var r=call("fileSave",k);toast(r&&r.ok?("已存到 Download："+(r.name||"")):((r&&r.msg)||"下载失败"))}
+PANELS.doc=function(){
+  return '<div class="msgbox"><b>Cosine 工具箱 · 使用说明</b>\n\n'
+   +'1. 首页是工程列表：没有工程时点「添加工程 ＋」或「新建」。\n'
+   +'2. 每行四个按钮：新建（拿它当底再建）、改（名称/模板/图标）、备份（打 zip）、进入（开编辑器）。\n'
+   +'3. 删除的先进回收站，「≡ 更多 → 回收站」能还原。\n'
+   +'4. 版本库在「设置 → 切换 Cosine 版本系统」：下载文件后就能装，装哪个就是哪个系统，随时切。\n'
+   +'5. 数据全在本机，不上传。</div>';
+};
+PANELS.help=function(){
+  var v="";try{v=call("init").ver||""}catch(e){}
+  return '<div class="msgbox">打不开某一页时：先点右上角「关闭」回首页，再重进一次。还是不行就把下面这行截图发我。</div>'
+   +'<div class="msgbox" style="color:#E24B4B">页面：'+esc(el("ptitle").textContent)+'\n版本：'+(v||"未知")+'</div>'
+   +tile("切换版本系统","换个版本试试","⇄","versions")
+   +tile("清理缓存","不碰工程","⌫","cleanNow");
+};
+PANELS.cleanNow=function(){
+  var r=call("clean");toast(r&&r.ok?"缓存清了":((r&&r.msg)||"这个版本没有清理接口"));
+  return '<div class="msgbox">清理完成（工程不会被删）。</div>';
+};
+PANELS.edit=function(name){
+  var p=(S.projects||[]).filter(function(x){return x.n===name})[0]||{};
+  return '<div class="row"><label>名称</label><input id="rn" value="'+esc(name||"")+'"></div>'
+   +'<div class="row"><label>模板</label><select id="rt">'+TPLS.map(function(t){
+      return '<option value="'+t[0]+'" '+((p.tpl===t[0])?"selected":"")+'>'+t[1]+'</option>'}).join("")+'</select></div>'
+   +'<div class="row"><button class="btn" onclick="doEdit(\''+encodeURIComponent(name||"")+'\')">保存修改</button></div>';
+};
+function doEdit(enc){
+  var o=decodeURIComponent(enc),n=el("rn").value.trim(),t=el("rt").value;
+  var r=call("edit",o,n,t,"app");
+  if(r&&r.ok){closePanel();load();toast("已保存")}else toast((r&&r.msg)||"保存失败");
+}
+
+/* 长按：图标换图 / 别处改工程 */
+var LPT=null;
+document.addEventListener("touchstart",function(e){
+  var row=e.target.closest?e.target.closest(".mkrow"):null;if(!row)return;
+  LPT=setTimeout(function(){
+    var nm=((row.querySelector(".nm")||{}).textContent||"").replace(/[★☆]/g,"").trim();
+    if(e.target.closest(".ic")){var r=call("pickIconImg",nm);toast(r&&r.ok?"已换图标":((r&&r.msg)||"换图失败"));load()}
+    else openPanel("edit",nm);
+  },620);
+},{passive:true});
+document.addEventListener("touchend",function(){clearTimeout(LPT)});
+document.addEventListener("touchmove",function(){clearTimeout(LPT)});
+
+try{load()}catch(e){
+  try{el("body").innerHTML='<div class="empty">暂时还没有工程</div><div class="mkcenter"><button onclick="createOne()">添加工程 ＋</button></div><div class="hint">初始化出错：'+esc(e.message||"")+'</div>'}catch(_){}
+}
+</script>
+</body>
+</html>

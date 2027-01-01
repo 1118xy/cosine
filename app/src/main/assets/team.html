@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cosine 团队中心</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0F1620;color:#E8EDF5;font-family:-apple-system,"Noto Sans CJK SC",sans-serif;padding:14px 14px 40px}
+h1{font-size:19px;font-weight:800}
+.sub{font-size:11.5px;color:#8A97AB;margin-top:5px;line-height:1.6}
+.sec{font-size:13px;font-weight:700;margin:16px 0 8px;display:flex;justify-content:space-between}
+.sec em{font-style:normal;font-size:11px;color:#4C8DFF;font-weight:500}
+.field{background:#16202D;border:1px solid #22303F;border-radius:11px;padding:9px 11px;margin-bottom:8px}
+.field span{display:block;font-size:10.5px;color:#7C8AA0;margin-bottom:4px}
+.field input{width:100%;background:transparent;border:0;outline:none;color:#E8EDF5;font-size:12.5px}
+.btn{text-align:center;font-size:12.5px;padding:11px 0;border-radius:10px;background:#2E7DFF;color:#fff;font-weight:700;margin-top:4px}
+.btn.g{background:#22303F;color:#CBD6E4;font-weight:500}
+.st{background:#16202D;border:1px solid #22303F;border-radius:12px;padding:11px 12px;font-size:11.5px;color:#8A97AB;line-height:1.6;white-space:pre-wrap;word-break:break-all;margin-top:8px}
+.card{background:#16202D;border:1px solid #22303F;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.card b{font-size:12.5px}
+.card i{font-style:normal;font-size:10.5px;color:#7C8AA0;display:block;margin-top:3px}
+.perm{background:#16202D;border:1px solid #22303F;border-radius:12px;padding:11px 12px;margin-bottom:8px}
+.perm b{font-size:12.5px;color:#8FC7FF}
+.perm p{font-size:11px;color:#9AA7BB;margin-top:4px;line-height:1.6}
+.badge{display:inline-block;font-size:10px;padding:2px 6px;border-radius:6px;background:#12293f;color:#8FC7FF;margin-right:6px}
+</style></head>
+<body>
+<h1>Cosine 团队中心</h1>
+<div class="sub">连上 GitHub 仓库就能协作：成员、权限、最近提交、共享工程。token 只存本机，不上传别处。</div>
+
+<div class="sec"><span>仓库连接</span><em id="conn">未连接</em></div>
+<div class="field"><span>GitHub Token（repo 权限）</span><input id="tk" placeholder="ghp_… 或 github_pat_…"></div>
+<div class="field"><span>仓库 owner/repo</span><input id="rp" placeholder="1118xy/cosine"></div>
+<div class="field"><span>分支</span><input id="br" placeholder="master"></div>
+<div class="btn" id="go">连接并验证</div>
+<div class="btn g" id="out">断开</div>
+<div class="st" id="out_box">还没连接。填好上面三项点「连接并验证」，会读仓库名、可见性、默认分支。</div>
+
+<div class="sec"><span>成员</span><em id="mc">—</em></div>
+<div id="mem"><div class="st">连接后显示协作者列表。</div></div>
+
+<div class="sec"><span>最近提交</span><em id="cc">—</em></div>
+<div id="com"><div class="st">连接后显示最近 5 次提交。</div></div>
+
+<div class="sec"><span>权限</span><em>四级</em></div>
+<div class="perm"><b>只读</b><p>只能拉取工程与查看提交，不能改动仓库。</p></div>
+<div class="perm"><b>可写</b><p>可以上传工程 ZIP、提交改动到指定分支。</p></div>
+<div class="perm"><b>管理员</b><p>能改成员、删分支、动仓库设置。</p></div>
+<div class="perm"><b>本机</b><p>不连仓库也能用：工程留在手机，导出 ZIP 微信发人。</p></div>
+
+<script>
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+document.getElementById('go').addEventListener('click',function(){
+  var tk=document.getElementById('tk').value.trim();
+  var rp=document.getElementById('rp').value.trim();
+  var br=document.getElementById('br').value.trim()||'master';
+  if(!tk||!rp){ document.getElementById('out_box').textContent='token 和仓库都要填。'; return; }
+  document.getElementById('out_box').textContent='连接中…';
+  if(window.CosTeam){ CosTeam.connect(tk,rp,br); }
+  else { document.getElementById('out_box').textContent='这台设备不支持团队功能。'; }
+});
+document.getElementById('out').addEventListener('click',function(){
+  if(window.CosTeam) CosTeam.disconnect();
+  document.getElementById('conn').textContent='未连接';
+  document.getElementById('out_box').textContent='已断开。';
+  document.getElementById('mem').innerHTML='<div class="st">连接后显示协作者列表。</div>';
+  document.getElementById('com').innerHTML='<div class="st">连接后显示最近 5 次提交。</div>';
+});
+window.onTeam=function(j){
+  var o={}; try{o=JSON.parse(j)}catch(e){ o={err:'返回解析失败'} }
+  if(o.err){
+    document.getElementById('conn').textContent='失败';
+    document.getElementById('out_box').textContent='连接失败：'+o.err+'\n\n检查：token 要有 repo 权限；仓库写成 owner/repo；分支确实存在；公司网可能拦 GitHub。';
+    return;
+  }
+  document.getElementById('conn').textContent='已连接';
+  document.getElementById('out_box').textContent='仓库：'+o.full+'　'+(o.priv?'私有':'公开')
+    +'\n默认分支：'+o.branch+'　星标：'+(o.stars||0)+'　大小：'+(o.size||0)+' KB'
+    +'\n权限：'+o.perm;
+  var ms=o.members||[];
+  document.getElementById('mc').textContent=ms.length+' 人';
+  document.getElementById('mem').innerHTML=ms.length?ms.map(function(m){
+    return '<div class="card"><b>'+esc(m.login)+'</b><i>'+(m.admin?'管理员':'成员')+' · '+(m.perm||'')+'</i></div>';
+  }).join(''):'<div class="st">仓库里只有你一个（没有加协作者）。</div>';
+  var cs=o.commits||[];
+  document.getElementById('cc').textContent=cs.length+' 条';
+  document.getElementById('com').innerHTML=cs.length?cs.map(function(c){
+    return '<div class="card"><b>'+esc(c.msg)+'</b><i>'+esc(c.who)+' · '+esc(c.when)+'</i></div>';
+  }).join(''):'<div class="st">还没有提交记录。</div>';
+};
+</script>
+</body></html>

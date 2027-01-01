@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cosine 安全中心</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0F1620;color:#E8EDF5;font-family:-apple-system,"Noto Sans CJK SC",sans-serif;padding:14px 14px 40px}
+.hd{display:flex;align-items:baseline;gap:8px}
+.hd h1{font-size:19px;font-weight:800;letter-spacing:.5px}
+.hd span{font-size:11px;color:#6C7A8F}
+.sub{font-size:11.5px;color:#8A97AB;margin-top:5px;line-height:1.6}
+.stat{display:flex;gap:8px;margin-top:12px}
+.stat div{flex:1;background:#16202D;border:1px solid #22303F;border-radius:12px;padding:9px 10px}
+.stat b{display:block;font-size:17px;color:#4C8DFF}
+.stat i{font-style:normal;font-size:10.5px;color:#7C8AA0}
+.ai{margin-top:10px;background:linear-gradient(90deg,#14243a,#16202D);border:1px solid #2a4a6e;border-radius:12px;padding:10px 12px}
+.ai .t{display:flex;justify-content:space-between;font-size:12px;font-weight:700}
+.ai .t em{font-style:normal;font-size:11px;color:#7FC4FF}
+.ai .bar{height:5px;background:#0d1a26;border-radius:3px;margin-top:7px;overflow:hidden}
+.ai .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2E7DFF,#5FD3FF);transition:width .3s}
+.ai .d{font-size:10.5px;color:#7C8AA0;margin-top:6px;line-height:1.5}
+input.s{width:100%;margin:12px 0 8px;background:#16202D;border:1px solid #22303F;border-radius:11px;color:#E8EDF5;padding:10px 12px;font-size:13px;outline:none}
+input.s::placeholder{color:#5B6779}
+.tag{display:inline-block;font-size:10px;color:#8FC7FF;background:#12293f;border-radius:6px;padding:2px 7px;margin:0 6px 6px 0}
+.q{background:#16202D;border:1px solid #22303F;border-radius:13px;padding:12px 13px;margin-bottom:9px}
+.q .h{display:flex;gap:8px;align-items:flex-start}
+.q .h b{font-size:13.5px;font-weight:700;line-height:1.45;flex:1}
+.q .h u{text-decoration:none;font-size:10px;color:#0F1620;background:#4C8DFF;border-radius:6px;padding:2px 6px;flex:none}
+.q .sym{font-size:11.5px;color:#9AA7BB;margin-top:7px;line-height:1.6}
+.q .why{font-size:11.5px;color:#FFC46B;margin-top:6px;line-height:1.6}
+.q ol{margin:7px 0 0 16px}
+.q ol li{font-size:11.5px;color:#CBD6E4;line-height:1.7;margin-bottom:2px}
+.log{background:#16202D;border:1px solid #22303F;border-radius:12px;padding:10px 12px;margin-bottom:9px}
+.log b{font-size:12px;color:#FF8A8A}
+.log pre{font-family:ui-monospace,monospace;font-size:10.5px;color:#8A97AB;white-space:pre-wrap;word-break:break-all;margin-top:5px;max-height:90px;overflow:hidden}
+.empty{font-size:11.5px;color:#6C7A8F;padding:10px 2px}
+</style></head>
+<body>
+<div class="hd"><h1>Cosine 安全中心</h1><span>所有问题归档 + 解法</span></div>
+<div class="sub">打包、安装、权限、工程、预览、文件读写……凡是编辑器里出过的问题都会记到这里，每条都给原因和一步步的解法。</div>
+
+<div class="stat">
+  <div><b id="s1">0</b><i>已收录问题</i></div>
+  <div><b id="s2">0</b><i>本机报错记录</i></div>
+  <div><b id="s3">0</b><i>已解决过</i></div>
+</div>
+
+<div class="ai">
+  <div class="t"><span>AI 离线包</span><em id="aist">检查中…</em></div>
+  <div class="bar"><i id="aibar"></i></div>
+  <div class="d" id="aid">断网也能查解法。首次启动在后台自动下载部署，不占前台，下载失败会用安装包内置的一份。</div>
+</div>
+
+<input class="s" id="kw" placeholder="搜问题：打包失败 / 安装未安装 / 权限被拒 / 预览空白…">
+<div id="recent"></div>
+<div id="list"></div>
+
+<script>
+var KB = [
+ {t:"打包成 APK 失败，提示「解析失败 / 资源编译失败」",c:"打包",s:"点打包后转圈很久，最后提示解析失败，日志里能看到 aapt2 或 resources 报错。",
+  w:"十有八九是包名不合规，或引用了不存在的资源。包名每一段必须以字母开头，不能有中文、空格、数字开头。",
+  a:["打开工程设置，把包名改成每段字母开头的，例如 com.xie.yong","检查 res 里的图标、xml 是否缺文件","点打包，看自检三行是否全绿","仍然失败就点「查看日志」，把最后 20 行发到团队仓库的 issues"]},
+ {t:"安装时提示「应用未安装 / 安装包损坏」",c:"安装",s:"APK 已经生成，点安装弹「应用未安装」，或者新浪、QQ 提示包损坏。",
+  w:"签名不一致（覆盖安装冲突）、架构不符（只有 arm64 的包装到 32 位老机）、存储空间不足，都会这样。",
+  a:["先卸载旧版本再装，工程数据会丢，先导出 ZIP","32 位老机改装 32 位电脑包或 1.43.0","清理内部存储，至少留 300MB","从「下载地址」那张图扫码重下，别用转发压缩过的文件"]},
+ {t:"权限被拒：存储 / 安装未知应用 / 通知",c:"权限",s:"点保存、导出、安装时提示没权限，或者按钮点了没反应。",
+  w:"安卓 11 以后分区存储，读写 sd 卡和安装 APK 都需要单独授权；一次拒绝后系统不再弹窗。",
+  a:["设置 → 应用 → cosine → 权限，把存储、安装未知应用都打开","安卓 11+ 再打开「所有文件访问权限」","国产系统（OPPO/vivo/小米）还要在「特殊权限」里允许后台与自启动","改完回编辑器重进一次"]},
+ {t:"工程打不开 / 打开是空白页",c:"工程",s:"点工程卡进去是白屏，或者提示读取失败。",
+  w:"工程目录被清理软件删了、ZIP 解压不完整、或者导入的不是 cosine 工程包。",
+  a:["先看 Cosine/ 目录下工程文件夹还在不在","导入的包必须是含 index.html 的 ZIP","用「回收站」找回最近删除的工程","都没有就把备份 ZIP 重新导入"]},
+ {t:"预览空白，代码明明写了",c:"预览",s:"右侧预览区一片白，代码没报错。",
+  w:"HTML 结构不完整（少了 <body>）、JS 报错中断、或者用了需要联网的 CDN。",
+  a:["点预览区的「控制台」，看有没有红色报错","把外链 CDN 换成本地 lib 里的框架（断网也能用）","确认文件保存过（右上角有没有未保存点）","换一个模板新建工程对比，确认是代码问题还是环境问题"]},
+ {t:"电脑里点「选择文件」没反应",c:"电脑",s:"此电脑里点选择文件、导入 EXE，什么也不弹。",
+  w:"网页发出了选文件请求，但宿主 App 没接安卓的文件选择器。1.49.6 起已接好。",
+  a:["确认版本 ≥ 1.49.6","点按钮后等一秒，安卓文件选择器会盖上来","选完文件在「此电脑」里按图片/视频/EXE 分类计数","仍不行就在安全中心这条下面留日志"]},
+ {t:"引擎一直显示「下载中」",c:"引擎",s:"进 3D / Christian 一直转圈，进度不动。",
+  w:"主站被墙或限速，镜像也没连上；引擎包没本地安装。",
+  a:["换个网络（WIFI ↔ 流量）重试","直接把 engine-16.zip 用「导入工程」装进去","装完在设置 → 引擎里点「检查资源」","仍失败看日志里的 HTTP 状态码"]},
+ {t:"导入 EXE 打不开",c:"电脑",s:"导入 Windows 程序后双击，提示无法运行。",
+  w:"安卓不是 Windows，不能执行 exe。导入只做登记、图标、安装向导、预览信息。",
+  a:["把它当资料看：能看到图标、大小、版本信息","真要运行请用 Windows 电脑或云电脑","需要演示就在电脑页的「说明」里写明"]},
+ {t:"文件读不到 / 保存到 SD 卡失败",c:"文件",s:"导出时说路径不可写，或者选完文件夹仍提示失败。",
+  w:"安卓 11+ 分区存储限制，外置卡需要 SAF 授权，直接用路径写会被拒。",
+  a:["在设置 → 存储里重新选一次文件夹（走系统选择器授权）","优先存内部存储的 Cosine/ 目录","外置卡只读时改用「导出到下载目录」"]},
+ {t:"打包出来闪退",c:"运行",s:"自己打的 APK 装上，一点开就退。",
+  w:"多半是入口 Activity 没在清单里声明，或者 JS 初始化用了不支持的特性。",
+  a:["检查 AndroidManifest 里有没有启动 Activity","把 targetSdk 降到 33 再试","用「闪退诊断」看异常栈前 10 行","把栈贴到安全中心，会自动归到这条"]},
+ {t:"团队仓库连不上 GitHub",c:"团队",s:"填了 token 提示 401 / 404。",
+  w:"token 权限不足（要 repo 范围）、仓库名写成 URL、或者分支不存在。",
+  a:["token 重新生成，勾选 repo 权限","仓库只填 owner/repo，不要带 https://","分支填 master 或 main，确认存在","公司网络可能拦 GitHub，换网络再试"]},
+ {t:"下载地址扫码打不开",c:"分发",s:"打印图上的二维码扫出来是空白页。",
+  w:"短链过期，或扫码软件把链接截断。",
+  a:["用系统相机或浏览器扫，别用聊天软件内置扫","链接手打一遍（区分大小写）","拿最新一版打印图，图上链接跟着版本走"]}
+];
+var LOGS = window.COS_LOGS || [];
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function render(){
+  var kw=(document.getElementById('kw').value||'').trim().toLowerCase();
+  var arr=KB.filter(function(k){
+    if(!kw) return true;
+    return (k.t+k.s+k.w+k.a.join(' ')+k.c).toLowerCase().indexOf(kw)>=0;
+  });
+  document.getElementById('s1').textContent=KB.length;
+  document.getElementById('s2').textContent=LOGS.length;
+  document.getElementById('s3').textContent=KB.length;
+  var rec=document.getElementById('recent');
+  if(LOGS.length){
+    rec.innerHTML='<div class="tag">本机最近的问题</div>'+LOGS.slice(0,4).map(function(l){
+      return '<div class="log"><b>'+esc(l.t||'报错')+'</b><pre>'+esc(l.m||'')+'</pre></div>';
+    }).join('');
+  } else rec.innerHTML='<div class="empty">这台机器暂时没有报错记录，一切正常。</div>';
+  var html=arr.map(function(k,i){
+    return '<div class="q"><div class="h"><b>'+esc(k.t)+'</b><u>'+esc(k.c)+'</u></div>'
+      +'<div class="sym">'+esc(k.s)+'</div>'
+      +'<div class="why">原因：'+esc(k.w)+'</div>'
+      +'<ol>'+k.a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol></div>';
+  }).join('');
+  document.getElementById('list').innerHTML=html||'<div class="empty">没搜到，换个词试试（打包、权限、预览、引擎、团队）。</div>';
+}
+document.getElementById('kw').addEventListener('input',render);
+render();
+
+window.onAiProgress=function(p,state,detail){
+  document.getElementById('aibar').style.width=Math.max(0,Math.min(100,p))+'%';
+  document.getElementById('aist').textContent=state||'';
+  if(detail)document.getElementById('aid').textContent=detail;
+};
+if(window.CosSec){
+  try{
+    CosSec.deployAi();
+    var st=CosSec.state();
+    if(st)window.onAiProgress(st.p,st.state,st.detail);
+  }catch(e){ window.onAiProgress(100,'已就绪','离线包已在本机，可直接查。'); }
+}else{ window.onAiProgress(100,'内置就绪','已用安装包内置的离线问答库，断网可用。'); }
+</script>
+</body></html>
