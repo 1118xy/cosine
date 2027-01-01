@@ -58,6 +58,7 @@ public class ToolboxActivity extends Activity {
     private static final int REQ_MIC = 7101;
     private static final int REQ_IMPORT = 7302;
     private static final int REQ_ICONIMG = 7303;
+    private static final int REQ_BGMEDIA = 7304;
     private String iconTarget = "";
 
     /** 十四个编辑器的真实下载地址（1.51.0，双架构）。 */
@@ -417,6 +418,7 @@ public class ToolboxActivity extends Activity {
                 o.put("fav", new JSONArray(sp().getString("fav", "[]")));
                 o.put("recent", new JSONArray(sp().getString("recent", "[]")));
                 o.put("histUrl", sp().getString("hist_url", ""));
+                o.put("bgMedia", sp().getString("bg_media", ""));
             } catch (Throwable t) {
                 try { o.put("ok", 0); } catch (Exception ignored) { }
             }
@@ -1067,6 +1069,37 @@ public class ToolboxActivity extends Activity {
         }
 
         /** 长按图标 → 从相册挑一张。 */
+        /** 换背景：从相册/文件里挑图片或视频，复制到应用私有目录，返回路径 */
+        @JavascriptInterface public String pickBgMedia(String type) {
+            try {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("video".equals(type) ? "video/*" : "image/*");
+                startActivityForResult(i, REQ_BGMEDIA);
+                return "{\"ok\":1}";
+            } catch (Throwable t) { return "{\"ok\":0,\"msg\":\"打不开相册\"}"; }
+        }
+
+        @JavascriptInterface public String bgMedia() {
+            JSONObject o = new JSONObject();
+            try {
+                String p = sp().getString("bg_media", "");
+                o.put("ok", 1);
+                o.put("path", p);
+                o.put("type", p.endsWith(".mp4") ? "video" : (p.isEmpty() ? "" : "image"));
+            } catch (Throwable t) { }
+            return o.toString();
+        }
+
+        @JavascriptInterface public String clearBgMedia() {
+            try {
+                String p = sp().getString("bg_media", "");
+                if (!p.isEmpty()) { File f = new File(p); if (f.exists()) f.delete(); }
+                sp().edit().putString("bg_media", "").apply();
+                return "{\"ok\":1}";
+            } catch (Throwable t) { return "{\"ok\":0,\"msg\":\"清不掉\"}"; }
+        }
+
         @JavascriptInterface public String pickIconImg(String name) {
             try {
                 iconTarget = name == null ? "" : name;
@@ -1370,6 +1403,29 @@ public class ToolboxActivity extends Activity {
     /* ================= 语音回来 ================= */
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_BGMEDIA) {
+            if (res != RESULT_OK || data == null || data.getData() == null) { toWeb("toast('没有选文件')"); return; }
+            try {
+                Uri u = data.getData();
+                String mime = getContentResolver().getType(u);
+                boolean vid = mime != null && mime.startsWith("video");
+                File dir = new File(getFilesDir(), "bgmedia");
+                if (!dir.exists()) dir.mkdirs();
+                String name = vid ? ("bg_" + System.currentTimeMillis() + ".mp4") : ("bg_" + System.currentTimeMillis() + ".jpg");
+                File out = new File(dir, name);
+                InputStream in = getContentResolver().openInputStream(u);
+                FileOutputStream fo = new FileOutputStream(out);
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) fo.write(buf, 0, n);
+                fo.close();
+                if (in != null) in.close();
+                sp().edit().putString("bg_media", out.getAbsolutePath()).apply();
+                rec("更换背景：" + (vid ? "视频" : "图片"));
+                toWeb("bgPicked(" + JSONObject.quote(out.getAbsolutePath()) + "," + JSONObject.quote(vid ? "video" : "image") + ")");
+            } catch (Throwable t) { toWeb("toast('这个文件读不了，换一个')"); }
+            return;
+        }
         if (req == REQ_ICONIMG) {
             if (res == RESULT_OK && data != null && data.getData() != null && !iconTarget.isEmpty()) {
                 setIconFromUri(iconTarget, data.getData());

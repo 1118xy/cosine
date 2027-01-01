@@ -126,7 +126,7 @@ button,.btn{font-family:inherit}
 /* 主题卡 */
 .tgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .tc{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--card)}
-.tc .sw{height:56px;position:relative}
+.tc .sw{height:104px;position:relative;background-color:#fff}
 .tc .sw:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 40%,rgba(255,255,255,.5),transparent 70%);transform:translateX(-100%);animation:gl 3.6s linear infinite}
 .tc .lb{font-size:11px;font-weight:900;padding:6px 8px;display:flex;align-items:center;gap:4px}
 .tc .lb i{font-style:normal;font-size:9.5px;color:var(--ink3);font-weight:700}
@@ -150,10 +150,43 @@ button,.btn{font-family:inherit}
 body.dark .glass{background:rgba(20,18,32,.55)}
 .glass .sec{background:transparent;box-shadow:none}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:99;background:rgba(20,18,28,.92);color:#fff;font-size:12px;padding:8px 13px;border-radius:8px;max-width:84%;text-align:center}
+
+/* ===== 玻璃芯片 / 激光 / 底栏 / 背景层 ===== */
+.hbar b{background:rgba(255,255,255,.34);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);border:1px solid rgba(255,255,255,.75);box-shadow:0 2px 10px rgba(60,40,120,.07);color:#2C2540}
+.hbar b.on{background:rgba(123,75,255,.18);border-color:rgba(123,75,255,.55);color:#5B3DF5}
+body.dark .hbar b{background:rgba(28,24,44,.55);border-color:rgba(255,255,255,.16);color:#EDEAF6}
+.hbar b.hit{box-shadow:0 0 0 1px rgba(123,75,255,.55),0 0 14px rgba(123,75,255,.42);transform:translateY(-1px) scale(.97)}
+#bgimg,#bgvid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;display:none;background:#fff}
+#ov{position:fixed;inset:0;z-index:0;pointer-events:none;background:#fff;opacity:0;transition:opacity .25s}
+#laser{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+#laser i{position:absolute;top:-30%;height:170%;width:70px;background:linear-gradient(90deg,transparent,rgba(123,75,255,.38),rgba(200,180,255,.18),transparent);transform:rotate(18deg);filter:blur(7px);opacity:.45;animation:lz 7s linear infinite}
+#laser i:nth-child(2){width:44px;animation-duration:11s;animation-delay:-3s;opacity:.3}
+#laser i:nth-child(3){width:100px;animation-duration:9s;animation-delay:-6s;opacity:.22}
+@keyframes lz{0%{left:-25%}100%{left:125%}}
+.secrow2{display:flex;align-items:baseline;gap:8px;padding:10px 2px 6px}
+.secrow2 b{font-size:var(--fs);font-weight:900}
+.secrow2 span{font-size:10.5px;color:var(--ink3)}
+.dock{background:rgba(255,255,255,.6);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border-top:1px solid rgba(255,255,255,.7)}
+body.dark .dock{background:rgba(18,16,26,.66);border-top-color:rgba(255,255,255,.12)}
+.dock .d1{display:flex;gap:8px;align-items:center}
+.dock .plus{flex:1;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;background:linear-gradient(135deg,#6E44FF,#9E7BFF);box-shadow:0 8px 20px rgba(110,68,255,.32);border:0}
+.dock .op{width:84px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:900;color:#5B3DF5;background:rgba(255,255,255,.6);border:1px solid rgba(123,75,255,.35)}
+.dock .op:active,.dock .plus:active{transform:scale(.97)}
+.dock .d2{margin-top:6px;text-align:center;font-size:10.5px;color:var(--ink3)}
+.pop.pu{background:linear-gradient(155deg,#6E44FF,#8E63FF 55%,#B394FF);border:1px solid rgba(255,255,255,.45);color:#fff;box-shadow:0 18px 40px rgba(90,55,210,.45)}
+.pop.pu .ph b{color:#fff}
+.pop.pu .ph span{color:rgba(255,255,255,.85)}
+.pop.pu .row label{color:rgba(255,255,255,.9)}
+.pop.pu .row input{background:rgba(255,255,255,.94);border-color:rgba(255,255,255,.6)}
+.pop.pu .chips b{background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.5);color:#fff}
+.pop.pu .chips b.on{background:#fff;color:#5B3DF5}
+.pop.pu .hint,.pop.pu #tpd{color:rgba(255,255,255,.86)}
+.pop.pu .btn2{background:rgba(255,255,255,.22);color:#fff}
+.pop.pu .btn{background:#fff;color:#5B3DF5}
 </style>
 </head>
 <body>
-<canvas id="bg"></canvas>
+<img id="bgimg" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><video id="bgvid" muted loop playsinline webkit-playsinline></video><div id="ov"></div><div id="laser"><i></i><i></i><i></i></div>
 <div class="wrap">
   <div class="hd">
     <div class="lg" id="logo"><img src="appicon.png" alt=""></div>
@@ -173,6 +206,14 @@ body.dark .glass{background:rgba(20,18,32,.55)}
     <b id="chipFav" onclick="toggleFavFilter()">收藏</b>
     <b id="chipSort" onclick="cycleSort()">排序：时间</b>
     <b onclick="openPanel('log')">计</b>
+    <b onclick="openPanel('tools')">工具 40</b>
+    <b onclick="openPanel('look')">外观 15</b>
+    <b onclick="openPanel('sys')">系统 15</b>
+    <b onclick="openPanel('ver')">版本 10</b>
+    <b onclick="openPanel('proj')">工程 20</b>
+    <b onclick="openPanel('files')">资料</b>
+    <b onclick="openPanel('privacy')">隐私</b>
+    <b onclick="openPanel('more')">更多</b>
   </div></div>
   <div class="track"><i id="tk2"></i></div>
   <div class="hbar bar3" id="hb3">
@@ -192,11 +233,12 @@ body.dark .glass{background:rgba(20,18,32,.55)}
   <div class="home" id="home"></div>
 </div>
 <div class="dock">
-  <div class="d1"><b class="sel" id="selinfo" onclick="selTap()">多选加/删</b><span class="more" id="cnt">没有更多了</span></div>
-  <div class="d2">
-    <button class="circ p" onclick="createOne()">＋</button>
-    <button class="circ" onclick="openPanel('more')">≡</button>
+  <div class="d1">
+    <b class="plus" onclick="createOne()">＋ 新建工程</b>
+    <b class="op" id="selinfo" onclick="selTap()">批量操作</b>
+    <b class="op" onclick="selectAll()">全选</b>
   </div>
+  <div class="d2" id="cnt">没有更多了</div>
 </div>
 <div id="island" onclick="islandTap()">
   <div class="dots"><i></i><i></i><i></i><i></i></div>
@@ -207,7 +249,7 @@ body.dark .glass{background:rgba(20,18,32,.55)}
 
 <script>
 /* ================= 基础 ================= */
-var S={projects:[],versions:[],fav:[],ai:{},theme:0,fx:"aurora",glass:0,island:0,music:0,dark:0,sens:1,radius:12,fs:13,scrollanim:1,onlyFav:0,sort:"time"};
+var S={projects:[],versions:[],fav:[],ai:{},theme:-1,fx:"none",laser:1,autoOpt:1,glass:0,island:0,music:0,dark:0,sens:1,radius:12,fs:13,scrollanim:1,onlyFav:0,sort:"time"};
 var SEL={},SELMODE=false,VERSEL={},OPEN={p:1,t:0,a:0,v:0,s:0,o:0};
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function el(id){return document.getElementById(id)}
@@ -218,77 +260,46 @@ function call(fn){var a=[].slice.call(arguments,1),b=bridge();
   if(!b||typeof b[fn]!=="function")return {ok:0,nobridge:1,msg:"这一版没有本机接口（"+fn+"），装到手机上才有"};
   try{return JSON.parse(b[fn].apply(b,a)||"{}")}catch(e){return {ok:0,msg:"桥接失败："+e.message}}}
 
-/* ================= 主题 / 特效 ================= */
-var THEMES=[
- {g:"原神风",n:"风起·青",c:["#EAF8F3","#BFE9DE","#79C7B4"],fx:"sparkle"},
- {g:"原神风",n:"岩心·金",c:["#FFF8E9","#F6DCA8","#D8A94A"],fx:"aurora"},
- {g:"原神风",n:"雷光·紫",c:["#F5EFFF","#D5C2FF","#8E63E8"],fx:"sparkle"},
- {g:"原神风",n:"草行·绿",c:["#F1FBEC","#CBE9B4","#7FB84E"],fx:"sparkle"},
- {g:"原神风",n:"深水·蓝",c:["#EFF8FF","#C6E2FB","#5C9FDC"],fx:"rain"},
- {g:"原神风",n:"烈焰·橙",c:["#FFF3EC","#FFD2B8","#E87B45"],fx:"aurora"},
- {g:"原神风",n:"霜华·冰",c:["#F5FBFF","#D6EEF9","#8FC6DE"],fx:"sparkle"},
- {g:"原神风",n:"尘歌·棕",c:["#FCF7EF","#E8D6B7","#B08A57"],fx:"none"},
- {g:"原神风",n:"夜空·星",c:["#1B1533","#3A2B63","#7A5BC9"],fx:"sparkle",dark:1},
- {g:"原神风",n:"白露·灰",c:["#FAFAFB","#E7E7EE","#B9BAC7"],fx:"glass"},
- {g:"鸣潮风",n:"共鸣·紫",c:["#F6F1FF","#D9C7FF","#7B4BFF"],fx:"aurora"},
- {g:"鸣潮风",n:"潮汐·蓝",c:["#EBF6FF","#BEE3FF","#3E8FD6"],fx:"rain"},
- {g:"鸣潮风",n:"声骸·金",c:["#FFF9EA","#F0DCA6","#C9A227"],fx:"sparkle"},
- {g:"鸣潮风",n:"熵变·赤",c:["#FFF1F1","#FFC9C9","#E04B4B"],fx:"aurora"},
- {g:"鸣潮风",n:"深潜·青",c:["#EAFAF8","#B7E9E1","#2F9C8C"],fx:"rain"},
- {g:"鸣潮风",n:"机核·银",c:["#F8F9FB","#DEE2E8","#8E97A6"],fx:"glass"},
- {g:"鸣潮风",n:"残响·墨",c:["#14121C","#2C2540","#7A63D8"],fx:"sparkle",dark:1},
- {g:"鸣潮风",n:"脉动·粉",c:["#FFF1F8","#FFCBE3","#E8559B"],fx:"aurora"},
- {g:"鸣潮风",n:"荒野·土",c:["#FBF7F1","#E6D7C3","#A08563"],fx:"none"},
- {g:"鸣潮风",n:"极昼·冰",c:["#F3FBFF","#CBEAF7","#6FB6D6"],fx:"glass"},
- {g:"基础",n:"纯白",c:["#FFFFFF","#F7F5FF","#EDE8FA"],fx:"none"},
- {g:"基础",n:"淡紫",c:["#F8F4FF","#EADFFF","#C9B6FF"],fx:"aurora"},
- {g:"基础",n:"奶油",c:["#FFFCF4","#FBEFD8","#E4C79A"],fx:"none"},
- {g:"基础",n:"深色",c:["#12111A","#211E2E","#5B4B9E"],fx:"sparkle",dark:1}
+/* ================= 背景 / 激光特效 ================= */
+var BG=[
+ {g:"鸣潮",n:"汐音·琳奈",f:"bg/c1.jpg"},
+ {g:"鸣潮",n:"白珩·星澜",f:"bg/c2.jpg"},
+ {g:"鸣潮",n:"守岸·蝶潮",f:"bg/c3.jpg"},
+ {g:"鸣潮",n:"长离·赤羽",f:"bg/c4.jpg"},
+ {g:"原神",n:"风花·安柏",f:"bg/g1.jpg"},
+ {g:"原神",n:"行秋·碧潮",f:"bg/g2.jpg"},
+ {g:"原神",n:"霞影·娜维",f:"bg/g3.jpg"},
+ {g:"原神",n:"霜耳·琳妮",f:"bg/g4.jpg"},
+ {g:"原神",n:"岩心·阿贝",f:"bg/g5.jpg"}
 ];
-var cvs=el("bg"),cx=cvs.getContext("2d"),T=0,parts=[],IMG=null;
-function rz(){cvs.width=innerWidth;cvs.height=innerHeight;parts=[];initParts()}
-function th(){return THEMES[S.theme]||THEMES[20]}
-function initParts(){var n=Math.round((th().fx==="sparkle"?26:th().fx==="rain"?40:10)*S.sens);
-  for(var i=0;i<n;i++)parts.push({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.4,s:Math.random()*1.4+.3,a:Math.random()})}
+var MEDIA={path:"",type:""};
 function applyLook(){
-  var t=th(),root=document.documentElement;
-  root.style.setProperty("--r",S.radius+"px");root.style.setProperty("--fs",S.fs+"px");
-  root.style.setProperty("--spd",(1/Math.max(.2,S.sens)).toFixed(2));
-  var dark=!!t.dark;document.body.classList.toggle("dark",dark);
+  var root=document.documentElement;
+  root.style.setProperty("--r",S.radius+"px");
+  root.style.setProperty("--fs",S.fs+"px");
+  document.body.classList.toggle("dark",!!S.dark);
   document.body.classList.toggle("glass",!!S.glass);
-  root.style.setProperty("--bgc",S.glass?"transparent":t.c[0]);
-  if(S.glass)document.body.style.background=t.c[0];else document.body.style.background="";
+  var img=el("bgimg"),vid=el("bgvid"),ov=el("ov"),lz=el("laser");
+  if(!img)return;
+  var has=false;
+  if(MEDIA.path&&MEDIA.type==="video"){
+    vid.style.display="block";img.style.display="none";vid.src="file://"+MEDIA.path;vid.play&&vid.play();has=true;
+  }else if(MEDIA.path){
+    img.style.display="block";vid.style.display="none";img.src="file://"+MEDIA.path;has=true;
+  }else if(S.theme>=0&&BG[S.theme]){
+    img.style.display="block";vid.style.display="none";img.src=BG[S.theme].f;has=true;
+  }else{img.style.display="none";vid.style.display="none"}
+  ov.style.background=S.dark?"#0E0C16":"#FFFFFF";
+  ov.style.opacity=has?(S.autoOpt?(S.dark?0.36:0.48):(S.dark?0.22:0.26)):0;
+  lz.style.display=S.laser?"block":"none";
+  document.body.style.background=(has||S.glass)?"transparent":(S.dark?"#12111A":"#FFFFFF");
   el("island").className=S.island?"on":"";
-  IMG=null;parts=[];initParts();
 }
-function paint(){
-  try{
-    var w=cvs.width,h=cvs.height,t=th(),c=t.c,fx=(t.fx==="none"&&S.fx)?"":t.fx;
-    T+=0.004*S.sens;
-    var g=cx.createLinearGradient(0,0,w*0.4,h);g.addColorStop(0,c[0]);g.addColorStop(.6,c[1]);g.addColorStop(1,c[0]);
-    cx.fillStyle=g;cx.fillRect(0,0,w,h);
-    if(fx==="aurora"||fx==="glass"){
-      for(var i=0;i<4;i++){
-        var x=w*(.5+.42*Math.sin(T*(.6+i*.12)+i)),y=h*(.5+.4*Math.cos(T*(.5+i*.1)+i)),r=Math.min(w,h)*.55;
-        var rg=cx.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,c[2]+"55");rg.addColorStop(1,"rgba(255,255,255,0)");
-        cx.fillStyle=rg;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
-      }
-    }
-    if(fx==="rain"){
-      cx.strokeStyle=c[2]+"66";cx.lineWidth=1.2;
-      for(var j=0;j<parts.length;j++){var p=parts[j];p.y+=.012*S.sens;if(p.y>1){p.y=-.05;p.x=Math.random()}
-        cx.beginPath();cx.moveTo(p.x*w,p.y*h);cx.lineTo(p.x*w-6*S.sens,p.y*h+26);cx.stroke();}
-    }
-    if(fx==="sparkle"){
-      for(var k=0;k<parts.length;k++){var q=parts[k];q.a+=.06*S.sens;
-        var al=(Math.sin(q.a)+1)/2;cx.globalAlpha=.25+al*.6;cx.fillStyle=c[2];
-        cx.beginPath();cx.arc(q.x*w,q.y*h,q.r,0,7);cx.fill();}
-      cx.globalAlpha=1;
-    }
-    requestAnimationFrame(paint);
-  }catch(e){}
-}
-addEventListener("resize",rz);rz();paint();
+function setBg(i){S.theme=i;MEDIA={path:"",type:""};call("clearBgMedia");applyLook();ls("theme",i);openPanel("theme");toast("背景："+(i>=0?BG[i].n:"纯白"))}
+function bgPicked(path,type){MEDIA={path:path,type:type};S.theme=-1;applyLook();openPanel("theme");toast("背景已换成你选的"+(type==="video"?"视频":"图片"))}
+function pickBg(type){var r=call("pickBgMedia",type);if(!r||!r.ok)toast((r&&r.msg)||"打不开相册")}
+function autoOpt(){S.autoOpt=S.autoOpt?0:1;ls("autoopt",S.autoOpt);applyLook();toast(S.autoOpt?"自动优化：开（自动加一层薄雾，字更清楚）":"自动优化：关")}
+function laserToggle(){S.laser=S.laser?0:1;ls("laser",S.laser);applyLook();toast(S.laser?"激光扫光：开":"激光扫光：关")}
 
 /* ================= 灵动岛 ================= */
 var ISL={t:0,playing:0,msg:"Cosine 音乐特效"};
@@ -354,16 +365,16 @@ function secHtml(id,title,count,body){
    +'<div class="secb"><div class="in">'+body+'</div></div></div>';
 }
 function toggleSec(id){OPEN[id]=!OPEN[id];var s=el("sec_"+id);if(s)s.className="sec"+(OPEN[id]?" open":"");ls("open_"+id,OPEN[id]?1:0);if(id==="t"||id==="a"||id==="s"||id==="o")paintSecs()}
-function paintSecs(){try{
-  var h="";
-  h+=secHtml("p","我的工程",(S.projects||[]).length,projBody());
-  h+=secHtml("t","工具 · 四十个小工具",40,featGrid(CAT[2]));
-  h+=secHtml("a","外观与特效",15,featGrid(CAT[3]));
-  h+=secHtml("v","版本与更新",10,featGrid(CAT[1]));
-  h+=secHtml("s","系统与安全",15,featGrid(CAT[4]));
-  h+=secHtml("o","工程操作",20,featGrid(CAT[0]));
-  el("home").innerHTML=h;
-}catch(e){try{el("home").innerHTML='<div class="empty">暂时还没有工程</div><div class="mkcenter"><button class="btn" onclick="createOne()">添加工程 ＋</button></div><div class="hint">刚刚出了点小问题：'+esc(e.message||"")+'</div>'}catch(_){}}}
+function paintSecs(){
+  try{
+    var n=(S.projects||[]).length;
+    var h='<div class="secrow2"><b>我的工程</b><span>'+n+' 个 · 全部功能在顶上那一行往右滑</span></div>';
+    h+=projBody();
+    el("home").innerHTML=h;
+  }catch(e){
+    try{el("home").innerHTML='<div class="empty">暂时还没有工程</div><div class="mkcenter"><button class="btn" onclick="createOne()">添加工程 ＋</button></div><div class="hint">这一页刚才出了点小问题：'+esc(e.message||"")+'</div>'}catch(_){}
+  }
+}
 function featGrid(list){
   return '<div class="grid">'+list.map(function(f){
     return '<div class="gi" onclick="runFeat(\''+encodeURIComponent(f.t)+'\')"><div class="k">●</div><div class="n">'+esc(f.t)+'</div></div>'
@@ -416,7 +427,7 @@ function render(){paintSecs();
   if(el("chipSort"))el("chipSort").textContent="排序："+(sort==="name"?"名称":sort==="size"?"体积":"时间");
   if(el("chipFav")){el("chipFav").textContent=S.onlyFav?"收藏（只看）":"收藏";el("chipFav").className=S.onlyFav?"on":""}
   var n=Object.keys(SEL).filter(function(k){return SEL[k]}).length;
-  if(el("selinfo"))el("selinfo").textContent=SELMODE?(n?("删掉这 "+n+" 个"):"多选加/删（点工程选中）"):"多选加/删";
+  if(el("selinfo"))el("selinfo").textContent=SELMODE?(n?("删除 "+n+" 个"):"批量操作"):"批量操作";
   if(el("cnt"))el("cnt").textContent=(S.projects||[]).length?("没有更多了（共 "+S.projects.length+" 个）"):"没有更多了";
 }
 
@@ -543,7 +554,7 @@ function runTool(enc){
 }
 
 /* ================= 面板 ================= */
-var PANELS={},TITLES={set:"设置",versions:"切换 Cosine 版本系统",more:"更多",tpl:"模板",ai:"AI 对话",score:"评析",log:"计 · 操作记录",trash:"回收站",files:"资料",doc:"使用说明",help:"问",theme:"背景 · 角色风",float:"悬浮窗",stats:"统计",hist:"历史版本",edit:"改工程",cleanNow:"清理缓存",privacy:"隐私政策",permdoc:"权限说明",about:"本包信息",device:"设备信息",sens:"动画灵敏度",tool:"小工具"};
+var PANELS={},TITLES={set:"设置",versions:"切换 Cosine 版本系统",more:"更多",tpl:"模板",ai:"AI 对话",score:"评析",log:"计 · 操作记录",trash:"回收站",files:"资料",doc:"使用说明",help:"问",theme:"背景 · 角色风",float:"悬浮窗",stats:"统计",hist:"历史版本",edit:"改工程",cleanNow:"清理缓存",privacy:"隐私政策",permdoc:"权限说明",about:"本包信息",device:"设备信息",sens:"动画灵敏度",tool:"小工具",tools:"工具 · 40 个",look:"外观与特效 · 15",sys:"系统与安全 · 15",ver:"版本与更新 · 10",proj:"工程操作 · 20"};
 function openPanel(name,arg,sub){
   try{
     var fn=PANELS[name];
@@ -568,6 +579,19 @@ function back(){if(el("panel").className.indexOf("on")>=0){closePanel();return}v
 function tile(t,d,ico,go){return '<div class="tile" onclick="panelGo(\''+go+'\')"><div class="k">'+ico+'</div><div class="x"><b>'+esc(t)+'</b><i>'+esc(d)+'</i></div><div class="go">›</div></div>'}
 function panelGo(go){if(go==="backupAll")return ACT("backupAll");openPanel(go)}
 
+PANELS.tools=function(){
+  var h='<div class="msgbox">40 个小工具，点哪个用哪个，算完就在那一页看结果。</div><div class="grid">';
+  MT.forEach(function(m){h+='<div class="gi" onclick="openTool(\''+encodeURIComponent(m[0])+'\')"><div class="k">●</div><div class="n">'+esc(m[0])+'</div></div>'});
+  return h+'</div>';
+};
+PANELS.proj=function(){return featPage("工程操作",CAT[0],"都作用在首页工程列表上；先选中工程再去点。")};
+PANELS.ver=function(){return featPage("版本与更新",CAT[1],"14 个版本同一个签名，装了就能互相覆盖。")};
+PANELS.look=function(){return featPage("外观与特效",CAT[3],"背景、玻璃、激光、灵动岛、灵敏度都在这。")};
+PANELS.sys=function(){return featPage("系统与安全",CAT[4],"权限、清理、日志、设备信息。")};
+function featPage(t,list,desc){
+  return '<div class="msgbox">'+esc(desc)+'</div><div class="grid">'+list.map(function(f){
+    return '<div class="gi" onclick="runFeat(\''+encodeURIComponent(f.t)+'\')"><div class="k">●</div><div class="n">'+esc(f.t)+'</div></div>'}).join("")+'</div>';
+}
 PANELS.more=function(){
   return tile("设置","版本/背景/悬浮窗都在里","⚙","set")
    +tile("背景 · 角色风","24 套原神 / 鸣潮风","◐","theme")
@@ -606,26 +630,35 @@ PANELS.set=function(){
 /* 背景 / 角色风 */
 PANELS.theme=function(){
   var groups={},order=[];
-  THEMES.forEach(function(t,i){(groups[t.g]=groups[t.g]||[]).push([i,t]);if(order.indexOf(t.g)<0)order.push(t.g)});
-  var h='<div class="msgbox">24 套背景：原神风 10 套、鸣潮风 10 套、基础 4 套。点一下立刻换，颜色和特效一起变。</div>';
-  h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'
+  BG.forEach(function(t,i){(groups[t.g]=groups[t.g]||[]).push([i,t]);if(order.indexOf(t.g)<0)order.push(t.g)});
+  var h='<div class="msgbox">背景是真实高清角色图（鸣潮 4 张 · 原神 5 张），上面盖一层薄雾保证字看得清。默认纯白。</div>';
+  h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">'
    +'<b class="chipx'+(S.glass?" on":"")+'" onclick="ACT(\'glass\')">流动玻璃</b>'
+   +'<b class="chipx'+(S.laser?" on":"")+'" onclick="laserToggle()">激光扫光</b>'
+   +'<b class="chipx'+(S.autoOpt?" on":"")+'" onclick="autoOpt()">自动优化</b>'
    +'<b class="chipx'+(S.island?" on":"")+'" onclick="ACT(\'island\')">灵动岛</b>'
    +'<b class="chipx'+(S.music?" on":"")+'" onclick="ACT(\'music\')">音乐特效</b>'
-   +'<b class="chipx" onclick="openPanel(\'sens\')">灵敏度</b></div>';
+   +'<b class="chipx" onclick="openPanel(\'sens\')">灵敏度</b></div>'
+   +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'
+   +'<b class="chipx" onclick="pickBg(\'image\')">导入图片</b>'
+   +'<b class="chipx" onclick="pickBg(\'video\')">导入视频</b>'
+   +'<b class="chipx" onclick="setBg(-1)">恢复纯白</b></div>';
+  h+='<div class="tgrid"><div class="tc'+(S.theme<0&&!MEDIA.path?" on":"")+'" onclick="setBg(-1)">'
+   +'<div class="sw" style="background:#fff"></div><div class="lb">纯白<i>默认</i></div></div>';
+  if(MEDIA.path){h+='<div class="tc on"><div class="sw" style="background:#EDE8FA;display:flex;align-items:center;justify-content:center;font-size:11px;color:#6E6788">我的'+(MEDIA.type==="video"?"视频":"图片")+'</div><div class="lb">自定义<i>已用</i></div></div>'}
+  h+='</div>';
   order.forEach(function(g){
     h+='<div class="gtitle">'+g+'</div><div class="tgrid">';
     groups[g].forEach(function(pair){
       var i=pair[0],t=pair[1];
-      h+='<div class="tc'+(S.theme===i?" on":"")+'" onclick="setTheme('+i+')">'
-       +'<div class="sw" style="background:linear-gradient(135deg,'+t.c[0]+','+t.c[1]+' 55%,'+t.c[2]+')"></div>'
-       +'<div class="lb">'+esc(t.n)+'<i>'+esc(t.fx)+'</i></div></div>';
+      h+='<div class="tc'+(S.theme===i?" on":"")+'" onclick="setBg('+i+')">'
+       +'<div class="sw" style="background-image:url('+t.f+');background-size:cover;background-position:center top"></div>'
+       +'<div class="lb">'+esc(t.n)+'<i>'+(S.theme===i?"已用":"")+'</i></div></div>';
     });
     h+='</div>';
   });
   return h;
 };
-function setTheme(i){S.theme=i;S.fx=THEMES[i].fx||"aurora";applyLook();ls("theme",i);openPanel("theme");toast("背景："+THEMES[i].n)}
 PANELS.sens=function(){
   return '<div class="msgbox">灵敏度越高，特效和滑动动画越快、粒子越多。现在 '+S.sens+' 倍。</div>'
    +'<div class="row"><label>数值</label><input id="sv" type="range" min="0.2" max="2" step="0.1" value="'+S.sens+'" oninput="document.getElementById(\'svv\').textContent=this.value+\' 倍\'"><span id="svv" style="font-size:12px;width:54px">'+S.sens+' 倍</span></div>'
@@ -785,7 +818,7 @@ function createOne(base){
   if(el("popNew")){var f0=el("cn");if(f0)f0.focus();return}
   var top=120;try{var a=el("hb3");if(a)top=a.getBoundingClientRect().bottom+8}catch(e){}
   if(top<80)top=80;var maxH=innerHeight-top-16;if(maxH<230)maxH=230;
-  var h='<div class="pop" id="popNew" style="top:'+top+'px;max-height:'+maxH+'px">'
+  var h='<div class="pop pu" id="popNew" style="top:'+top+'px;max-height:'+maxH+'px">'
    +'<div class="ph"><b>新建工程</b><span onclick="closePop()">关闭</span></div>'
    +'<div class="row"><label>名称</label><input id="cn" placeholder="例如 我的第一个网页" value="'+esc(base?base+" 副本":"")+'"></div>'
    +'<div class="row"><label>数量</label><input id="cq" type="number" min="1" max="50" value="1"></div>'
@@ -823,6 +856,13 @@ function supQQ(){var r=call("copy","1218742060");toast(r&&r.ok?"QQ 号已复制�
 function cycleSort(){S.sort=S.sort==="time"?"name":S.sort==="name"?"size":"time";ls("sort",S.sort);render();toast("排序："+(S.sort==="time"?"时间":S.sort==="name"?"名称":"体积"))}
 function toggleFavFilter(){S.onlyFav=!S.onlyFav;render()}
 function doImport(){var r=call("pickImport");if(r&&r.ok){toast("已导入");load()}else toast((r&&r.msg)||"没选文件")}
+function selectAll(){
+  var all=(S.projects||[]).length;
+  if(!all)return toast("还没有工程");
+  var n=Object.keys(SEL).filter(function(k){return SEL[k]}).length;
+  if(n===all){SEL={};SELMODE=false;render();return toast("已取消全选")}
+  SELMODE=true;SEL={};(S.projects||[]).forEach(function(p){SEL[p.n]=1});render();toast("已全选 "+all+" 个，点「批量操作」删掉");
+}
 function selTap(){
   if(!SELMODE){SELMODE=true;SEL={};render();toast("点工程选中，再点这个按钮删");return}
   var ns=Object.keys(SEL).filter(function(k){return SEL[k]});
@@ -886,11 +926,14 @@ document.addEventListener("touchmove",function(){clearTimeout(LPT)});
 /* ================= 启动 ================= */
 (function init(){
   try{
-    var t=ls("theme");if(t!==null)S.theme=parseInt(t,10)||0;
-    var s=ls("sens");if(s)S.sens=parseFloat(s)||1;
-    ["glass","island","music"].forEach(function(k){var v=ls(k);if(v!=="null"&&v!==null)S[k]=parseInt(v,10)||0});
-    var so=ls("sort");if(so)S.sort=so;
-    ["p","t","a","v","s","o"].forEach(function(k){var v=ls("open_"+k);if(v!==null&&v!=="null")OPEN[k]=parseInt(v,10)?1:0});
+    var t=ls("theme");S.theme=(t===null||t==="null")?-1:(parseInt(t,10)||0);
+    var sp2=ls("sens");if(sp2&&sp2!=="null")S.sens=parseFloat(sp2)||1;
+    ["glass","island","music","laser","autoopt"].forEach(function(k){
+      var key=(k==="autoopt")?"autoopt":k;
+      var v=ls(key); if(v!==null&&v!=="null") S[k]=parseInt(v,10)?1:0;
+    });
+    var so=ls("sort");if(so&&so!=="null")S.sort=so;
+    try{var m=call("bgMedia");if(m&&m.path){MEDIA={path:m.path,type:m.type==="video"?"video":"image"}}}catch(e){}
     applyLook();
     load();
     bindHB("hb3",null,null);
