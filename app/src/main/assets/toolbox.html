@@ -143,6 +143,33 @@ body.dark.glass .mkrow,body.dark.glass .tile,body.dark.glass .vrow,body.dark.gla
 .wizbar i{height:4px;flex:1;border-radius:3px;background:var(--line)}
 .wizbar i.on{background:var(--pp)}
 .toast{position:fixed;left:50%;bottom:124px;transform:translateX(-50%);z-index:99;background:rgba(20,18,28,.92);color:#fff;font-size:12px;padding:8px 13px;border-radius:8px;max-width:84%;text-align:center}
+
+/* ---- 1.57.0 首页最显眼的一万项入口 + 灵动岛控制 ---- */
+.hero{margin:8px 0 10px;border-radius:18px;padding:14px;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#7A5CFF 0%,#5B3BE0 45%,#2FB4FF 100%);box-shadow:0 10px 24px rgba(90,60,220,.28)}
+.hero:after{content:"";position:absolute;inset:-40% -10% auto auto;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.38),rgba(255,255,255,0) 62%);pointer-events:none}
+.hero .ht{color:#fff;font-size:19px;font-weight:800;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.hero .hs{color:rgba(255,255,255,.9);font-size:11.5px;margin-top:4px;line-height:1.6}
+.hero .hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.hero .hcell{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:11px;
+  padding:7px 6px;text-align:center;color:#fff}
+.hero .hcell b{display:block;font-size:15px}
+.hero .hcell i{font-style:normal;font-size:10px;opacity:.9}
+.hero .hrow{display:flex;gap:8px;margin-top:10px}
+.hero .hb{flex:1;background:#fff;color:#4A2BD6;font-weight:800;font-size:13px;border:0;border-radius:12px;
+  padding:11px 0;text-align:center}
+.hero .hb.ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45)}
+.islbox{border-radius:16px;padding:12px;background:#0C0C14;color:#fff;margin-bottom:10px;position:relative;overflow:hidden}
+.islbox .t1{font-size:12px;color:#9FB2C8}
+.islbox .t2{font-size:15px;font-weight:700;margin:3px 0 8px}
+.islbox .laser{height:34px;display:flex;align-items:flex-end;gap:3px}
+.islbox .laser i{flex:1;border-radius:2px;background:linear-gradient(180deg,#37E6FF,#9A6BFF 60%,#FF6BD6);animation:lb 1.1s ease-in-out infinite}
+@keyframes lb{0%,100%{height:22%}50%{height:100%}}
+.islbox .isrow{display:flex;gap:8px;margin-top:10px}
+.islbox .isbtn{flex:1;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);
+  border-radius:11px;padding:9px 0;font-size:12.5px;text-align:center}
+.islbox .isbtn.main{background:linear-gradient(135deg,#7A5CFF,#37E6FF);border:0}
 </style>
 </head>
 <body>
@@ -187,6 +214,8 @@ body.dark.glass .mkrow,body.dark.glass .tile,body.dark.glass .vrow,body.dark.gla
     <b onclick="createOne()">新建</b>
   </div>
   <div class="hbar" id="hb4">
+    <b onclick="openPanel('tools')" style="background:linear-gradient(135deg,#7A5CFF,#37E6FF);color:#fff;border:0">工具 1 万</b>
+    <b onclick="openPanel('island')">灵动岛</b>
     <b onclick="openPanel('theme')">背景</b>
     <b onclick="openPanel('tpl')">模板</b>
     <b onclick="openPanel('ai')">AI</b>
@@ -473,7 +502,7 @@ var SYSACTS=[
  ["统计","工程/版本/体积","panel:stats"],["操作记录","最近动作","panel:log"],
  ["回收站","还原删掉的","panel:trash"],["模板","现成六个","panel:tpl"],
  ["AI 对话","填接口写代码","panel:ai"],["评析工程","打分+问题","panel:score"],
- ["历史版本","1.0 到现在","panel:hist"],["悬浮窗","球的大小颜色","panel:float"],
+ ["历史版本","1.0 到现在","panel:hist"],["灵动岛","听歌 + 激光线条","panel:island"],["悬浮窗","球的大小颜色","panel:float"],["工具 1 万","10000 项全在这","panel:tools"],
  ["动画灵敏度","0.2-2 倍","panel:sens"],["背景 · 角色风","真实高清角色图","panel:theme"],
  ["流动玻璃","毛玻璃+流光","act:glass"],["灵动岛","顶部胶囊","act:island"],
  ["音乐特效","跳动音浪","act:music"],["激光扫光","三道紫光","act:laser"],
@@ -1069,10 +1098,69 @@ function projBody(){
   });
   return h;
 }
+
+/* ================= 1.57.0：一万项入口 + 灵动岛 / 听歌 ================= */
+var IS={on:0,playing:0,title:"",pos:0,dur:0,n:0,sens:60,style:"laser"};
+function heroHtml(){
+  var wiz=TG["向导"]||22, conv=TG["换算"]||0, edt=TG["编辑"]||0;
+  return '<div class="hero">'
+   +'<div class="ht">▦ 工具 · '+TOTAL+' 项</div>'
+   +'<div class="hs">'+wiz+' 个多步向导 · '+conv+' 项单位互转 · '+edt+' 条代码/正则<br>每一条点开就能算出结果或直接复制，全在本机跑</div>'
+   +'<div class="hgrid"><div class="hcell"><b>'+TOTAL+'</b><i>功能总数</i></div>'
+   +'<div class="hcell"><b>'+wiz+'</b><i>多步向导</i></div>'
+   +'<div class="hcell"><b>'+edt+'</b><i>代码/正则</i></div></div>'
+   +'<div class="hrow"><b class="hb" onclick="openPanel(\'tools\')">打开 '+TOTAL+' 项工具</b>'
+   +'<b class="hb ghost" onclick="openPanel(\'island\')">灵动岛 / 听歌</b></div></div>';
+}
+function islState(r){
+  if(!r)return;
+  IS.on=!!r.on;IS.playing=!!r.playing;IS.title=r.title||"";IS.pos=r.pos||0;
+  IS.dur=r.dur||0;IS.n=r.n||0;
+  if(r.sens)IS.sens=r.sens;if(r.style)IS.style=r.style;
+}
+function islRefresh(){var r=call("island","status");if(r&&r.ok)islState(r);return IS}
+function islTime(s){s=Math.max(0,s|0);var m=(s/60)|0,x=s%60;return (m<10?"0":"")+m+":"+(x<10?"0":"")+x}
+function islPlayIcon(){return IS.playing?"❚❚":"▶"}
+function islPaint(){
+  var t1=el("islT1"),t2=el("islT2"),bt=el("islPlay");
+  if(t1)t1.textContent=IS.on?("灵动岛 · "+(IS.n?("歌单 "+IS.n+" 首"):"还没选歌")):"灵动岛 未开启";
+  if(t2)t2.textContent=IS.title?(IS.title+"  "+islTime(IS.pos)+" / "+islTime(IS.dur)):"点「选歌」挑几首，岛会一直挂在屏幕顶上";
+  if(bt)bt.textContent=islPlayIcon();
+  var n=el("island");
+  if(n){
+    if(IS.on){n.classList.add("on")}else{n.classList.remove("on")}
+    if(el("islTx"))el("islTx").textContent=IS.title?(IS.title+" · "+(IS.playing?"播放中":"暂停")):"Cosine 音乐特效";
+  }
+}
+function islandOn(){
+  var r=call("island","on",JSON.stringify({sens:IS.sens,style:IS.style}));
+  toast(r&&r.ok?"灵动岛已开启：切别的应用也看得见":"打不开："+((r&&r.msg)||"先去给悬浮窗权限"));
+  islRefresh();islPaint();
+}
+function islandOff(){call("island","off");IS.on=0;IS.playing=0;toast("灵动岛已关闭");islPaint()}
+function islandPick(){var r=call("island","pick");if(!r||!r.ok)toast((r&&r.msg)||"打不开选歌")}
+function islandAct(a){
+  var r=call("island",a);
+  if(r&&r.ok===0&&r.msg){toast(r.msg)}
+  islState(r);islPaint();
+}
+function islandCfg(){
+  var st=el("isStyle")?el("isStyle").value:IS.style;
+  var se=el("isSens")?parseInt(el("isSens").value,10):IS.sens;
+  IS.style=st||"laser";IS.sens=se||60;
+  call("island","cfg",JSON.stringify({style:IS.style,sens:IS.sens}));
+  toast("线条："+(IS.style==="wave"?"波浪":IS.style==="dots"?"点阵":"激光")+" · 灵敏度 "+IS.sens);
+}
+setInterval(function(){
+  var openNow=(el("islT2")!=null);
+  if(!IS.on&&!openNow)return;
+  islRefresh();islPaint();
+},1800);
+
 function render(){
   try{
     var n=(S.projects||[]).length;
-    el("home").innerHTML='<div class="secrow2"><b>我的工程</b><span>'+n+' 个 · 全部功能在顶上那一行往右滑</span></div>'+projBody();
+    el("home").innerHTML=heroHtml()+'<div class="secrow2"><b>我的工程</b><span>'+n+' 个 · 整页往下都是你的工程</span></div>'+projBody();
   }catch(e){
     try{el("home").innerHTML='<div class="empty">暂时还没有工程</div><div class="mkcenter"><button class="btn" onclick="createOne()">添加工程 ＋</button></div><div class="hint">这一页出了点问题：'+esc(e.message||"")+'</div>'}catch(_){}
   }
@@ -1104,7 +1192,7 @@ function load(silent){
 }
 </script>
 <script>
-var PANELS={},TITLES={set:"设置",versions:"切换 Cosine 版本系统",more:"更多",tpl:"模板",ai:"AI 对话",score:"评析",log:"计 · 操作记录",trash:"回收站",files:"资料",doc:"使用说明",help:"问",theme:"背景 · 角色风",float:"悬浮窗",stats:"统计",hist:"历史版本",edit:"改工程",privacy:"隐私政策",permdoc:"权限说明",perm:"权限",about:"本包信息",device:"设备信息",sens:"动画灵敏度",tools:"工具 · "+TOTAL+" 项",look:"外观与特效",sys:"系统与安全",ver:"版本与更新",proj:"工程操作",tool:"小工具"};
+var PANELS={},TITLES={set:"设置",versions:"切换 Cosine 版本系统",more:"更多",tpl:"模板",ai:"AI 对话",score:"评析",log:"计 · 操作记录",trash:"回收站",files:"资料",doc:"使用说明",help:"问",theme:"背景 · 角色风",float:"悬浮窗",island:"灵动岛 · 听歌",stats:"统计",hist:"历史版本",edit:"改工程",privacy:"隐私政策",permdoc:"权限说明",perm:"权限",about:"本包信息",device:"设备信息",sens:"动画灵敏度",tools:"工具 · "+TOTAL+" 项",look:"外观与特效",sys:"系统与安全",ver:"版本与更新",proj:"工程操作",tool:"小工具"};
 function openPanel(name,arg,sub){
   try{
     var fn=PANELS[name];
@@ -1494,21 +1582,47 @@ function doScore(){var n=el("sn").value,r=call("score",n),box=el("scoreBox");
 PANELS.log=function(){return '<div id="logBox" class="hint">正在读…</div>'}
 function loadLog(){var r=call("log"),L=(r&&r.list)||[],box=el("logBox");if(!box)return;
   box.innerHTML=L.length?L.map(function(x){return '<div class="msgbox">'+esc(x.t||x.time||"")+' '+esc(x.a||x.act||"")+' '+esc(x.d||"")+'</div>'}).join(""):'<div class="empty">还没有记录</div>'}
+PANELS.island=function(){
+  islRefresh();
+  var bars='';
+  for(var k=0;k<28;k++)bars+='<i style="animation-delay:'+(k*0.06).toFixed(2)+'s;height:'+(20+((k*37)%70))+'%"></i>';
+  return '<div class="islbox">'
+   +'<div class="t1" id="islT1">'+(IS.on?("灵动岛 · "+(IS.n?("歌单 "+IS.n+" 首"):"还没选歌")):"灵动岛 未开启")+'</div>'
+   +'<div class="t2" id="islT2">'+(IS.title?(esc(IS.title)+"  "+islTime(IS.pos)+" / "+islTime(IS.dur)):"点「选歌」挑几首，岛会一直挂在屏幕顶上")+'</div>'
+   +'<div class="laser">'+bars+'</div>'
+   +'<div class="isrow"><b class="isbtn main" onclick="islandOn()">开启灵动岛</b>'
+   +'<b class="isbtn" onclick="islandOff()">关闭</b></div>'
+   +'<div class="isrow"><b class="isbtn" onclick="islandPick()">选歌</b>'
+   +'<b class="isbtn" onclick="islandAct(\'prev\')">‹‹ 上一首</b>'
+   +'<b class="isbtn" id="islPlay" onclick="islandAct(\'toggle\')">'+islPlayIcon()+'</b>'
+   +'<b class="isbtn" onclick="islandAct(\'next\')">下一首 ››</b></div>'
+   +'</div>'
+   +'<div class="row"><label>线条样式</label><select id="isStyle">'
+   +'<option value="laser"'+(IS.style==="laser"?" selected":"")+'>激光线条</option>'
+   +'<option value="wave"'+(IS.style==="wave"?" selected":"")+'>波浪线条</option>'
+   +'<option value="dots"'+(IS.style==="dots"?" selected":"")+'>点阵线条</option></select></div>'
+   +'<div class="row"><label>灵敏度 '+(IS.sens||60)+'</label><input id="isSens" type="range" min="20" max="100" value="'+(IS.sens||60)+'"></div>'
+   +'<div class="row"><button class="btn" onclick="islandCfg()">保存线条设置</button></div>'
+   +'<div class="msgbox">用法：开启后屏幕顶上会一直挂一颗小黑胶囊（切到别的应用也看得见）。\n点一下展开 → 歌名、进度、‹‹ ❚❚ ››；放歌时下面就是激光线条，跟着声音跳。\n长按胶囊说话，拖动换位置。\n有录音权限就用真实波形，没有就用节拍曲线。</div>'
+   +'<div class="hint">老的单球悬浮窗还留着（想用小圆球就点下面）。</div>'
+   +'<div class="row"><button class="btn btn2" onclick="openPanel(\'float\')">切到老的悬浮球设置</button></div>';
+};
 PANELS.float=function(){var f=S.float||{};
   return '<div class="row"><label>名字</label><input id="fn" value="'+esc(f.name||"小C")+'"></div>'
    +'<div class="row"><label>大小</label><input id="fs" type="range" min="40" max="96" value="'+(f.size||56)+'"></div>'
    +'<div class="row"><label>颜色</label><input id="fc" type="color" value="'+(f.color||"#6B4BFF")+'"></div>'
-   +'<div class="row"><button class="btn" onclick="saveFloat()">开启悬浮窗</button></div>'}
-function saveFloat(){var o={name:el("fn").value||"小C",size:parseInt(el("fs").value||"56",10),color:el("fc").value||"#6B4BFF",shape:"ball",fn:["麦克风","新建工程","AI 对话","更多页"]};
-  var r=call("floatSet",JSON.stringify(o),"1");toast(r&&r.ok?"悬浮窗已开":((r&&r.msg)||"开不了，检查悬浮窗权限"))}
+   +'<div class="row"><button class="btn" onclick="saveFloat()">开启悬浮球</button>'
+   +'<button class="btn btn2" onclick="openPanel(\'island\')">回灵动岛</button></div>'};
+function saveFloat(){var o={mode:"ball",name:el("fn").value||"小C",size:parseInt(el("fs").value||"56",10),color:el("fc").value||"#6B4BFF",shape:"ball",fn:["麦克风","新建工程","AI 对话","更多页"]};
+  var r=call("floatSet",JSON.stringify(o),"1");toast(r&&r.ok?"悬浮球已开":((r&&r.msg)||"开不了，检查悬浮窗权限"))}
 PANELS.stats=function(){return '<div id="stBox" class="hint">正在读…</div>'}
 function loadStats(){var r=call("stats"),box=el("stBox");
   box.innerHTML='<div class="msgbox">'+esc(r&&r.ok?JSON.stringify(r,null,1):("读不到："+((r&&r.msg)||"")))+'</div>'
-   +'<div class="msgbox">功能总数 '+TOTAL+' 项：换算 '+TOOLS.filter(function(t){return t.g.indexOf("换算")>=0}).length
-   +' · 文本 '+TOOLS.filter(function(t){return t.g==="文本处理"}).length
+   +'<div class="msgbox">功能总数 '+TOTAL+' 项：换算 '+(TG["换算"]||0)
+   +' · 文本 '+(TG["文本"]||0)
    +' · 计算 '+TOOLS.filter(function(t){return t.g==="计算"}).length
-   +' · 日期 '+TOOLS.filter(function(t){return t.g==="日期时间"}).length
-   +' · 生成 '+TOOLS.filter(function(t){return t.g==="生成器"}).length
+   +' · 日期 '+(TG["日期"]||0)
+   +' · 生成 '+(TG["生成器"]||0)
    +' · 系统 '+TOOLS.filter(function(t){return t.go}).length+'</div>'}
 PANELS.hist=function(){return '<div id="histBox" class="hint">正在读…</div>'}
 function loadHist(){var r=call("history"),L=(r&&r.list)||[],box=el("histBox");if(!box)return;

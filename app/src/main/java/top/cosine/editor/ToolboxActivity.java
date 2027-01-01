@@ -59,6 +59,7 @@ public class ToolboxActivity extends Activity {
     private static final int REQ_IMPORT = 7302;
     private static final int REQ_ICONIMG = 7303;
     private static final int REQ_BGMEDIA = 7304;
+    private static final int REQ_MUSIC = 7305;
     private static volatile int lastNetMs = 0;
     private String iconTarget = "";
 
@@ -1345,6 +1346,88 @@ public class ToolboxActivity extends Activity {
             } catch (Throwable t) { return "{\"ok\":0,\"msg\":\"悬浮窗起不来\"}"; }
         } // end floatSet
 
+        /* ---------- 1.57.0 灵动岛：常驻 + 听歌 + 激光线条 ---------- */
+        @JavascriptInterface public String island(String action, String arg) {
+            String a = action == null ? "" : action.trim();
+            try {
+                if ("on".equals(a)) {
+                    JSONObject cur = floatJson();
+                    try {
+                        JSONObject add = new JSONObject(arg == null || arg.length() == 0 ? "{}" : arg);
+                        java.util.Iterator<String> it = add.keys();
+                        while (it.hasNext()) { String k = it.next(); cur.put(k, add.opt(k)); }
+                    } catch (Throwable ignored) { }
+                    cur.put("mode", "island");
+                    sp().edit().putString("float", cur.toString()).apply();
+                    if (Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canDrawOverlays(ToolboxActivity.this)) {
+                        Ui.toast(ToolboxActivity.this, "还要给『显示在其他应用上层』权限，开了岛才会一直挂在顶上");
+                        try {
+                            startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                    Uri.parse("package:" + getPackageName())));
+                        } catch (Throwable ignored) { }
+                    }
+                    Intent i = new Intent(ToolboxActivity.this, FloatBall.class);
+                    if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+                    rec("开启灵动岛");
+                    return "{\"ok\":1,\"on\":1}";
+                }
+                if ("off".equals(a)) {
+                    stopService(new Intent(ToolboxActivity.this, FloatBall.class));
+                    rec("关闭灵动岛");
+                    return "{\"ok\":1,\"on\":0}";
+                }
+                if ("cfg".equals(a)) {
+                    JSONObject cur = floatJson();
+                    try {
+                        JSONObject add = new JSONObject(arg == null ? "{}" : arg);
+                        java.util.Iterator<String> it = add.keys();
+                        while (it.hasNext()) { String k = it.next(); cur.put(k, add.opt(k)); }
+                    } catch (Throwable ignored) { }
+                    sp().edit().putString("float", cur.toString()).apply();
+                    FloatBall.send(ToolboxActivity.this, "cfg", cur.optInt("sens", 60), cur.optString("style", "laser"));
+                    return "{\"ok\":1}";
+                }
+                if ("pick".equals(a)) {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("audio/*");
+                    i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                    startActivityForResult(i, REQ_MUSIC);
+                    return "{\"ok\":1,\"msg\":\"选歌中\"}";
+                }
+                if ("status".equals(a)) {
+                    if (FloatBall.inst != null) return FloatBall.inst.statusJson();
+                    JSONObject o = new JSONObject();
+                    o.put("ok", 1); o.put("on", 0); o.put("playing", 0); o.put("n", musicList().size());
+                    return o.toString();
+                }
+                FloatBall f = FloatBall.inst;
+                if (f == null) {
+                    Intent i = new Intent(ToolboxActivity.this, FloatBall.class);
+                    if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+                    return "{\"ok\":0,\"msg\":\"岛还没开，先点开启\"}";
+                }
+                if ("toggle".equals(a)) { f.toggle(); return f.statusJson(); }
+                if ("next".equals(a)) { f.next(); return f.statusJson(); }
+                if ("prev".equals(a)) { f.prev(); return f.statusJson(); }
+                if ("stop".equals(a)) { f.stopAll(); return f.statusJson(); }
+                if ("play".equals(a)) { f.playIdx(arg == null ? 0 : Integer.parseInt(arg.trim())); return f.statusJson(); }
+                return "{\"ok\":0,\"msg\":\"不认识的动作\"}";
+            } catch (Throwable t) {
+                return "{\"ok\":0,\"msg\":" + JSONObject.quote(String.valueOf(t.getMessage())) + "}";
+            }
+        }
+
+        private ArrayList<String> musicList() {
+            ArrayList<String> out = new ArrayList<>();
+            try {
+                JSONArray a = new JSONArray(sp().getString("island_music", "[]"));
+                for (int k = 0; k < a.length(); k++) out.add(a.optString(k, ""));
+            } catch (Throwable ignored) { }
+            return out;
+        }
+
         /* ---------- 权限 / 设备 / 网络 / 截图 / 崩溃（1.55.0 新增，HTML 里每个都点了有反应） ---------- */
         @JavascriptInterface public String perm(String key) {
             try {
@@ -1580,6 +1663,40 @@ public class ToolboxActivity extends Activity {
                 rec("更换背景：" + (vid ? "视频" : "图片"));
                 toWeb("bgPicked(" + JSONObject.quote(out.getAbsolutePath()) + "," + JSONObject.quote(vid ? "video" : "image") + ")");
             } catch (Throwable t) { toWeb("toast('这个文件读不了，换一个')"); }
+            return;
+        }
+        if (req == REQ_MUSIC) {
+            if (res != RESULT_OK || data == null) { toWeb("toast('没选歌')"); return; }
+            ArrayList<String> uris = new ArrayList<>();
+            try {
+                if (data.getClipData() != null) {
+                    int n = data.getClipData().getItemCount();
+                    for (int k = 0; k < n; k++) {
+                        Uri u = data.getClipData().getItemAt(k).getUri();
+                        try { getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Throwable ignored) { }
+                        uris.add(u.toString());
+                    }
+                } else if (data.getData() != null) {
+                    Uri u = data.getData();
+                    try { getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Throwable ignored) { }
+                    uris.add(u.toString());
+                }
+            } catch (Throwable ignored) { }
+            if (uris.isEmpty()) { toWeb("toast('没选到歌')"); return; }
+            if (FloatBall.inst == null) {
+                Intent si = new Intent(ToolboxActivity.this, FloatBall.class);
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(si); else startService(si);
+            }
+            final ArrayList<String> keep = uris;
+            new android.os.Handler(getMainLooper()).postDelayed(new Runnable() {
+                @Override public void run() {
+                    if (FloatBall.inst != null) {
+                        FloatBall.inst.setPlaylist(keep);
+                        toWeb("islandPicked(" + keep.size() + ")");
+                    } else toWeb("toast('岛还没起来，先点开启灵动岛')");
+                }
+            }, 700);
+            rec("灵动岛选歌：" + uris.size() + " 首");
             return;
         }
         if (req == REQ_ICONIMG) {
