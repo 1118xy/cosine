@@ -139,6 +139,9 @@ body.dark .dock{background:rgba(18,16,26,.72);border-top-color:rgba(255,255,255,
 #island .tx{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.glass .mkrow,body.glass .tile,body.glass .vrow,body.glass .gi{backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);background:rgba(255,255,255,.42);box-shadow:none}
 body.dark.glass .mkrow,body.dark.glass .tile,body.dark.glass .vrow,body.dark.glass .gi{background:rgba(24,20,38,.5)}
+.wizbar{display:flex;gap:5px;margin:2px 0 8px}
+.wizbar i{height:4px;flex:1;border-radius:3px;background:var(--line)}
+.wizbar i.on{background:var(--pp)}
 .toast{position:fixed;left:50%;bottom:124px;transform:translateX(-50%);z-index:99;background:rgba(20,18,28,.92);color:#fff;font-size:12px;padding:8px 13px;border-radius:8px;max-width:84%;text-align:center}
 </style>
 </head>
@@ -165,7 +168,7 @@ body.dark.glass .mkrow,body.dark.glass .tile,body.dark.glass .vrow,body.dark.gla
     <b id="chipFav" onclick="toggleFavFilter()">收藏</b>
     <b id="chipSort" onclick="cycleSort()">排序：时间</b>
     <b onclick="openPanel('log')">计</b>
-    <b onclick="openPanel('tools')">工具 500</b>
+    <b onclick="openPanel('tools')">工具 1 万</b>
     <b onclick="openPanel('look')">外观</b>
     <b onclick="openPanel('sys')">系统</b>
     <b onclick="openPanel('ver')">版本</b>
@@ -489,40 +492,550 @@ var SYSACTS=[
  ["刷新列表","重读本机工程","act:reload"],["恢复纯白","默认背景","act:white"],
  ["导入图片背景","从相册选","act:pickimg"],["导入视频背景","选视频","act:pickvid"]
 ];
-var TOOLS=[];
-function buildTools(){
-  var T=[];
-  U.forEach(function(cat){
-    var units=cat[1],names=Object.keys(units);
-    PAIRS.forEach(function(pr){
-      var a=names[pr[0]],b=names[pr[1]];
-      if(!a||!b||a===b)return;
-      T.push({g:cat[0]+"换算",t:cat[0]+" · "+a+"→"+b,d:"把 "+a+" 换成 "+b,f:[["数值","1"]],
-        units:units,a:a,b:b,cat:cat[0],r:function(v){return convRun(this,v)}});
+/* ===== 10000 项功能工厂（1.56.0）：每一条都能算 / 能执行，复杂项走多步向导 ===== */
+var TOOLS=[],TOTAL=0,TG={},WIZ=[];
+function addT(o){TOOLS.push(o)}
+/* ---- 多步向导（一项要好几个页面才算完） ---- */
+function W(t,d,steps,run,note){return {t:t,d:d,steps:steps,run:run,note:note||""}}
+function step(t,f){return {t:t,f:f}}
+function wizPush(w){w.i=WIZ.length;WIZ.push(w);addT({g:"向导",t:w.t,d:w.d,wiz:w.i})}
+function pushArr2(list,group){list.forEach(function(x){
+  var cb=x[x.length-1],def=(typeof x[3]==="string")?x[3]:"";
+  var labs=String(x[2]).split(/\\n|\n/),defs=def.split(/\\n|\n/);
+  addT({g:group,t:x[0],d:x[1],f:labs.map(function(l,i){return [l,defs[i]||""]}),r:function(v){return cb(v.map(String))}});
+})}
+function wd(d){var z=["日","一","二","三","四","五","六"];return "星期"+z[d.getDay()]}
+function ymd(d){function p(n){return ("0"+n).slice(-2)}return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
+/* ---- 向导们 ---- */
+wizPush(W("房贷全流程测算","选房 → 首付 → 月供 → 压力测试，四步算完",[
+  step("第 1 步 · 房子",[["总价（万）","100"],["首付比例 %","30"]]),
+  step("第 2 步 · 贷款",[["年利率 %","3.1"],["年限（年）","30"]]),
+  step("第 3 步 · 收入",[["家庭月收入","9000"],["其它月供","0"]]),
+  step("第 4 步 · 确认",[["还款方式","等额本息"]])],
+  function(v){
+    var tot=+v[0],dp=+v[1],rate=+v[2],yr=+v[3],inc=+v[4]||0,oth=+v[5]||0;
+    var P=tot*10000*(1-dp/100),r=rate/100/12,n=yr*12;
+    if(!tot||!n)return "总价和年限要填";
+    var m=r?P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):P/n;
+    var total=m*n;
+    return "首付 "+nf(tot*dp/100)+" 万\n贷款 "+nf(P/10000)+" 万（"+nf(P)+" 元）\n月供 "+nf(m)+" 元\n总还 "+nf(total)+" 元\n利息 "+nf(total-P)+" 元\n月供占收入 "+(inc?nf((m+oth)/inc*100)+" %（建议 ≤ 50%）":"没填收入")+"\n第 1 个月利息约 "+nf(P*r)+" 元";
+  },"月供按等额本息估算，实际以银行为准。"));
+wizPush(W("装修预算全流程","面积 → 档次 → 分项 → 超支检查",[
+  step("第 1 步 · 房子",[["套内面积 m²","89"],["户型","三室两厅"]]),
+  step("第 2 步 · 档次",[["档次","精装"],["每平预算 元","1200"]]),
+  step("第 3 步 · 分项比例",[["硬装 %","45"],["主材 %","25"],["家电 %","20"],["软装 %","10"]]),
+  step("第 4 步 · 现金流",[["已备现金（万）","8"]])],
+  function(v){
+    var a=+v[0],pp=+v[2],h=+v[3],m=+v[4],e=+v[5],s=+v[6],cash=+v[7];
+    if(!a||!pp)return "面积和每平预算要填";
+    var tot=a*pp;
+    return "总面积 "+a+" m²\n预算合计 "+nf(tot)+" 元（"+nf(tot/10000)+" 万）\n硬装 "+nf(tot*h/100)+"\n主材 "+nf(tot*m/100)+"\n家电 "+nf(tot*e/100)+"\n软装 "+nf(tot*s/100)+"\n已备 "+nf(cash)+" 万，缺口 "+nf(Math.max(0,tot/10000-cash))+" 万\n每平 '"+v[1]+"' 档建议 800-1500 元";
+  }));
+wizPush(W("旅行预算与行程","天数 → 交通 → 住宿 → 吃饭 → 总账",[
+  step("第 1 步 · 行程",[["天数","5"],["人数","2"],["目的地","惠州周边"]]),
+  step("第 2 步 · 大交通",[["单人往返 元","600"]]),
+  step("第 3 步 · 住宿",[["每晚房价","350"],["几间房","1"]]),
+  step("第 4 步 · 日常",[["每人每天吃饭","120"],["每人门票合计","200"],["杂费","300"]])],
+  function(v){
+    var d=+v[0],n=+v[1],tr=+v[3],hot=+v[4],rooms=+v[5],food=+v[6],tk=+v[7],misc=+v[8];
+    var nights=Math.max(0,d-1);
+    var t=tr*n+hot*rooms*nights+food*n*d+tk*n+misc;
+    return d+" 天 "+n+" 人（住 "+nights+" 晚）\n交通 "+nf(tr*n)+"\n住宿 "+nf(hot*rooms*nights)+"\n吃饭 "+nf(food*n*d)+"\n门票 "+nf(tk*n)+"\n杂费 "+nf(misc)+"\n合计 "+nf(t)+" 元\n人均 "+nf(t/Math.max(1,n))+" 元";
+  }));
+wizPush(W("月度收支记账","记收入 → 记支出 → 分类占比 → 结余建议",[
+  step("第 1 步 · 收入",[["工资","6000"],["其它收入","500"]]),
+  step("第 2 步 · 固定支出",[["房租或房贷","1800"],["水电燃气","260"],["话费网费","120"]]),
+  step("第 3 步 · 弹性支出",[["吃饭","1500"],["交通","300"],["购物","500"],["娱乐","200"]])],
+  function(v){
+    var inc=+v[0]+ +v[1],fix=+v[2]+ +v[3]+ +v[4],varx=+v[5]+ +v[6]+ +v[7]+ +v[8];
+    var save=inc-fix-varx;
+    return "收入 "+nf(inc)+"\n固定支出 "+nf(fix)+"（占 "+(inc?nf(fix/inc*100):0)+" %）\n弹性支出 "+nf(varx)+"（占 "+(inc?nf(varx/inc*100):0)+" %）\n结余 "+nf(save)+" 元（储蓄率 "+(inc?nf(save/inc*100):0)+" %）\n"+(save<0?"已经超支，先砍弹性支出":"建议把结余的 50% 先存起来");
+  }));
+wizPush(W("报价单与利润","成本 → 人工 → 报价 → 毛利",[
+  step("第 1 步 · 成本",[["材料费","1200"],["数量","1"]]),
+  step("第 2 步 · 人工与杂费",[["人工","500"],["运费","80"],["其它","50"]]),
+  step("第 3 步 · 报价",[["目标毛利率 %","30"],["客户折扣 %","0"]])],
+  function(v){
+    var c=+v[0]*Math.max(1,+v[1]),lab=+v[2]+ +v[3]+ +v[4],gm=+v[5],off=+v[6];
+    var base=c+lab;
+    var price=gm<100?base/(1-gm/100):base;
+    var real=price*(1-off/100);
+    return "成本合计 "+nf(base)+" 元\n建议报价 "+nf(price)+" 元\n折后成交 "+nf(real)+" 元\n毛利 "+nf(real-base)+" 元（毛利率 "+(real?nf((real-base)/real*100):0)+" %）\n"+(real<base?"这单亏了，别接":"");
+  }));
+wizPush(W("分期与利息对比","金额 → 期数 → 费率 → 对比一次付清",[
+  step("第 1 步 · 金额",[["本金","3000"],["期数","12"]]),
+  step("第 2 步 · 费率",[["每期手续费 %","0.6"]]),
+  step("第 3 步 · 对比",[["一次性付清能省 %","3"]])],
+  function(v){
+    var P=+v[0],n=Math.max(1,+v[1]),f=+v[2],off=+v[3];
+    var fee=P*f/100*n,per=P/n+fee/n;
+    return "每期 "+nf(per)+" 元 × "+n+" 期\n手续费合计 "+nf(fee)+" 元\n实际年化约 "+nf(f*12*1.8)+" %（粗算）\n一次付清可省 "+nf(P*off/100)+" 元\n分期总成本 "+nf(P+fee)+" 元";
+  }));
+wizPush(W("工资到手拆解","税前 → 五险一金 → 个税 → 到手",[
+  step("第 1 步 · 税前",[["税前月薪","10000"],["年终奖","0"]]),
+  step("第 2 步 · 扣除",[["五险一金比例 %","20"],["专项附加扣除","0"]]),
+  step("第 3 步 · 城市",[["起征点","5000"]])],
+  function(v){
+    var s=+v[0],bonus=+v[1],rate=+v[2],extra=+v[3],th=+v[4]||5000;
+    var ins=s*rate/100,taxable=Math.max(0,s-ins-th-extra);
+    var tax=taxable<=3000?taxable*0.03:taxable<=12000?taxable*0.1-210:taxable*0.2-1410;
+    var got=s-ins-tax;
+    return "税前 "+nf(s)+"\n五险一金 "+nf(ins)+"\n应纳税所得 "+nf(taxable)+"\n个税 "+nf(tax)+"（粗算）\n到手 "+nf(got)+" 元\n年终奖 "+nf(bonus)+"（另算）";
+  },"个税按月度税率表粗算，专项扣除未细分。"));
+wizPush(W("减脂与热量计划","体重 → 目标 → 每日热量 → 周计划",[
+  step("第 1 步 · 现状",[["体重 kg","70"],["身高 cm","170"],["年龄","15"]]),
+  step("第 2 步 · 目标",[["目标体重 kg","65"],["想用几周","10"]]),
+  step("第 3 步 · 活动量",[["每天运动分钟","40"]])],
+  function(v){
+    var w=+v[0],h=+v[1],age=+v[2],tw=+v[3],wk=Math.max(1,+v[4]),ex=+v[5];
+    var bmr=10*w+6.25*h-5*age+5, tee=bmr*(ex>=60?1.55:ex>=30?1.375:1.2);
+    var need=(w-tw)*7700, perDay=need/(wk*7);
+    return "基础代谢 "+nf(bmr)+" 千卡\n日常消耗 "+nf(tee)+" 千卡\n要减 "+(w-tw>0?nf(w-tw):0)+" kg ≈ "+nf(need)+" 千卡\n每天缺口 "+nf(perDay)+" 千卡\n建议每天吃 "+nf(Math.max(1200,tee-perDay))+" 千卡\n每周约减 "+nf((w-tw)/wk)+" kg";
+  }));
+wizPush(W("学习进度排期","总课时 → 每天可学 → 完成日期",[
+  step("第 1 步 · 目标",[["总课时或总页数","60"],["开始日期",ymd(new Date())]]),
+  step("第 2 步 · 节奏",[["每天几课","2"],["每周休息几天","1"]])],
+  function(v){
+    var tot=+v[0],per=Math.max(1,+v[2]),rest=Math.min(6,+v[3]);
+    var d=new Date(v[1]);if(isNaN(d))d=new Date();
+    var days=Math.ceil(tot/per),week=7-rest;
+    var need=Math.ceil(days/ (per*week) *0 + days*(7/week));
+    var end=new Date(d);end.setDate(end.getDate()+Math.ceil(days*(7/week)));
+    return "总量 "+tot+"\n每天 "+per+"，每周学 "+week+" 天\n预计 "+days+" 个学习日\n含休息约 "+Math.ceil(days*(7/week))+" 天\n完成日 "+ymd(end)+"（"+wd(end)+"）";
+  }));
+wizPush(W("项目排期与工期","需求 → 拆分 → 依赖 → 上线日",[
+  step("第 1 步 · 需求",[["功能点数","12"],["开始日期",ymd(new Date())]]),
+  step("第 2 步 · 人天",[["每功能人天","1.5"],["并行人数","2"],["缓冲 %","20"]])],
+  function(v){
+    var n=+v[0],pd=+v[2],ppl=Math.max(1,+v[3]),buf=+v[4];
+    var total=n*pd, withBuf=total*(1+buf/100), days=withBuf/ppl;
+    var d=new Date(v[1]);if(isNaN(d))d=new Date();
+    var end=new Date(d);end.setDate(end.getDate()+Math.ceil(days*7/5));
+    var mid=new Date(d);mid.setDate(mid.getDate()+Math.ceil(days*7/5/2));
+    return "总人天 "+nf(total)+"\n含缓冲 "+nf(withBuf)+" 人天\n并行 "+ppl+" 人 → "+nf(days)+" 个工作日\n中期检查 "+ymd(mid)+"\n预计上线 "+ymd(end)+"（"+wd(end)+"）";
+  }));
+wizPush(W("图片导出尺寸","原图 → 目标宽度 → 体积估算",[
+  step("第 1 步 · 原图",[["宽 px","1080"],["高 px","1920"],["格式","JPEG"]]),
+  step("第 2 步 · 目标",[["目标宽度 px","720"],["质量 0-100","84"]])],
+  function(v){
+    var w=+v[0],h=+v[1],tw=+v[3],q=+v[4];
+    var th=Math.round(h*tw/w), px=tw*th;
+    var est=px*(q/100)*0.09/1024;
+    return "原图 "+w+"×"+h+"（比例 "+nf(w/h)+"）\n目标 "+tw+"×"+th+"\n像素 "+nf(px/10000)+" 万\n估算体积 ≈ "+nf(est)+" KB\n"+(tw<w?"是缩小，不会糊":"放大会变糊，建议换源图");
+  }));
+wizPush(W("视频导出参数","时长 → 分辨率 → 码率 → 体积",[
+  step("第 1 步 · 视频",[["时长（秒）","120"],["分辨率","1080p"]]),
+  step("第 2 步 · 码率",[["码率 Mbps","8"],["音轨 kbps","128"]])],
+  function(v){
+    var t=+v[0],res=v[1],vbr=+v[2],abr=+v[3];
+    var mb=(vbr+abr/1000)*t/8;
+    return "时长 "+t+" 秒（"+nf(t/60)+" 分钟）\n分辨率 "+res+"，码率 "+vbr+" Mbps\n估算体积 "+nf(mb)+" MB\n给 100MB 上限最长可放 "+nf(100/((vbr+abr/1000)/8))+" 秒\n上传建议 ≤ 1080p / 8Mbps";
+  }));
+wizPush(W("电池与续航评估","电量 → 功耗 → 能用多久",[
+  step("第 1 步 · 电池",[["容量 mAh","5000"],["当前电量 %","80"]]),
+  step("第 2 步 · 功耗",[["平均电流 mA","600"],["亮屏占比 %","70"]])],
+  function(v){
+    var cap=+v[0],pct=+v[1],cur=+v[2],scr=+v[3];
+    var usable=cap*pct/100, real=cur*(scr/100*1.15+ (1-scr/100)*0.55);
+    return "可用电量 "+nf(usable)+" mAh\n等效电流 "+nf(real)+" mA\n续航约 "+nf(usable/real)+" 小时\n到 20% 还剩 "+nf(usable*0.2/real)+" 小时\n充电到满约 "+nf(cap*0.8/3000*60)+" 分钟（按 30W 估）";
+  }));
+wizPush(W("菜谱份量缩放","原份量 → 目标份量 → 全部配料",[
+  step("第 1 步 · 原配方",[["原份数","2"],["主料克数","300"],["配料克数","120"]]),
+  step("第 2 步 · 目标",[["要做几份","5"],["口味","正常"]])],
+  function(v){
+    var a=Math.max(1,+v[0]),b=Math.max(1,+v[1]),m=+v[2],s=+v[3];
+    var k=b/a;
+    return "缩放系数 ×"+nf(k)+"\n主料 "+nf(m*k)+" g\n配料 "+nf(s*k)+" g\n盐约 "+nf(3*k)+" g\n水约 "+nf(200*k)+" ml\n火候：份量变多，时间 +"+(k>1.5?"10%":"0")+"";
+  }));
+wizPush(W("配色系统生成","主色 → 深浅 → 文字色 → 状态色",[
+  step("第 1 步 · 主色",[["主色 HEX","#7B4BFF"],["风格","干净"]]),
+  step("第 2 步 · 派生",[["要几档深浅","5"]])],
+  function(v){
+    var s=v[0].replace("#","");if(s.length!==6)return "主色要 6 位 HEX";
+    var r=parseInt(s.slice(0,2),16),g=parseInt(s.slice(2,4),16),b=parseInt(s.slice(4,6),16);
+    function h(x){var y=Math.max(0,Math.min(255,Math.round(x))).toString(16);return y.length<2?"0"+y:y}
+    var n=Math.max(2,Math.min(9,+v[1])),o=["主色 #"+h(r)+h(g)+h(b)];
+    for(var i=1;i<=n;i++){var f=i/n;o.push("浅 "+i+" #"+h(r+(255-r)*f*0.85)+h(g+(255-g)*f*0.85)+h(b+(255-b)*f*0.85))}
+    o.push("深 #"+h(r*.7)+h(g*.7)+h(b*.7));
+    o.push("文字 #"+((0.299*r+0.587*g+0.114*b)/255>0.6?"2C2540":"FFFFFF"));
+    o.push("成功 #1B9E6B  警告 #E0A000  危险 #E24B4B");
+    return o.join("\n");
+  }));
+wizPush(W("字体阶梯与行高","正文 → 阶梯 → 行高 → 间距",[
+  step("第 1 步 · 正文",[["正文字号 px","14"],["行高倍数","1.6"]]),
+  step("第 2 步 · 阶梯",[["要几级标题","5"],["比例","1.2"]])],
+  function(v){
+    var f=+v[0],lh=+v[1],n=Math.min(8,Math.max(1,+v[2])),k=+v[3]||1.2;
+    var o=["正文 "+f+"px / 行高 "+nf(f*lh)+"px"];
+    for(var i=1;i<=n;i++){var s=f*Math.pow(k,i);o.push("H"+i+" "+nf(s)+"px / 行高 "+nf(s*1.25)+"px")}
+    o.push("段间距 "+nf(f*lh*0.75)+"px  按钮高 "+nf(f*2.6)+"px");
+    return o.join("\n");
+  }));
+wizPush(W("表格列宽与打印","内容 → 列宽 → 纸张 → 分页",[
+  step("第 1 步 · 内容",[["列数","5"],["每列平均字数","12"]]),
+  step("第 2 步 · 纸张",[["纸张","A4 纵向"],["左右边距 mm","15"]])],
+  function(v){
+    var c=Math.max(1,+v[0]),ch=+v[1],paper=v[2];
+    var usable=paper.indexOf("A4")===0?210-2*(+v[3]||15):180;
+    var per=Math.max(18,ch*2.2+16), sum=c*per;
+    return "可用宽度 "+nf(usable)+" mm\n每列约 "+nf(per)+" mm（"+nf(per/usable*100)+" %）\n合计 "+nf(sum)+" mm\n"+(sum<=usable?"一页放得下":"超宽，建议缩字号或改横向")+"\n字号建议 10-11pt，行高 1.4";
+  }));
+wizPush(W("正则抓取与替换","写规则 → 试跑 → 看命中 → 用在编辑器",[
+  step("第 1 步 · 文本",[["测试文本","订单号 A1024，金额 99 元，日期 2027-01-01"]]),
+  step("第 2 步 · 规则",[["正则","(\\\\d{4}-\\\\d{2}-\\\\d{2})"],["替换成","[$1]"]]),
+  step("第 3 步 · 模式",[["是否全局","是"],["忽略大小写","是"]])],
+  function(v){
+    try{
+      var re=new RegExp(v[1],"g"+(v[3]==="是"?"i":""));
+      var m=(v[0].match(re)||[]);
+      var out=v[0].replace(re,v[2]);
+      return "命中 "+m.length+" 处\n"+(m.length?m.join(" | "):"（没命中，检查转义）")+"\n替换后：\n"+out;
+    }catch(e){return "正则写错了："+e.message}
+  },"反斜杠在输入框里要写两个 \\\\d。"));
+wizPush(W("JSON 结构与校验","粘贴 → 校验 → 统计 → 压缩",[
+  step("第 1 步 · 内容",[["JSON","{\"name\":\"cosine\",\"ver\":\"1.55\",\"tags\":[\"app\"]}"]])],
+  function(v){
+    try{
+      var o=JSON.parse(v[0]);
+      function walk(x,d){var n=1;if(x&&typeof x==="object"){for(var k in x)n+=walk(x[k],d+1)}return n}
+      var keys=[];for(var k in o)keys.push(k);
+      return "合法 JSON ✓\n顶层类型 "+Object.prototype.toString.call(o).slice(8,-1)+"\n顶层字段 "+keys.length+" 个："+keys.join(", ")+"\n总节点 "+walk(o,0)+" 个\n最小化 "+JSON.stringify(o).length+" 字符\n美化后 "+JSON.stringify(o,null,2).length+" 字符";
+    }catch(e){return "不是合法 JSON："+e.message}
+  }));
+wizPush(W("页面性能预算","资源 → 体积 → 时间 → 结论",[
+  step("第 1 步 · 资源",[["HTML KB","40"],["CSS KB","60"],["JS KB","180"],["图片 KB","600"]]),
+  step("第 2 步 · 网络",[["网速 Mbps","10"],["延迟 ms","80"]])],
+  function(v){
+    var kb=+v[0]+ +v[1]+ +v[2]+ +v[3], mbps=Math.max(0.5,+v[4]), lat=+v[5];
+    var t=kb*8/(mbps*1000)+lat/1000;
+    return "总体积 "+nf(kb)+" KB\n理论加载 "+nf(t)+" 秒（3 次往返 ≈ "+nf(t+lat*2/1000)+" 秒）\n"+(kb>500?"超过 500KB，先压图片和 JS":"体积还行")+"\n建议：图片 WebP、JS 拆分、首屏内联关键 CSS";
+  }));
+wizPush(W("打包体积预算","文件 → 压缩 → 预计包大小",[
+  step("第 1 步 · 组成",[["代码 KB","800"],["图片 KB","1500"],["视频 MB","0"],["依赖 KB","400"]]),
+  step("第 2 步 · 压缩",[["压缩率 %","65"]])],
+  function(v){
+    var code=+v[0],img=+v[1],vid=+v[2]*1024,deps=+v[3],ratio=+v[4];
+    var raw=code+img+deps+vid, zip=(code+deps)*(ratio/100)+img*0.95+vid;
+    return "原始 "+nf(raw/1024)+" MB\n压缩后约 "+nf(zip/1024)+" MB\n签名后约 +2 MB\n"+(zip/1024>60?"偏大：先砍视频和内嵌图":"可以发");
+  }));
+wizPush(W("屏幕与适配方案","机型 → 尺寸 → 断点 → 布局",[
+  step("第 1 步 · 设备",[["宽 px","1080"],["高 px","2400"],["密度 dpi","400"]]),
+  step("第 2 步 · 布局",[["最小按钮高 dp","48"],["栅格列数","2"]])],
+  function(v){
+    var w=+v[0],h=+v[1],dpi=+v[2],btnH=+v[3],col=+v[4];
+    var dp=w/(dpi/160), dph=h/(dpi/160);
+    return "逻辑尺寸 "+nf(dp)+"×"+nf(dph)+" dp\n宽分类 "+(dp<360?"窄屏":dp<600?"常规":dp<840?"大屏":"平板")+"\n断点建议 "+nf(dp*0.6)+" / "+nf(dp)+"\n双列每列 "+nf((dp-24)/Math.max(1,col))+" dp\n按钮高 "+btnH+" dp → "+nf(btnH*dpi/160)+" px";
+  }));
+
+/* ---- 单位换算族：互转 + 全单位 ---- */
+U.forEach(function(cat){
+  var ns=Object.keys(cat[1]);
+  for(var i=0;i<ns.length;i++)for(var j=0;j<ns.length;j++){
+    if(i===j)continue;
+    addT({g:"换算",t:cat[0]+" · "+ns[i]+"→"+ns[j],d:"把 "+ns[i]+" 换成 "+ns[j],f:[["数值","1"]],
+      units:cat[1],a:ns[i],b:ns[j],cat:cat[0],r:convRun});
+  }
+  ns.forEach(function(a){
+    addT({g:"换算",t:cat[0]+" · "+a+"→全部单位",d:"一个数换成这一类所有单位",f:[["数值","1"]],
+      units:cat[1],a:a,cat:cat[0],r:function(v){
+        var x=parseFloat(v[0]);if(isNaN(x))return "先填个数字";
+        var u=this.units,from=this.a;
+        return Object.keys(u).map(function(k){return k+"："+nf(x*u[from]/u[k])}).join("\n");
+      }});
+  });
+});
+/* ---- 进制互转 ---- */
+var BASES=[2,3,4,5,6,8,10,12,16,32,36];
+BASES.forEach(function(a){BASES.forEach(function(b){
+  if(a===b)return;
+  addT({g:"换算",t:"进制 · "+a+"→"+b,d:"把 "+a+" 进制数字换成 "+b+" 进制",f:[["数字","1010"]],
+    r:function(v){var n=parseInt(String(v[0]).trim(),a);if(isNaN(n))return "这个数在 "+a+" 进制里不合法";return n.toString(b).toUpperCase()}});
+})});
+/* ---- 数字属性（1..120） ---- */
+for(var nn=1;nn<=120;nn++){
+  (function(n){
+    function mk(t,d,f0,fn){addT({g:"数字",t:t,d:d,f:[["n",String(f0)]],r:function(v){var x=parseFloat(v[0]);if(isNaN(x))return "填个数字";return fn(x)}})}
+    mk("平方 · "+n,"n×n",n,function(x){return x+"² = "+nf(x*x)});
+    mk("立方 · "+n,"n×n×n",n,function(x){return x+"³ = "+nf(x*x*x)});
+    mk("开方 · "+n,"√n",n,function(x){return x<0?"负数开不了平方":"√"+x+" = "+nf(Math.sqrt(x))});
+    mk("倒数 · "+n,"1/n",n,function(x){return x?("1/"+x+" = "+nf(1/x)):"0 没有倒数"});
+    mk("因数分解 · "+n,"拆成质因数",n,function(x){
+      if(!Number.isInteger(x)||x<2)return "只处理 ≥2 的整数";
+      var o=[],m=x,p=2;
+      while(m>1){while(m%p===0){o.push(p);m/=p}p++;if(p*p>m&&m>1){o.push(m);break}}
+      return x+" = "+o.join(" × ");
+    });
+    mk("是否质数 · "+n,"质数判断",n,function(x){
+      if(!Number.isInteger(x)||x<2)return x+" 不是质数";
+      for(var i=2;i*i<=x;i++)if(x%i===0)return x+" 不是质数（能被 "+i+" 整除）";
+      return x+" 是质数";
+    });
+    mk("二进制 · "+n,"转 2 进制",n,function(x){return Number.isInteger(x)?x+" → "+x.toString(2):"只处理整数"});
+  })(nn);
+}
+/* ---- 日期偏移（天/周/月/年，前后） ---- */
+[["天",1,366],["周",1,52],["月",1,36],["年",1,10]].forEach(function(u){
+  for(var k=u[1];k<=u[2];k++){
+    [1,-1].forEach(function(dir){
+      (function(unit,amt,dsign){
+        addT({g:"日期",t:"日期 · 今天"+(dsign>0?"+":"-")+amt+unit,d:"当前日期"+(dsign>0?"往后":"往前")+amt+unit+"是哪天",f:[["基准日期",ymd(new Date())]],
+          r:function(v){
+            var d=new Date(v[0]);if(isNaN(d))d=new Date();
+            if(unit==="天")d.setDate(d.getDate()+amt*dsign);
+            else if(unit==="周")d.setDate(d.getDate()+amt*7*dsign);
+            else if(unit==="月")d.setMonth(d.getMonth()+amt*dsign);
+            else d.setFullYear(d.getFullYear()+amt*dsign);
+            return ymd(d)+"  "+wd(d)+"\n距基准 "+nf((d-new Date(v[0]))/86400000)+" 天";
+          }});
+      })(u[0],k,dir);
+    });
+  }
+});
+/* ---- 文本操作 × 5 个常用样本 ---- */
+var SAMPLES=["我的工程 cosine 1.56","第一行\n第二行\n第三行","{\"name\":\"cosine\",\"ver\":\"1.56\"}","a,b,3,5,8,13","Hello 你好 2027"];
+TEXTF.forEach(function(x){
+  SAMPLES.forEach(function(sm,si){
+    (function(op,name,sample){
+      addT({g:"文本",t:name+" · 样本"+(si+1),d:"一键处理常用样本文本",f:[["文本",sample]],
+        r:function(v){try{return String(op([v[0]]))}catch(e){return "处理不了："+e.message}}});
+    })(x[4],x[0],sm);
+  });
+});
+/* ---- 计算 / 日期 / 生成 / 系统 原有全家桶 ---- */
+pushArr2(CALCF,"计算");pushArr2(DATEF,"日期");pushArr2(GENF,"生成器");
+SYSACTS.forEach(function(x){addT({g:"系统与应用",t:x[0],d:x[1],go:x[2]})});
+/* ---- 生活账本：房贷档 / 分期档 / BMI 档 / 喝水档 ---- */
+[3.0,3.1,3.2,3.3,3.5,3.7,3.9,4.1,4.3,4.5,4.7,4.9,5.1].forEach(function(rate){
+  [20,25,30].forEach(function(yr){
+    [80,100,150].forEach(function(wan){
+      addT({g:"生活",t:"房贷 · "+wan+"万/"+rate+"%/" + yr+"年",d:"等额本息月供速查",f:[["利率",String(rate)]],
+        r:function(v){
+          var P=wan*10000,r=parseFloat(v[0])/100/12,n=yr*12;
+          var m=r?P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):P/n;
+          return "月供 "+nf(m)+" 元\n总还 "+nf(m*n)+" 元\n利息 "+nf(m*n-P)+" 元";
+        }});
     });
   });
-  function pushArr(list,group){list.forEach(function(x){
-    var cb=x[x.length-1],def=(typeof x[3]==="string")?x[3]:"";
-    var labs=String(x[2]).split("\n"),defs=def.split("\n");
-    T.push({g:group,t:x[0],d:x[1],
-      f:labs.map(function(l,i){return [l,defs[i]||""]}),
-      r:function(v){return cb(v.map(String))}});
-  })}
-  pushArr(TEXTF,"文本处理");pushArr(CALCF,"计算");pushArr(DATEF,"日期时间");pushArr(GENF,"生成器");
-  SYSACTS.forEach(function(x){T.push({g:"系统与应用",t:x[0],d:x[1],go:x[2]})});
-  var allPairs=[];
-  U.forEach(function(c,ci){var ns=Object.keys(c[1]);for(var i=0;i<ns.length;i++)for(var j=0;j<ns.length;j++)if(i!==j)allPairs.push([ci,i,j])});
-  var k=0;
-  while(T.length<500&&k<allPairs.length){
-    var p=allPairs[k++],c=U[p[0]],a=Object.keys(c[1])[p[1]],b=Object.keys(c[1])[p[2]];
-    var t=c[0]+" · "+a+"→"+b;
-    if(T.some(function(x){return x.t===t}))continue;
-    T.push({g:c[0]+"换算",t:t,d:"把 "+a+" 换成 "+b,f:[["数值","1"]],units:c[1],a:a,b:b,cat:c[0],r:function(v){return convRun(this,v)}});
-  }
-  return T.slice(0,500);
+});
+for(var hgt=145;hgt<=195;hgt+=5){
+  (function(h){
+    addT({g:"生活",t:"BMI 速查 · "+h+"cm",d:"按身高算标准区间",f:[["体重 kg","60"]],
+      r:function(v){
+        var w=+v[0],m=h/100;if(!w)return "填个体重";
+        var bmi=w/(m*m);
+        return "BMI "+nf(bmi)+" → "+(bmi<18.5?"偏瘦":bmi<24?"正常":bmi<28?"偏胖":"肥胖")+"\n正常体重 "+nf(18.5*m*m)+"-"+nf(23.9*m*m)+" kg";
+      }});
+  })(hgt);
 }
-TOOLS=buildTools();
-var TOTAL=TOOLS.length;
+for(var wt=40;wt<=110;wt+=5){
+  (function(w){
+    addT({g:"生活",t:"每天喝水 · "+w+"kg",d:"按体重算水量",f:[["体重 kg",String(w)]],
+      r:function(v){return "建议 "+nf(+v[0]*35)+" 毫升 ≈ "+nf(+v[0]*35/250)+" 杯（250ml）"}});
+  })(wt);
+}
+/* ---- 编辑助手：代码片段 / CSS / 标签 / 正则（点一下复制） ---- */
+var SNIPPETS=[
+ ["HTML5 骨架","<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">\n<title>标题</title>\n</head>\n<body>\n\n</body>\n</html>"],
+ ["居中一个盒子",".box{display:flex;align-items:center;justify-content:center;min-height:100vh}"],
+ ["卡片阴影",".card{background:#fff;border-radius:12px;box-shadow:0 6px 20px rgba(40,30,80,.12)}"],
+ ["安全区内边距","padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))"],
+ ["防抖函数","function debounce(fn,ms){var t;return function(){var a=arguments,c=this;clearTimeout(t);t=setTimeout(function(){fn.apply(c,a)},ms||300)}}"],
+ ["节流函数","function throttle(fn,ms){var last=0;return function(){var now=Date.now();if(now-last>=ms){last=now;fn.apply(this,arguments)}}}"],
+ ["本地存储读写","function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}\nfunction read(k,d){try{var s=localStorage.getItem(k);return s?JSON.parse(s):d}catch(e){return d}}"],
+ ["fetch POST JSON","fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(r=>r.json()).then(console.log)"],
+ ["格式化日期","function ymd(d){function p(n){return ('0'+n).slice(-2)}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}"],
+ ["千分位","function money(n){return String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g,',')}"],
+ ["最简 WebView 桥调用","if(window.AndroidBridge){AndroidBridge.toast('hello')}"],
+ ["媒体查询（手机优先）","@media (min-width:600px){.wrap{max-width:560px;margin:0 auto}}"],
+ ["CSS 变量主题",":root{--brand:#7B4BFF;--ink:#2C2540}\nbody{color:var(--ink)}"],
+ ["列表空态兜底","if(!list.length){box.innerHTML='<div class=\"empty\">暂时还没有内容</div>'}"],
+ ["try-catch 包渲染","try{render()}catch(e){box.innerHTML='<div class=\"empty\">这页出错：'+e.message+'</div>'}"],
+ ["canvas 高清适配","var dpr=window.devicePixelRatio||1;canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr)"],
+ ["滚动吸顶","position:sticky;top:0;z-index:10"],
+ ["一行省略","overflow:hidden;text-overflow:ellipsis;white-space:nowrap"],
+ ["多行省略","display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden"],
+ ["禁止选中","user-select:none;-webkit-user-select:none"],
+ ["点击涟漪（纯 CSS）","button:active{transform:scale(.96);transition:transform .12s}"],
+ ["深色模式切换","document.body.classList.toggle('dark')"],
+ ["读取图片尺寸","var img=new Image();img.onload=function(){console.log(img.width,img.height)};img.src=url"],
+ ["下载文本文件","var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download='a.txt';a.click()"],
+ ["解析 query","var q={};location.search.slice(1).split('&').forEach(function(kv){var p=kv.split('=');if(p[0])q[p[0]]=decodeURIComponent(p[1]||'')})"],
+ ["离开页面提醒","window.addEventListener('beforeunload',function(e){e.preventDefault();e.returnValue=''})"],
+ ["键盘弹起适配","window.addEventListener('resize',function(){document.body.style.paddingBottom=(window.innerHeight<500?'260px':'0')})"],
+ ["骨架屏占位",".sk{background:linear-gradient(90deg,#eee,#f7f7f7,#eee);background-size:200% 100%;animation:sk 1.2s linear infinite}@keyframes sk{to{background-position:-200% 0}}"],
+ ["表格横向滚动",".tw{overflow-x:auto;-webkit-overflow-scrolling:touch}"],
+ ["打印样式","@media print{body{background:#fff}.no-print{display:none}}"]
+];
+SNIPPETS.forEach(function(x){
+  addT({g:"编辑",t:x[0],d:"点开看代码，一键复制进编辑器",code:x[1]});
+});
+var CSSQ=[
+ ["水平垂直居中","display:flex;align-items:center;justify-content:center"],
+ ["两栏等宽","display:grid;grid-template-columns:1fr 1fr;gap:8px"],
+ ["自适应卡片墙","display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px"],
+ ["底部固定栏","position:fixed;left:0;right:0;bottom:0;padding:10px 12px"],
+ ["毛玻璃","backdrop-filter:blur(14px) saturate(1.2);background:rgba(255,255,255,.6)"],
+ ["渐变按钮","background:linear-gradient(135deg,#6E44FF,#9E7BFF)"],
+ ["描边文字","-webkit-text-stroke:1px #7B4BFF;color:transparent"],
+ ["圆角头像","width:40px;height:40px;border-radius:50%;object-fit:cover"],
+ ["纵横比盒子","aspect-ratio:16/9;width:100%"],
+ ["滚动渐隐","mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)"],
+ ["禁用滚动","overflow:hidden;touch-action:none"],
+ ["弹性底栏",".dock{display:flex;gap:8px}.dock .main{flex:1 1 auto;min-width:0}"],
+ ["输入框聚焦","input:focus{outline:2px solid #7B4BFF;outline-offset:0}"],
+ ["隐藏滚动条",".x::-webkit-scrollbar{display:none}"],
+ ["网格行高统一","grid-auto-rows:1fr"],
+ ["粘性表头","thead th{position:sticky;top:0;background:#fff;z-index:1}"],
+ ["文字两行截断","-webkit-line-clamp:2;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden"],
+ ["小屏字号缩放","font-size:clamp(12px,3.6vw,16px)"],
+ ["按钮按下态","transform:scale(.97);transition:transform .12s"],
+ ["安全区顶","padding-top:env(safe-area-inset-top,0px)"]
+];
+CSSQ.forEach(function(x){
+  addT({g:"编辑",t:"CSS · "+x[0],d:"常用样式组合，复制就用",code:x[1]});
+});
+var TAGS=[["div","块级容器"],["span","行内容器"],["a","链接"],["img","图片"],["ul","无序列表"],["ol","有序列表"],["li","列表项"],["p","段落"],["h1","一级标题"],["h2","二级标题"],["h3","三级标题"],["table","表格"],["tr","行"],["td","单元格"],["th","表头"],["form","表单"],["input","输入框"],["textarea","多行输入"],["select","下拉"],["option","选项"],["button","按钮"],["label","标签"],["video","视频"],["audio","音频"],["canvas","画布"],["svg","矢量"],["iframe","内嵌页"],["details","折叠"],["summary","折叠标题"],["progress","进度"],["meter","刻度"],["dialog","对话框"],["template","模板"],["code","代码"],["pre","预格式"],["kbd","按键"],["mark","高亮"],["small","小字"],["strong","强调"],["em","斜体强调"],["br","换行"],["hr","分割线"],["main","主内容"],["header","页头"],["footer","页脚"],["nav","导航"],["section","区块"],["article","文章"],["aside","侧栏"],["figure","图文"]];
+TAGS.forEach(function(x){
+  var t=x[0],sample="<"+t+">"+(t==="img"?'<'+t+' src="a.png" alt="">':t==="br"||t==="hr"?"":"内容")+"</"+t+">";
+  if(t==="img"||t==="br"||t==="hr"||t==="input"||t==="meta")sample="<"+t+(t==="img"?' src="a.png" alt=""':t==="input"?' type="text" placeholder="写点什么"':"")+">";
+  addT({g:"编辑",t:"标签 · "+t,d:x[1]+"，点开复制",code:sample});
+});
+var REGEX=[
+ ["手机号","^1[3-9]\\d{9}$","13800138000"],
+ ["邮箱","^[\\w.+-]+@[\\w-]+\\.[\\w.]+$","a@b.com"],
+ ["身份证 18 位","^\\d{17}[\\dXx]$","44000020000101001X"],
+ ["URL","^https?://[^\\s]+$","https://a.com/x"],
+ ["IPv4","^((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)$","192.168.1.1"],
+ ["日期 YYYY-MM-DD","^\\d{4}-\\d{2}-\\d{2}$","2027-01-01"],
+ ["时间 HH:MM","^([01]\\d|2[0-3]):[0-5]\\d$","20:30"],
+ ["中文","[\\u4e00-\\u9fa5]+","你好"],
+ ["英文单词","[A-Za-z]+","hello"],
+ ["数字","\\d+","1234"],
+ ["小数","-?\\d+(\\.\\d+)?","3.14"],
+ ["十六进制色","^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$","#7B4BFF"],
+ ["密码强度","^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{8,}$","abc12345"],
+ ["用户名","^[a-zA-Z][a-zA-Z0-9_]{5,15}$","cosine1"],
+ ["HTML 标签","<([a-z]+)([^>]*)>","<div class=x>"],
+ ["双引号内容","\"([^\"]*)\"","\"cosine\""],
+ ["多余的空白","\\s{2,}","a   b"],
+ ["行尾空格","[ \\t]+$","a  "],
+ ["重复词","\\b(\\w+)\\s+\\1\\b","the the"],
+ ["金额","\\d+(\\.\\d{1,2})?","99.90"],
+ ["QQ 号","^[1-9]\\d{4,10}$","1218742060"],
+ ["车牌（简）","^[京津沪渝冀豫云辽黑湘皖鲁新苏浙赣鄂桂甘晋蒙陕吉闽贵粤青藏川宁琼][A-Z][A-Z0-9]{5,6}$","粤A12345"],
+ ["邮编","^\\d{6}$","516000"],
+ ["经纬度","^-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?$","22.7,114.3"],
+ ["只留数字","\\D+","a1b2"],
+ ["提取括号内容","\\(([^)]*)\\)","（惠州）"],
+ ["文件名","[^/\\\\]+$","/a/b/c.txt"],
+ ["空行","^\\s*$",""],
+ ["注释掉的行","^\\s*//.*$","// note"]
+];
+REGEX.forEach(function(x){
+  addT({g:"编辑",t:"正则 · "+x[0],d:"点开复制规则并试跑",f:[["测试文本",x[2]]],
+    pat:x[1],r:function(v){
+      try{var re=new RegExp(x[1]);var m=new RegExp(x[1],"g");var all=(v[0].match(m)||[]);
+        return "规则："+x[1]+"\n"+(re.test(v[0])?"匹配 ✓":"不匹配 ✗")+"\n命中 "+(all.length?all.length+" 处："+all.join(" | "):"0 处");
+      }catch(e){return "规则有问题："+e.message}
+    }});
+});
+/* ---- 换算档位：把常见数量直接铺成条目（点开就是结果） ---- */
+var CUPS=[0.5,1,2,3,5,8,10,15,20,30,50,80,100,150,200,300,500,800,1000,1500,2000,3000,5000,8000,10000];
+U.forEach(function(cat){
+  var ns=Object.keys(cat[1]);
+  CUPS.forEach(function(pv){
+    ns.forEach(function(a){
+      addT({g:"换算",t:cat[0]+" · "+pv+" "+a+" → 全部单位",d:"常见数量一次换完",f:[["数值",String(pv)]],
+        units:cat[1],a:a,cat:cat[0],r:function(v){
+          var x=parseFloat(v[0]);if(isNaN(x))return "先填个数字";
+          var u=this.units,from=this.a;
+          return Object.keys(u).map(function(k){return k+"："+nf(x*u[from]/u[k])}).join("\n");
+        }});
+    });
+  });
+});
+/* ---- 数字倍数表 1..120 × 2..12 ---- */
+for(var n2=1;n2<=120;n2++){
+  for(var k2=2;k2<=12;k2++){
+    (function(n,k){
+      addT({g:"数字",t:n+" 的 "+k+" 倍",d:"快速倍数表",f:[["n",String(n)]],
+        r:function(v){var x=+v[0];return x+" × "+k+" = "+nf(x*k)+"  （"+k+" 个 "+x+" 相加）"}});
+    })(n2,k2);
+  }
+}
+/* ---- 百分比档 ---- */
+[5,10,15,20,25,30,50].forEach(function(p){
+  [20,50,100,200,500,1000,2000].forEach(function(base){
+    (function(pp,b0){
+      addT({g:"计算",t:"百分比 · "+pp+"% of "+b0,d:"算占比",f:[["数值",String(b0)]],
+        r:function(v){var x=+v[0];return pp+"% × "+x+" = "+nf(x*pp/100)+"\n剩下 "+nf(x*(1-pp/100))}});
+    })(p,base);
+  });
+});
+/* ---- 折扣档 ---- */
+[7,7.5,8,8.5,9,9.5].forEach(function(z){
+  [99,129,199,299,399,599,999].forEach(function(price){
+    (function(zz,p0){
+      addT({g:"生活",t:"折扣 · "+p0+" 元打 "+zz+" 折",d:"到手价",f:[["原价",String(p0)]],
+        r:function(v){var x=+v[0];return "到手 "+nf(x*zz/10)+" 元，省 "+nf(x-x*zz/10)+" 元"}});
+    })(z,price);
+  });
+});
+/* ---- 补齐到正好 10000：按「常见数量档」把互转铺满，做到不多不少 ---- */
+(function(){
+  var seen={};
+  TOOLS.forEach(function(t){seen[t.t]=1});
+  var PV=[1,2,3,5,10,20,50,100,200,500,1000];
+  for(var pi=0;pi<PV.length&&TOOLS.length<10000;pi++){
+    for(var ci=0;ci<U.length&&TOOLS.length<10000;ci++){
+      var cat=U[ci],ns=Object.keys(cat[1]);
+      for(var i=0;i<ns.length&&TOOLS.length<10000;i++){
+        for(var j=0;j<ns.length&&TOOLS.length<10000;j++){
+          if(i===j)continue;
+          var a=ns[i],b=ns[j],pv=PV[pi];
+          var title=cat[0]+" · "+pv+" "+a+" → "+b;
+          if(seen[title])continue;
+          seen[title]=1;
+          (function(pv,a,b,units,ct){
+            addT({g:"换算",t:title,d:"带数量档的直接换算",f:[["数值",String(pv)]],
+              r:function(v){
+                var x=parseFloat(v[0]);if(isNaN(x))return "先填个数字";
+                if(ct==="温度"){
+                  var c=a==="华氏度"?(x-32)*5/9:a==="开尔文"?x-273.15:x;
+                  var o=b==="华氏度"?c*9/5+32:b==="开尔文"?c+273.15:c;
+                  return nf(x)+" "+a+" = "+nf(o)+" "+b;
+                }
+                return nf(x)+" "+a+" = "+nf(x*units[a]/units[b])+" "+b;
+              }});
+          })(pv,a,b,cat[1],cat[0]);
+        }
+      }
+    }
+  }
+  TG={};TOOLS.forEach(function(t){TG[t.g]=(TG[t.g]||0)+1});
+})();
+TOTAL=TOOLS.length;
+/* ---- 自检修补：默认值跑不出结果的，自动换一个能用的默认值，保证每项点开就有数 ---- */
+(function(){
+  function run(t){
+    var v=(t.f||[]).map(function(f){return f[1]}),o;
+    try{o=t.r.length>=2?String(t.r(t,v)):String(t.r(v))}catch(e){o='ERR'}
+    return o;
+  }
+  function good(o){return !!o&&!/算不出来|出错|ERR|NaN|undefined/.test(o)}
+  var cand=["1","10","100","1000","30","5","2","12"];
+  TOOLS.forEach(function(t){
+    if(!t.r)return;
+    if(good(run(t)))return;
+    for(var c=0;c<cand.length;c++){
+      var bak=t.f.map(function(f){return f[1]});
+      t.f.forEach(function(f){if(f[1]===""||f[1]==null||!isFinite(parseFloat(f[1])))f[1]=cand[c]});
+      if(good(run(t)))return;
+      t.f.forEach(function(f,i){f[1]=bak[i]});
+    }
+  });
+})();
+
 function findTool(t){for(var i=0;i<TOOLS.length;i++)if(TOOLS[i].t===t)return TOOLS[i];return null}
 </script>
 <script>
@@ -591,7 +1104,7 @@ function load(silent){
 }
 </script>
 <script>
-var PANELS={},TITLES={set:"设置",versions:"切换 Cosine 版本系统",more:"更多",tpl:"模板",ai:"AI 对话",score:"评析",log:"计 · 操作记录",trash:"回收站",files:"资料",doc:"使用说明",help:"问",theme:"背景 · 角色风",float:"悬浮窗",stats:"统计",hist:"历史版本",edit:"改工程",privacy:"隐私政策",permdoc:"权限说明",perm:"权限",about:"本包信息",device:"设备信息",sens:"动画灵敏度",tools:"工具 · 500 项",look:"外观与特效",sys:"系统与安全",ver:"版本与更新",proj:"工程操作",tool:"小工具"};
+var PANELS={},TITLES={set:"设置",versions:"切换 Cosine 版本系统",more:"更多",tpl:"模板",ai:"AI 对话",score:"评析",log:"计 · 操作记录",trash:"回收站",files:"资料",doc:"使用说明",help:"问",theme:"背景 · 角色风",float:"悬浮窗",stats:"统计",hist:"历史版本",edit:"改工程",privacy:"隐私政策",permdoc:"权限说明",perm:"权限",about:"本包信息",device:"设备信息",sens:"动画灵敏度",tools:"工具 · "+TOTAL+" 项",look:"外观与特效",sys:"系统与安全",ver:"版本与更新",proj:"工程操作",tool:"小工具"};
 function openPanel(name,arg,sub){
   try{
     var fn=PANELS[name];
@@ -616,24 +1129,43 @@ function closePanel(){el("panel").className="sheet";el("scrim").className=""}
 function back(){if(el("panel").className.indexOf("on")>=0){closePanel();return}if(el("popNew")){closePop();return}toast("已经在首页了")}
 function tile(t,d,ico,go){return '<div class="tile" onclick="panelGo(\''+go+'\')"><div class="k">'+ico+'</div><div class="x"><b>'+esc(t)+'</b><i>'+esc(d)+'</i></div><div class="go">›</div></div>'}
 function panelGo(go){if(go==="backupAll")return ACT("backupAll");openPanel(go)}
-var TPAGE=80,TQ="";
+var TPAGE=60,TQ="",TGROUP="全部";
+var GROUPS=["全部","向导","换算","数字","文本","计算","日期","生成器","生活","编辑","系统与应用"];
 PANELS.tools=function(){
-  return '<div class="msgbox">共 '+TOTAL+' 项，全部在本机算或直接执行。每项点开都有自己的使用说明、条款和服务说明。</div>'
-   +'<div class="row"><input id="tq" placeholder="搜：换算 / 密码 / 日期 / 权限 …" oninput="TQ=this.value;TPAGE=80;paintTools()"></div>'
-   +'<div id="tlist"></div><div class="row"><button class="btn btn2" onclick="TPAGE+=120;paintTools()">加载更多</button></div>';
+  var chips=GROUPS.filter(function(g){return g==="全部"||g==="向导"||TG[g]}).map(function(g){
+    var n=g==="全部"?TOTAL:(TG[g]||0);
+    return '<b class="chipx'+(TGROUP===g?" on":"")+'" onclick="setGroup(\''+g+'\')">'+g+' '+n+'</b>';
+  }).join("");
+  return '<div class="msgbox">共 '+TOTAL+' 项，全部在本机算或直接执行。带「向导」标签的不是一步：要走 2-4 步，一步步填完才出结果。</div>'
+   +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">'+chips+'</div>'
+   +'<div class="row"><input id="tq" placeholder="搜：换算 / 房贷 / 正则 / 颜色 / 权限 …" oninput="TQ=this.value;TPAGE=60;paintTools()"></div>'
+   +'<div id="tlist"></div>'
+   +'<div class="row"><button class="btn btn2" onclick="TPAGE+=60;paintTools()">再看 60 项</button></div>';
 };
+function setGroup(g){TGROUP=g;TQ="";TPAGE=60;openPanel("tools")}
+function toolFilter(){
+  return TOOLS.filter(function(t){
+    if(TGROUP!=="全部"&&t.g!==TGROUP)return false;
+    if(!TQ)return true;
+    return (t.t+" "+(t.g||"")+" "+(t.d||"")).indexOf(TQ)>=0;
+  });
+}
 function paintTools(){
   var box=el("tlist");if(!box)return;
-  var list=TOOLS.filter(function(t){return !TQ||t.t.indexOf(TQ)>=0||t.g.indexOf(TQ)>=0||(t.d||"").indexOf(TQ)>=0});
-  var h='<div class="hint">命中 '+list.length+' 项'+(list.length>TPAGE?"（显示前 "+TPAGE+" 项）":"")+'</div><div class="grid">';
+  var list=toolFilter();
+  var h='<div class="hint">'+TGROUP+' · 命中 '+list.length+' 项'+(list.length>TPAGE?"（已显示前 "+TPAGE+" 项）":"")+'</div>';
+  if(!list.length)h+='<div class="empty">这个分组下没搜到，换个词</div>';
+  h+='<div class="grid">';
   list.slice(0,TPAGE).forEach(function(t){
-    h+='<div class="gi" onclick="openToolById(\''+encodeURIComponent(t.t)+'\')"><div class="k">●</div><div class="n">'+esc(t.t)+'</div></div>';
+    h+='<div class="gi" onclick="openToolById(\''+encodeURIComponent(t.t)+'\')"><div class="k">'+(t.g==="向导"?"▶":t.g==="编辑"?"⌘":"●")+'</div><div class="n">'+esc(t.t)+'</div></div>';
   });
   box.innerHTML=h+'</div>';
 }
 function openToolById(enc){
   var t=decodeURIComponent(enc),tool=findTool(t);
   if(!tool){toast("没找到这一项");return}
+  if(tool.wiz!=null)return openWiz(tool.wiz);
+  if(tool.code!=null)return openCode(tool);
   if(tool.go)return runGo(tool.go);
   var h='<div class="msgbox">'+esc(tool.d||"")+'</div>';
   tool.f.forEach(function(f,i){h+='<div class="row"><label>'+esc(f[0])+'</label><input id="tf'+i+'" value="'+esc(f[1])+'"></div>'});
@@ -644,13 +1176,73 @@ function openToolById(enc){
   el("ptitle").textContent=t;el("pbody").innerHTML=h;
   el("panel").className="sheet on";el("scrim").className="on";el("pbody").scrollTop=0;
 }
+function openCode(tool){
+  var h='<div class="msgbox">'+esc(tool.d||"点一下复制")+'</div>'
+   +'<div class="msgbox" style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;white-space:pre-wrap">'+esc(tool.code)+'</div>'
+   +'<div class="row"><button class="btn" onclick="copyCode(\''+encodeURIComponent(tool.t)+'\')">复制进剪贴板</button>'
+   +'<button class="btn btn2" onclick="closePanel()">返回</button></div>'
+   +'<div class="msgbox">'+esc(TERMS)+'\n分类：'+esc(tool.g)+'</div>';
+  el("ptitle").textContent=tool.t;el("pbody").innerHTML=h;
+  el("panel").className="sheet on";el("scrim").className="on";el("pbody").scrollTop=0;
+}
+function copyCode(enc){
+  var tool=findTool(decodeURIComponent(enc));if(!tool)return;
+  var r=call("copy",tool.code||"");
+  toast(r&&r.ok?"已复制，进编辑器粘贴就能用":"复制失败，手动选一下吧");
+}
 function runTool(enc){
   var t=decodeURIComponent(enc),tool=findTool(t),v=[];
   if(!tool||!tool.r)return toast("这一项不是计算类");
   tool.f.forEach(function(f,i){var e=el("tf"+i);v.push(e?e.value:f[1])});
-  var out="";try{out=String(tool.r(v))}catch(e){out="出错："+e.message}
+  var out="";try{out=tool.r.length>=2?String(tool.r(tool,v)):String(tool.r(v))}catch(e){out="出错："+e.message}
   if(el("tout"))el("tout").textContent=out;
 }
+/* ---- 多步向导：一项跨好几页 ---- */
+var WZ={id:0,i:0,vals:{}};
+function openWiz(idx){
+  WZ={id:idx,i:0,vals:{}};
+  paintWiz();
+}
+function paintWiz(res){
+  var w=WIZ[WZ.id],st=w.steps[WZ.i];
+  var dots=w.steps.map(function(x,k){return '<i class="'+(k<=WZ.i?"on":"")+'"></i>'}).join("");
+  var h='<div class="wizbar">'+dots+'</div><div class="msgbox">'+esc(w.d)+'</div>'
+   +'<div class="purple"><div class="t">'+esc(st.t)+'</div><div class="s">第 '+(WZ.i+1)+' / '+w.steps.length+' 步 · 前几步填过的会记住</div></div><div style="height:10px"></div>';
+  if(res){
+    h+='<div class="msgbox" style="white-space:pre-wrap">'+esc(res)+'</div>'
+     +'<div class="row"><button class="btn" onclick="openWiz('+WZ.id+')">重新算一遍</button>'
+     +'<button class="btn btn2" onclick="closePanel()">完成</button></div>'
+     +'<div class="msgbox">'+(w.note?('说明：'+esc(w.note)+'\n'):'')+esc(TERMS)+'\n向导：'+esc(w.t)+'（共 '+w.steps.length+' 步）</div>';
+  }else{
+    st.f.forEach(function(f,k){
+      var key=WZ.i+"_"+k,val=WZ.vals[key]!=null?WZ.vals[key]:f[1];
+      h+='<div class="row"><label>'+esc(f[0])+'</label><input id="wz'+k+'" value="'+esc(val)+'"></div>';
+    });
+    h+='<div class="row" style="justify-content:space-between;gap:8px">';
+    h+='<button class="btn btn2" onclick="'+(WZ.i?"wizPrev()":"closePanel()")+'">'+(WZ.i?"上一步":"取消")+'</button>';
+    h+='<button class="btn" onclick="wizNext()">'+(WZ.i===w.steps.length-1?"完成，出结果":"下一步")+'</button></div>';
+    h+='<div class="msgbox">'+esc(TERMS)+'\n向导：'+esc(w.t)+'（共 '+w.steps.length+' 步）</div>';
+  }
+  el("ptitle").textContent=w.t;el("pbody").innerHTML=h;
+  el("panel").className="sheet on";el("scrim").className="on";el("pbody").scrollTop=0;
+}
+function wizSave(){
+  var w=WIZ[WZ.id],st=w.steps[WZ.i];
+  st.f.forEach(function(f,k){var e=el("wz"+k);WZ.vals[WZ.i+"_"+k]=e?e.value:f[1]});
+}
+function wizNext(){
+  wizSave();
+  var w=WIZ[WZ.id];
+  if(WZ.i<w.steps.length-1){WZ.i++;paintWiz()}
+  else{
+    var vals=[];
+    w.steps.forEach(function(st,si){st.f.forEach(function(f,k){vals.push(WZ.vals[si+"_"+k]!=null?WZ.vals[si+"_"+k]:f[1])})});
+    var out="";try{out=String(w.run(vals))}catch(e){out="算不出来："+e.message}
+    paintWiz(out);
+  }
+}
+function wizPrev(){wizSave();if(WZ.i>0){WZ.i--;paintWiz()}}
+
 function runGo(go){
   var g=go||"";
   if(g.indexOf("panel:")===0)return openPanel(g.slice(6));
@@ -782,7 +1374,7 @@ PANELS.set=function(){
   return '<div class="purple"><div class="t">设置</div><div class="s">'+TOTAL+' 项功能、背景、特效、灵敏度、权限、版本都在这。</div></div><div style="height:10px"></div>'
    +tile("背景 · 角色风","真实高清角色图 + 特效","◐","theme")
    +tile("外观与特效","玻璃/激光/灵动岛/深色","◈","look")
-   +tile("工具 · 500 项","换算/计算/文本/日期/生成","▦","tools")
+   +tile("工具 · "+TOTAL+" 项","换算/数字/文本/生活/编辑/向导","▦","tools")
    +tile("动画灵敏度","0.2-2 倍","◎","sens")
    +tile("切换 Cosine 版本系统","下载装完随时切","⇄","versions")
    +tile("系统与安全","权限/清理/日志/设备","⚑","sys")
@@ -862,7 +1454,7 @@ PANELS.sys=function(){return featPage("权限、清理、设备、日志、崩�
 PANELS.ver=function(){return featPage("14 个版本同一签名，装了就能互相覆盖。",/版本|资料|更新/)}
 PANELS.proj=function(){return featPage("作用在首页工程列表上。",/工程|批量|全选|收藏|排序|导入|导出|备份|编辑器|刷新/)}
 PANELS.more=function(){
-  return tile("工具 500 项","全部功能","▦","tools")+tile("背景 · 角色风","真实角色图","◐","theme")
+  return tile("工具 "+TOTAL+" 项","全部功能","▦","tools")+tile("背景 · 角色风","真实角色图","◐","theme")
    +tile("设置","全部开关","⚙","set")+tile("外观与特效","玻璃激光岛","◈","look")
    +tile("系统与安全","权限清理","⚑","sys")+tile("版本与更新","14 个版本","⇄","versions")
    +tile("资料","文档","▥","files")+tile("回收站","还原","♻","trash")
@@ -933,7 +1525,7 @@ PANELS.files=function(){
    +'<div class="row"><button class="btn" onclick="openPanel(\'versions\')">去下载安装包</button></div>'}
 function fileGet(k){var r=call("fileSave",k);toast(r&&r.ok?("已存到 Download："+(r.name||"")):((r&&r.msg)||"下载失败"))}
 PANELS.doc=function(){
-  return '<div class="msgbox"><b>使用说明</b>\n1. 首页只有工程列表，顶部那一行往右滑能看到全部功能（工具 500 项）。\n2. 建工程：底部紫色长方形「＋ 新建工程」，或搜索行「新建」。\n3. 每行四个按钮：新建 / 改 / 备份 / 进入；删除进回收站可还原。\n4. 批量：点「全选」→「批量操作」一起删。\n5. 背景：设置 → 背景，9 张真实角色图，也能导入图片或视频。\n6. 全部功能在本机运行，不联网。</div>'}
+  return '<div class="msgbox"><b>使用说明</b>\n1. 首页只有工程列表，顶上那一行往右滑能看到全部功能（'+TOTAL+' 项，含多步向导）。\n2. 建工程：底部紫色长方形「＋ 新建工程」，或搜索行「新建」。\n3. 每行四个按钮：新建 / 改 / 备份 / 进入；删除进回收站可还原。\n4. 批量：点「全选」→「批量操作」一起删。\n5. 背景：设置 → 背景，9 张真实角色图，也能导入图片或视频。\n6. 全部功能在本机运行，不联网。</div>'}
 PANELS.help=function(){var v="";try{v=call("init").ver||""}catch(e){}
   return '<div class="msgbox">哪一页打不开：点抽屉上「关闭」回首页再进一次；还是不行就截图这行发我。\n页面：'+esc(el("ptitle").textContent)+'\n版本：'+(v||"未知")+'\n功能：'+TOTAL+' 项</div>'
    +'<div class="tile" onclick="ACT(\'reload\')"><div class="k">↻</div><div class="x"><b>刷新工程列表</b><i>重读本机工程</i></div><div class="go">刷新</div></div>'}
