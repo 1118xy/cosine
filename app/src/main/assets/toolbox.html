@@ -273,6 +273,8 @@ body.dark.glass .mkrow,body.dark.glass .tile,body.dark.glass .vrow,body.dark.gla
     <b onclick="openPanel('tools')" style="background:linear-gradient(135deg,#7A5CFF,#37E6FF);color:#fff;border:0">工具 1 万</b>
     <b onclick="openPanel('island')">灵动岛</b>
     <b onclick="openPanel('fun')">娱乐</b>
+    <b onclick="openPanel('thermal')">热成像</b>
+    <b onclick="openPanel('win9')">Win9</b>
     <b onclick="openPanel('theme')">背景</b>
     <b onclick="openPanel('tpl')">模板</b>
     <b onclick="openPanel('ai')">AI</b>
@@ -559,7 +561,7 @@ var SYSACTS=[
  ["统计","工程/版本/体积","panel:stats"],["操作记录","最近动作","panel:log"],
  ["回收站","还原删掉的","panel:trash"],["模板","现成六个","panel:tpl"],
  ["AI 对话","填接口写代码","panel:ai"],["评析工程","打分+问题","panel:score"],
- ["历史版本","1.0 到现在","panel:hist"],["灵动岛","听歌 + 激光线条","panel:island"],["娱乐","音乐库/小游戏/段子","panel:fun"],["悬浮窗","球的大小颜色","panel:float"],["工具 1 万","10000 项全在这","panel:tools"],
+ ["历史版本","1.0 到现在","panel:hist"],["灵动岛","听歌 + 激光线条","panel:island"],["娱乐","音乐库/小游戏/段子","panel:fun"],["热成像仪","伪彩看温度","panel:thermal"],["Windows 9","手机桌面版","panel:win9"],["悬浮窗","球的大小颜色","panel:float"],["工具 1 万","10000 项全在这","panel:tools"],
  ["动画灵敏度","0.2-2 倍","panel:sens"],["背景 · 角色风","真实高清角色图","panel:theme"],
  ["流动玻璃","毛玻璃+流光","act:glass"],["灵动岛","顶部胶囊","act:island"],
  ["音乐特效","跳动音浪","act:music"],["激光扫光","三道紫光","act:laser"],
@@ -1416,7 +1418,9 @@ function heroHtml(){
    +'<div class="hcell"><b>'+edt+'</b><i>代码/正则</i></div></div>'
    +'<div class="hrow"><b class="hb" onclick="openPanel(\'tools\')">打开 '+TOTAL+' 项工具</b>'
    +'<b class="hb ghost" onclick="openPanel(\'fun\')">娱乐</b>'
-   +'<b class="hb ghost" onclick="openPanel(\'island\')">灵动岛</b></div></div>';
+   +'<b class="hb ghost" onclick="openPanel(\'island\')">灵动岛</b></div>'
+   +'<div class="hrow" style="margin-top:8px"><b class="hb ghost" onclick="openPanel(\'thermal\')">热成像仪</b>'
+   +'<b class="hb ghost" onclick="openPanel(\'win9\')">Windows 9</b></div></div>';
 }
 function islState(r){
   if(!r)return;
@@ -1498,7 +1502,7 @@ function load(silent){
 }
 </script>
 <script>
-var PANELS={},TITLES={set:"设置",versions:"切换 Cosine 版本系统",more:"更多",tpl:"模板",ai:"AI 对话",score:"评析",log:"计 · 操作记录",trash:"回收站",files:"资料",doc:"使用说明",help:"问",theme:"背景 · 角色风",float:"悬浮窗",island:"灵动岛 · 听歌",fun:"娱乐 · 玩起来",g2048:"2048",gsnake:"贪吃蛇",gmemory:"记忆翻牌",gmole:"打地鼠",greact:"反应测试",gguess:"猜数字",stats:"统计",hist:"历史版本",edit:"改工程",privacy:"隐私政策",permdoc:"权限说明",perm:"权限",about:"本包信息",device:"设备信息",sens:"动画灵敏度",tools:"工具 · "+TOTAL+" 项",look:"外观与特效",sys:"系统与安全",ver:"版本与更新",proj:"工程操作",tool:"小工具"};
+var PANELS={},TITLES={set:"设置",versions:"切换 Cosine 版本系统",more:"更多",tpl:"模板",ai:"AI 对话",score:"评析",log:"计 · 操作记录",trash:"回收站",files:"资料",doc:"使用说明",help:"问",theme:"背景 · 角色风",float:"悬浮窗",island:"灵动岛 · 听歌",fun:"娱乐 · 玩起来",thermal:"热成像仪",win9:"Windows 9",g2048:"2048",gsnake:"贪吃蛇",gmemory:"记忆翻牌",gmole:"打地鼠",greact:"反应测试",gguess:"猜数字",stats:"统计",hist:"历史版本",edit:"改工程",privacy:"隐私政策",permdoc:"权限说明",perm:"权限",about:"本包信息",device:"设备信息",sens:"动画灵敏度",tools:"工具 · "+TOTAL+" 项",look:"外观与特效",sys:"系统与安全",ver:"版本与更新",proj:"工程操作",tool:"小工具"};
 function openPanel(name,arg,sub){
   try{
     var fn=PANELS[name];
@@ -1890,6 +1894,48 @@ function loadLog(){var r=call("log"),L=(r&&r.list)||[],box=el("logBox");if(!box)
   box.innerHTML=L.length?L.map(function(x){return '<div class="msgbox">'+esc(x.t||x.time||"")+' '+esc(x.a||x.act||"")+' '+esc(x.d||"")+'</div>'}).join(""):'<div class="empty">还没有记录</div>'}
 /* ================= 娱乐页：音乐库 / 小游戏 / 随机玩具 ================= */
 var FU={songs:[],q:"",loaded:0,tab:0};
+
+/* ---------- 热成像仪 ---------- */
+PANELS.thermal=function(){
+  return '<div class="funhero" style="background:linear-gradient(135deg,#FF7A3D 0%,#B0298F 55%,#3A1C8C 100%)">'
+   +'<div class="ft">热成像仪</div>'
+   +'<div class="fs">摄像头画面的伪彩映射：亮的地方画成"热"，暗的画出"冷"</div></div>'
+   +'<div class="fsec"><div class="fhead"><b>先说清楚</b><span>不是测量仪</span></div>'
+   +'<div class="msgbox">手机没有热传感器（没有 FLIR 那种模块），所以这里不是真的测温：\n'
+   +'· 取的是摄像头画面的亮度；\n'
+   +'· 亮度映射成伪彩（铁红 / 彩虹 / 白热 / 黑白）；\n'
+   +'· 温度是相对估算，只能看"哪里更热"，不能当温度计用；\n'
+   +'· 全程本机处理，不联网、不上传、不录屏。</div>'
+   +'<div class="row"><button class="btn" onclick="goThermal()">打开热成像仪（要相机权限）</button></div></div>'
+   +'<div class="fsec"><div class="fhead"><b>四种配色</b><span>看起来最像仪器</span></div>'
+   +'<div class="fgrid">'
+   +'<div class="gcard" style="--gc:#FF7A3D"><i>铁红</i><em>黑紫红橙白，最像工业热像仪</em></div>'
+   +'<div class="gcard" style="--gc:#2FB4FF"><i>彩虹</i><em>冷到热整条彩虹，对比最强</em></div>'
+   +'<div class="gcard" style="--gc:#8393AB"><i>白热</i><em>越亮越白，晚上看得清</em></div>'
+   +'<div class="gcard" style="--gc:#3A1C8C"><i>黑白</i><em>负片效果，边缘最清楚</em></div>'
+   +'</div></div>'
+   +'<div class="fsec"><div class="fhead"><b>怎么用</b><span>三步</span></div>'
+   +'<div class="msgbox">1. 点上面按钮，给相机权限；\n2. 对着想看的物体，屏幕就是伪彩画面，顶上会显示"最热 / 最冷 / 中心"三个估算值；\n3. 点「拍一张存到相册」，整张伪彩图存进相册（Pictures/cosine）。</div></div>';
+};
+function goThermal(){var r=call("tool","thermal");if(!r||!r.ok)toast((r&&r.msg)||"打不开热成像仪")}
+
+/* ---------- Windows 9 ---------- */
+PANELS.win9=function(){
+  return '<div class="funhero" style="background:linear-gradient(135deg,#0C63C8 0%,#12406E 55%,#0A1226 100%)">'
+   +'<div class="ft">Windows 9 · 手机桌面版</div>'
+   +'<div class="fs">开机动画 / 桌面图标 / 开始菜单 / 任务栏 / 窗口拖动 / 关机</div></div>'
+   +'<div class="fsec"><div class="fhead"><b>里面有什么</b><span>七个应用</span></div>'
+   +'<div class="fgrid">'
+   +'<div class="gcard" style="--gc:#2C7BE5"><i>我的电脑</i><em>磁盘占用模拟视图</em></div>'
+   +'<div class="gcard" style="--gc:#0C63C8"><i>记事本</i><em>能写能存，下次还在</em></div>'
+   +'<div class="gcard" style="--gc:#7A5CFF"><i>计算器</i><em>四则运算真能算</em></div>'
+   +'<div class="gcard" style="--gc:#FF6BD6"><i>画图</i><em>手指直接画</em></div>'
+   +'</div>'
+   +'<div class="row"><button class="btn" onclick="goWin9()">进入 Windows 9</button></div>'
+   +'<div class="msgbox">再说清楚：这是网页画的 Windows 9 桌面，不是真系统，不加载镜像、不需要 root、读不到手机真实磁盘。\n它用来在手机上看电脑版界面，窗口能拖、能最小化、能关机重启。</div></div>';
+};
+function goWin9(){var r=call("tool","win9");if(!r||!r.ok)toast((r&&r.msg)||"打不开")}
+
 PANELS.fun=function(){
   var h='<div class="funhero"><div class="ft">娱乐 · 玩起来</div>'
    +'<div class="fs">本机音乐库 / 六个能玩的小游戏 / 一堆随机玩具<br>全部离线，不联网、不登录</div></div>';

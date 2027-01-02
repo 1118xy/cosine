@@ -229,6 +229,10 @@
         <activity android:name=".ToolboxActivity" android:exported="false" android:theme="@android:style/Theme.NoTitleBar" />
 
         <!-- 工具箱的悬浮窗：长按变麦克风 -->
+        <activity android:name=".ThermalActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:screenOrientation="portrait"/>
+
         <service android:name=".FloatBall" android:exported="false" android:foregroundServiceType="specialUse|mediaPlayback">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="floating quick ball for cosine toolbox" />
