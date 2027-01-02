@@ -124,7 +124,7 @@ textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font
 <div id="top">
   <div id="back" onclick="SVclose()">‹</div>
   <div id="title">服务器</div>
-  <div id="ver">v1.61.3</div>
+  <div id="ver">v1.61.4</div>
   <div id="orient" onclick="toggleOrient()">横屏</div>
 </div>
 
@@ -188,6 +188,27 @@ textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font
         </div>
       </div>
     </div>
+
+    <div class="card">
+      <h3>操控电脑 <span class="tag" id="rm-tag">要用电脑配合</span></h3>
+      <p class="sub">在被控的那台电脑上跑被控端，手机这一页就能看到它的画面、点它、敲它、让它关机。
+        被控端脚本在服务器的文件池里（<span class="mono" id="rm-files">先启动服务器</span>），电脑下载后双击就行。</p>
+      <input type="text" id="rm-url" placeholder="电脑窗口里打印的地址，例如 http://192.168.1.5:8770/?k=abcd">
+      <div class="row" style="margin-top:10px">
+        <div class="btn pri" onclick="remoteOpen()">打开网址</div>
+        <div class="btn gray" onclick="remoteCopy()">复制地址</div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="btn gray" onclick="remoteFiles()">看文件池 / 下载被控端</div>
+      </div>
+      <div class="note" style="margin-top:10px">
+        1. 电脑装 Python 3（勾 Add to PATH），从文件池下 <b>启动被控端.bat</b> 和 <b>pc_agent.py</b>，放同一个文件夹；<br>
+        2. 双击 bat，窗口里会打印一行 http://电脑IP:8770/?k=口令；<br>
+        3. 把那行粘到上面，点「打开网址」——画面、鼠标、键盘、命令、关机、重启都在那页里；<br>
+        4. 人不在家就要外网：得你自己做端口映射或用内网穿透，App 不会假装帮你打通；<br>
+        5. 反过来想看手机画面：在电脑浏览器打开被控端页的 <b>/phone?u=手机服务器地址</b>，就是手机那页。
+      </div>
+    </div>
   </section>
 
   <section id="s-sec">
@@ -246,6 +267,17 @@ textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font
     </div>
 
     <div class="card">
+      <h3>多开端口 <span class="tag" id="mx-tag">没开附加</span></h3>
+      <p class="sub">除了主端口，再同时监听几个（最多 8 个）。一个给文件，一个给人看页面，互不打架。</p>
+      <input type="text" id="extra-in" placeholder="0 = 只开一个（填 1~8）" inputmode="numeric">
+      <div class="row" style="margin-top:10px">
+        <div class="btn pri" onclick="saveExtra()">按这个数量重启</div>
+        <div class="btn gray" onclick="fillExtra(0)">关闭多开</div>
+      </div>
+      <p class="sub" style="margin:10px 0 0" id="extra-tip">现在：只开了一个端口</p>
+    </div>
+
+    <div class="card">
       <h3>屏幕方向</h3>
       <div class="line">
         <div class="g">打开时自动横屏<small>关掉就跟随手机本身的方向</small></div>
@@ -277,6 +309,21 @@ textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font
     </div>
 
     <div class="card">
+      <h3>文件池 <span class="tag" id="pool-tag">0 个</span></h3>
+      <p class="sub">访客打开 /files 能看到这里的东西，也能自己传；你在这也能直接放文件进来。</p>
+      <div id="pool-list"><div class="li"><div><b>还没有文件</b><small>点下面「从手机放文件进来」</small></div></div></div>
+      <div class="row" style="margin-top:8px">
+        <div class="btn pri" onclick="poolUp()">从手机放文件进来</div>
+        <div class="btn gray" onclick="poolPull()">刷新</div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="btn gray" onclick="poolOpen()">打开文件页</div>
+        <div class="btn gray" onclick="poolCopy()">复制文件页地址</div>
+      </div>
+      <p class="sub" style="margin:10px 0 0" id="pool-url">地址：先启动服务器</p>
+    </div>
+
+    <div class="card">
       <h3>谁在连 <span class="tag" id="conn-tag">0 人</span></h3>
       <p class="sub">踢掉就是立刻断开他这一次连接；他要再刷新还能来，想彻底不放人进来就用「一键关站」或密码。</p>
       <div id="conn-list"><div class="li"><div><b>还没有人连</b><small>把地址发给别人试试</small></div></div></div>
@@ -284,7 +331,14 @@ textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font
         <div class="btn gray" onclick="kickAll()">全部断开</div>
         <div class="btn gray" onclick="pull()">刷新</div>
       </div>
-      <div class="note" style="margin-top:10px">想限制某个人的速度？「设置 → 限速」是全局的；单个人单独限速这一版没做，不糊你。</div>
+      <div class="note" style="margin-top:10px">「踢」= 立刻断开并把这个人挡在外面，他再刷新会看到「你被房主踢了」；「拉黑」= 永久不放；
+        「限速」= 只压他一个人的下载速度（KB/s，0 是不限）。要放回来点他那一行的「解除」。</div>
+    </div>
+
+    <div class="card">
+      <h3>黑名单 <span class="tag" id="ban-tag">0 个</span></h3>
+      <p class="sub">被拉黑的地址，不管刷新多少次都是那页「已被拉黑」。</p>
+      <div id="ban-list"><div class="li"><div><b>黑名单是空的</b><small>在「谁在连」里点「拉黑」就会进来</small></div></div></div>
     </div>
   </section>
 
@@ -300,6 +354,18 @@ textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font
       <p class="sub">真的去请求一次 /health，看服务器通不通。</p>
       <div class="btn pri" onclick="selfCheck()">开始自检</div>
       <p class="sub" id="chk-out" style="margin:10px 0 0">还没检查</p>
+    </div>
+
+    <div class="card">
+      <h3>服务器质量测试 <span class="tag" id="q-tag">没测</span></h3>
+      <p class="sub">真的跑：3 次往返延迟 + 拉一个 256KB 的文件算速度 + 12 个连接同时打进来，最后给分数。</p>
+      <div class="btn pri" onclick="qualityTest()">开始测速</div>
+      <div class="stat" style="margin-top:12px">
+        <div><b id="q-rtt">-</b><span>延迟 ms</span></div>
+        <div><b id="q-kbs">-</b><span>下载 KB/s</span></div>
+        <div><b id="q-conc">-</b><span>并发成功</span></div>
+      </div>
+      <p class="sub" id="q-out" style="margin:10px 0 0">还没测。测的是这台手机自己开的端口，所以数字就是别人连你时的上限。</p>
     </div>
     <div class="card">
       <h3>日志</h3>
@@ -320,11 +386,17 @@ textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font
   <section id="s-about">
     <div class="card">
       <h3>这一版改了什么</h3>
-      <p class="sub">1.61.3（服务器 1.61.3）</p>
+      <p class="sub">1.61.4（服务器 1.61.4）</p>
       <div class="li"><div><b>修：横屏时页面显示不全</b><small>以前横屏下面的按钮被切掉、密码框看不见，现在整页能滑，横屏自动分两栏</small></div></div>
       <div class="li"><div><b>修：安全页没有密码输入框</b><small>输入框和开关现在是页面自带的，不再靠脚本临时画</small></div></div>
       <div class="li"><div><b>修：启动失败没有原因</b><small>现在会说清是端口被占、没连 WiFi 还是权限</small></div></div>
       <div class="li"><div><b>新：服务器机房 1.1</b><small>在首页「服务器」旁边，一次开几十到几百个真端口</small></div></div>
+      <div class="li"><div><b>新：踢人之后他真的进不来</b><small>被踢的人刷新会看到「你被房主踢了」，拉黑的永远那页</small></div></div>
+      <div class="li"><div><b>新：单人限速是真的限</b><small>只压某个人的下载速度，按字节算，试过 10KB/s 就是 10KB/s</small></div></div>
+      <div class="li"><div><b>新：多开端口</b><small>一次监听主端口 + 最多 8 个附加端口</small></div></div>
+      <div class="li"><div><b>新：文件池 + 上传</b><small>手机放文件进去、访客在 /files 自己上传，都能下</small></div></div>
+      <div class="li"><div><b>新：服务器质量测试</b><small>延迟、256KB 下载速度、12 并发，出分数</small></div></div>
+      <div class="li"><div><b>新：操控电脑</b><small>电脑跑被控端，手机看画面、点、敲、关机重启、切显示屏</small></div></div>
       <div class="li"><div><b>新：关掉就真的关掉</b><small>服务器和灵动岛都不会自己弹回来</small></div></div>
     </div>
     <div class="card">
@@ -390,7 +462,7 @@ function tab(t){
     if(el)el.className=(secs[j]===t)?"on":"";
   }
   $("view").scrollTop=0;
-  if(t==="edit")loadHtml(0);
+  if(t==="edit"){loadHtml(0);poolPull();paintBans();pull();}
   if(t==="set")fillSettings();
   if(t==="dbg")fillDbg();
   log("切到 "+t);
@@ -401,9 +473,11 @@ function pull(){
   if(!BRIDGE())return;
   var d=J(function(){return SV.status()},null);
   if(!d||!d.ok){if(d&&d.msg)showErr(d.msg);return}
+  if($("err"))$("err").style.display="none";
   ST.running=d.running?1:0;ST.port=d.port||ST.port;ST.ip=d.ip||"";ST.hits=d.hits||0;
   ST.bytes=d.bytes||0;ST.pwd=d.pwd?1:0;ST.block=d.block?1:0;ST.rate=d.rate||0;
   ST.err=d.err||"";ST.htmlLen=d.htmlLen||0;ST.clients=d.clients||[];ST.n=d.n||0;
+  ST.bans=d.bans||[];ST.extra=d.extra||[];
   paint();
 }
 function paint(){
@@ -430,7 +504,15 @@ function paint(){
   if($("wan-tip"))$("wan-tip").textContent=ST.wan||"没填";
   if($("wifi-tip"))$("wifi-tip").textContent=ST.running?("现在这台："+urlOf()):"先启动服务器";
   if($("len-tag"))$("len-tag").textContent=ST.htmlLen+" 字";
+  if($("extra-tip")){
+    var ea=ST.extra||[];
+    $("extra-tip").textContent=ea.length?("现在多开着："+ea.join("、")):"现在：只开了一个端口";
+    if($("mx-tag")){$("mx-tag").className=ea.length?"tag ok":"tag";$("mx-tag").textContent=ea.length?("附加 "+ea.length+" 个"):"没开附加"}
+  }
+  if($("rm-files"))$("rm-files").textContent=ST.running?("http://"+(ST.ip||"手机IP")+":"+ST.port+"/files/"):"先启动服务器";
   paintConn();
+  paintBans();
+  if(CUR==="edit")poolPull();
 }
 function paintConn(){
   var box=$("conn-list");if(!box)return;
@@ -444,8 +526,14 @@ function paintConn(){
   for(var i=0;i<cs.length;i++){
     var c=cs[i];
     h+='<div class="li"><div class="badge">'+esc(String(c.ip).split(".").pop())+'</div>'
-      +'<div style="min-width:0"><b>'+esc(c.ip)+'</b><small>'+esc(c.ua)+' · '+esc(c.sec)+' 秒前 · '+kb(c.bytes)+'</small></div>'
-      +'<div class="x" onclick="kick('+c.id+')">踢</div></div>';
+      +'<div style="min-width:0"><b>'+esc(c.ip)+'</b><small>'+esc(c.ua)+' · '+esc(c.sec)+' 秒前 · '+kb(c.bytes)
+      +(c.rate?(' · 限速 '+c.rate+'KB/s'):'')+'</small>'
+      +'<div class="row" style="margin-top:6px;gap:6px">'
+      +'<div class="btn gray" style="padding:6px 4px;font-size:11px" onclick="kick('+c.id+')">踢</div>'
+      +'<div class="btn warn" style="padding:6px 4px;font-size:11px" onclick="banOne(\''+esc(c.ip)+'\','+c.id+')">拉黑</div>'
+      +'<div class="btn gray" style="padding:6px 4px;font-size:11px" onclick="rateOne(\''+esc(c.ip)+'\')">限速</div>'
+      +'<div class="btn gray" style="padding:6px 4px;font-size:11px" onclick="forgiveOne(\''+esc(c.ip)+'\')">解除</div>'
+      +'</div></div></div>';
   }
   box.innerHTML=h;
 }
@@ -455,7 +543,8 @@ function doStart(){
   if(!BRIDGE()){showErr("桥没接上（页面和 App 没连上），返回重进这一页");return}
   if($("st-sub"))$("st-sub").textContent="正在启动，最多等 5 秒…";
   log("点启动");
-  var d=J(function(){return SV.start(String(ST.port||8080))},null);
+  var ex=parseInt((localStorage.getItem("srv_extra")||"0"),10)||0;
+  var d=J(function(){return SV.startMore(String(ST.port||8080),String(ex))},null);
   if(!d||!d.ok){
     showErr((d&&d.msg)?d.msg:"启动失败，原因不明");
     if($("st-tag")){$("st-tag").className="tag bad";$("st-tag").textContent="启动失败"}
@@ -546,6 +635,7 @@ function fillSettings(){
   if($("port-in"))$("port-in").value=String(ST.port||8080);
   if($("rate-in"))$("rate-in").value=String(ST.rate||0);
   if($("wan-in"))$("wan-in").value=ST.wan||"";
+  if($("extra-in"))$("extra-in").value=String((localStorage.getItem("srv_extra")||"0"));
 }
 function savePort(){
   var p=parseInt($("port-in").value,10);
@@ -556,6 +646,19 @@ function savePort(){
   log("换端口 "+d.port);alert("端口已换成 "+d.port+"，地址也跟着变了");paint();
 }
 function fillPort(){$("port-in").value="8080"}
+function fillExtra(v){
+  $("extra-in").value=String(v||0);
+  try{localStorage.setItem("srv_extra",String(v||0))}catch(e){}
+}
+function saveExtra(){
+  var ex=parseInt($("extra-in").value,10);
+  if(isNaN(ex)||ex<0||ex>8){alert("填 0 到 8 之间");return}
+  try{localStorage.setItem("srv_extra",String(ex))}catch(e){}
+  var d=J(function(){return SV.restart(String(ST.port||8080))},null);
+  if(!d||!d.ok){alert((d&&d.msg)||"重启失败");return}
+  pull();
+  alert(ex?("已多开 "+ex+" 个附加端口，看看「现在多开着」那行"):"已关掉多开，只留一个端口");
+}
 function saveRate(v){
   var k=(v===0)?0:parseInt($("rate-in").value,10);
   if(isNaN(k)||k<0){alert("填个数字，0 表示不限速");return}
@@ -627,6 +730,114 @@ function fillDbg(){
   if($("dbg-bridge"))$("dbg-bridge").textContent=BRIDGE()?"已接上（SV 可用）":"没接上";
   if($("dbg-log"))$("dbg-log").innerHTML=esc(LOGS.join("\n")).replace(/\n/g,"<br>")||"（空）";
 }
+/* ---------------- 黑名单 / 单人限速 / 文件池 / 测速 / 操控电脑 ---------------- */
+function banOne(ip,id){
+  if(!confirm("把 "+ip+" 拉黑？他以后刷新都是「已被拉黑」那页。"))return;
+  var d=J(function(){return SV.ban(ip)},null);
+  if(d&&!d.ok){alert(d.msg||"拉不进黑名单");return}
+  log("拉黑 "+ip);pull();paintBans();
+}
+function forgiveOne(ip){
+  var d=J(function(){return SV.forgive(ip)},null);
+  if(d&&!d.ok){alert(d.msg||"解除不了");return}
+  log("解除 "+ip);pull();paintBans();
+}
+function unbanOne(ip){
+  var d=J(function(){return SV.unban(ip)},null);
+  if(d&&!d.ok){alert(d.msg||"移不出黑名单");return}
+  log("移出黑名单 "+ip);pull();paintBans();
+}
+function rateOne(ip){
+  var v=prompt("只限制 "+ip+" 的下载速度，填 KB/s（0 = 不限）","50");
+  if(v===null)return;
+  var k=parseInt(v,10);if(isNaN(k)||k<0){alert("填个 0 或正数");return}
+  var d=J(function(){return SV.rateIp(ip,String(k))},null);
+  if(d&&!d.ok){alert(d.msg||"限不了这个");return}
+  log("单人限速 "+ip+" "+k+"KB/s");pull();
+}
+function paintBans(){
+  var box=$("ban-list");if(!box)return;
+  var L=(ST.bans||[]);
+  if($("ban-tag")){$("ban-tag").className=L.length?"tag bad":"tag";$("ban-tag").textContent=L.length+" 个"}
+  if(!L.length){
+    box.innerHTML='<div class="li"><div><b>黑名单是空的</b><small>在「谁在连」里点「拉黑」就会进来</small></div></div>';
+    return;
+  }
+  var h="";
+  for(var i=0;i<L.length;i++){
+    h+='<div class="li"><div style="min-width:0"><b>'+esc(L[i])+'</b><small>永久不放行</small></div>'
+      +'<div class="x" onclick="unbanOne(\''+esc(L[i])+'\')">移出</div></div>';
+  }
+  box.innerHTML=h;
+}
+function poolPull(){
+  var d=J(function(){return SV.files()},null);
+  var box=$("pool-list");
+  if(!d||!d.ok){if(box)box.innerHTML='<div class="li"><div><b>读不到文件池</b><small>'+(d&&d.msg?d.msg:"桥没接上")+'</small></div></div>';return}
+  var L=d.list||[];
+  if($("pool-tag")){$("pool-tag").className=L.length?"tag ok":"tag";$("pool-tag").textContent=L.length+" 个"}
+  if($("pool-url"))$("pool-url").textContent="地址："+(d.url||"先启动服务器");
+  if(!box)return;
+  if(!L.length){box.innerHTML='<div class="li"><div><b>还没有文件</b><small>点下面「从手机放文件进来」</small></div></div>';return}
+  var h="";
+  for(var i=0;i<L.length;i++){
+    h+='<div class="li"><div style="min-width:0"><b>'+esc(L[i].n)+'</b><small>'+L[i].kb+' KB</small></div>'
+      +'<div class="x" onclick="poolDel(\''+esc(L[i].n)+'\')">删</div></div>';
+  }
+  box.innerHTML=h;
+}
+function poolDel(n){
+  if(!confirm("从文件池删掉 "+n+"？"))return;
+  J(function(){return SV.delFile(n)},null);
+  log("删文件 "+n);poolPull();
+}
+function poolUp(){
+  var d=J(function(){return SV.up()},null);
+  if(d&&!d.ok){alert(d.msg||"打不开选择器");return}
+  setTimeout(poolPull,1200);
+}
+function poolOpen(){
+  var d=J(function(){return SV.files()},null);
+  if(!d||!d.ok||!d.url){alert("先启动服务器");return}
+  J(function(){return SV.openIn(d.url)},null);
+}
+function poolCopy(){
+  var d=J(function(){return SV.files()},null);
+  if(!d||!d.ok||!d.url){alert("先启动服务器");return}
+  copyText(d.url);alert("文件页地址已复制");
+}
+function qualityTest(){
+  var out=$("q-out");
+  if(!ST.running){out.textContent="先启动服务器再测——测的就是你自己这个端口";return}
+  out.textContent="正在测：3 次延迟 + 拉 256KB + 12 个并发…";
+  var d=J(function(){return SV.test()},null);
+  if(!d||!d.ok){out.textContent=(d&&d.msg)||"测不起来";if($("q-tag")){$("q-tag").className="tag bad";$("q-tag").textContent="失败"}return}
+  if($("q-rtt"))$("q-rtt").textContent=d.rtt;
+  if($("q-kbs"))$("q-kbs").textContent=d.kbs;
+  if($("q-conc"))$("q-conc").textContent=d.conc+"/"+d.total;
+  if($("q-tag")){$("q-tag").className=d.score>=70?"tag ok":"tag bad";$("q-tag").textContent=d.score+" 分 · "+d.grade}
+  out.textContent="延迟 "+d.rtt+" ms · 下载 "+d.kbs+" KB/s（256KB 用了 "+d.dlMs+"ms）· 并发 "+d.conc+"/"+d.total+" · 整轮 "+(d.ms||0)+"ms";
+  log("测速 "+d.score+" 分");
+}
+function remoteOpen(){
+  var u=$("rm-url").value.trim();
+  if(!u){alert("先把电脑窗口里那行地址粘进来");return}
+  if(u.indexOf("http")!==0)u="http://"+u;
+  J(function(){return SV.openIn(u)},null);
+  try{localStorage.setItem("srv_remote",u)}catch(e){}
+}
+function remoteCopy(){
+  var u=$("rm-url").value.trim();
+  if(!u){alert("先把地址粘进来");return}
+  copyText(u);alert("已复制");
+}
+function remoteFiles(){
+  var d=J(function(){return SV.remote()},null);
+  if(!d||!d.ok){alert((d&&d.msg)||"取不到");return}
+  if($("rm-files"))$("rm-files").textContent=d.files||"";
+  J(function(){return SV.openIn(d.files)},null);
+}
+
 function selfCheck(){
   var out=$("chk-out");
   if(!ST.running){out.innerHTML='<span class="dark-line">服务器没启动，先回去点启动</span>';return}

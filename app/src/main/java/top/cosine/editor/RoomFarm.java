@@ -195,6 +195,8 @@ public class RoomFarm {
             String[] parts = req.split(" ");
             if (parts.length >= 2) path = parts[1];
             String ua = "";
+            int clen = 0;
+            String ctype = "";
             while ((line = readLine(in)) != null && line.length() > 0) {
                 int k = line.indexOf(':');
                 if (k > 0) {
@@ -202,12 +204,18 @@ public class RoomFarm {
                     String vv = line.substring(k + 1).trim();
                     if (kk.equals("user-agent")) ua = vv;
                     if (kk.equals("host")) host = vv;
+                    if (kk.equals("content-length")) { try { clen = Integer.parseInt(vv); } catch (Throwable ignored) { } }
+                    if (kk.equals("content-type")) ctype = vv;
                 }
             }
             out = new BufferedOutputStream(c.getOutputStream());
             hits++;
 
-            if (path.startsWith("/f")) {
+            if (path.equals("/up") || path.startsWith("/up?")) {
+                uploadTo(in, clen, ctype, out);
+            } else if (path.startsWith("/files")) {
+                send(out, 200, "text/html; charset=utf-8", filesHtml(port, host));
+            } else if (path.startsWith("/f")) {
                 serveFile(path, out, c);
             } else if (path.startsWith("/p?")) {
                 proxyHits++;
@@ -225,6 +233,111 @@ public class RoomFarm {
             try { if (out != null) out.flush(); } catch (Throwable ignored) { }
             try { c.close(); } catch (Throwable ignored) { }
         }
+    }
+
+    /** 机房也收上传：multipart 或裸包，落到共享文件池。 */
+    private void uploadTo(InputStream in, int clen, String ctype, OutputStream out) throws Exception {
+        String msg = "没收到内容";
+        try {
+            if (clen > 0 && clen <= 32 * 1024 * 1024 && dir != null) {
+                byte[] body = new byte[clen];
+                int off = 0;
+                while (off < clen) {
+                    int n = in.read(body, off, clen - off);
+                    if (n < 0) break;
+                    off += n;
+                }
+                String name = null;
+                byte[] data = null;
+                if (ctype != null && ctype.toLowerCase().indexOf("multipart/form-data") >= 0) {
+                    String bd = "";
+                    int bi = ctype.indexOf("boundary=");
+                    if (bi >= 0) bd = ctype.substring(bi + 9).trim();
+                    if (bd.startsWith("\"")) bd = bd.substring(1, bd.length() - 1);
+                    String full = new String(body, "ISO-8859-1");
+                    String[] seg = full.split("--" + bd);
+                    for (String s2 : seg) {
+                        int ni = s2.indexOf("filename=\"");
+                        if (ni < 0) continue;
+                        int ne = s2.indexOf('"', ni + 10);
+                        if (ne < 0) continue;
+                        name = s2.substring(ni + 10, ne);
+                        try { name = new String(name.getBytes("ISO-8859-1"), "UTF-8"); } catch (Throwable ignored) { }
+                        int he = s2.indexOf("\r\n\r\n");
+                        if (he < 0) continue;
+                        int st = he + 4, en = s2.length();
+                        if (s2.endsWith("\r\n")) en -= 2;
+                        data = s2.substring(st, en).getBytes("ISO-8859-1");
+                        break;
+                    }
+                } else {
+                    int q2 = ctype == null ? -1 : -1;
+                    name = "机房上传-" + System.currentTimeMillis() + ".bin";
+                    data = body;
+                }
+                if (data != null) {
+                    if (name == null || name.length() == 0) name = "机房上传-" + System.currentTimeMillis() + ".bin";
+                    name = name.replace("\\", "/");
+                    int sl = name.lastIndexOf('/');
+                    if (sl >= 0) name = name.substring(sl + 1);
+                    name = name.replace("..", "_");
+                    File f = new File(dir, name);
+                    int k = 2;
+                    while (f.exists()) { f = new File(dir, "(" + k + ")" + name); k++; }
+                    java.io.FileOutputStream fo = new java.io.FileOutputStream(f);
+                    fo.write(data);
+                    fo.close();
+                    addFile(f, f.getName());
+                    msg = "收到 " + f.getName() + "（" + data.length + " 字节）";
+                }
+            } else {
+                msg = "文件太大或没带内容（上限 32MB）";
+            }
+        } catch (Throwable t) {
+            msg = "上传失败：" + t.getMessage();
+        }
+        send(out, 200, "text/html; charset=utf-8",
+            "<!doctype html><meta charset=utf-8><title>上传完成</title>"
+            + "<body style='background:#080B14;color:#EAF2FF;font-family:system-ui;padding:22px'>"
+            + "<h2 style='font-size:16px'>上传完成</h2><p style='font-size:13px;color:#9FB4D4'>" + msg + "</p>"
+            + "<p><a style='color:#7CD3FF' href='/files'>看文件池</a></p></body>");
+    }
+
+    private String filesHtml(int port, String host) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("<!doctype html><meta charset=utf-8><title>机房文件池</title>")
+          .append("<body style='margin:0;background:#080B14;color:#EAF2FF;font-family:system-ui;padding:18px'>")
+          .append("<h2 style='font-size:17px'>机房文件池 · 端口 ").append(port).append("</h2>");
+        File[] fs = dir == null ? null : dir.listFiles();
+        int n = 0;
+        if (fs != null) for (File f : fs) {
+            if (!f.isFile()) continue;
+            n++;
+            sb.append("<a style='display:block;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);")
+              .append("border-radius:12px;padding:11px 13px;margin-bottom:8px;color:#EAF2FF;text-decoration:none' href='/f?id=")
+              .append(indexOf(f)).append("'><b style='display:block;font-size:13px'>").append(esc2(f.getName()))
+              .append("</b><i style='font-style:normal;font-size:11px;color:#8FA6C8'>").append(f.length() / 1024)
+              .append(" KB · 下载</i></a>");
+        }
+        if (n == 0) sb.append("<div style='color:#8FA6C8;font-size:13px'>文件池是空的，下面传一个</div>");
+        sb.append("<form method='post' action='/up' enctype='multipart/form-data' style='margin-top:14px'>")
+          .append("<input type='file' name='f' required><button style='margin-left:8px'>上传</button></form></body>");
+        return sb.toString();
+    }
+
+    private int indexOf(File f) {
+        synchronized (slots) {
+            for (int i = 0; i < slots.size(); i++) {
+                Slot sl = slots.get(i);
+                if (sl.file != null && sl.file.getName().equals(f.getName())) return i;
+            }
+        }
+        return -1;
+    }
+
+    private static String esc2(String s) {
+        if (s == null) return "";
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     private void send(OutputStream out, int code, String type, String body) throws Exception {

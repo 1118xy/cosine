@@ -17,6 +17,10 @@ import android.widget.FrameLayout;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -29,7 +33,8 @@ public class ServerActivity extends Activity {
     private WebView web;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
-    public static final String SERVER_VERSION = "1.61.3";
+    public static final String SERVER_VERSION = "1.61.4";
+    private static final int REQ_UP = 7501;
 
     private SharedPreferences sp() { return getSharedPreferences("toolbox", MODE_PRIVATE); }
 
@@ -59,6 +64,12 @@ public class ServerActivity extends Activity {
         srv.setPwd(sp().getString("srv_pwd", ""));
         srv.setRateKB(sp().getInt("srv_rate", 0));
         srv.setBlockAll(sp().getInt("srv_block", 0) == 1);
+        srv.setDir(new File(getFilesDir(), "pool"));
+        List<String> bans = new ArrayList<String>();
+        String bj = sp().getString("srv_ban", "");
+        for (String t : bj.split(",")) if (t.trim().length() > 0) bans.add(t.trim());
+        srv.setBanList(bans);
+        copyRemoteAssets();
         String html = sp().getString("srv_html", null);
         srv.setHtml(html == null || html.length() == 0 ? defaultHtml() : html);
         applyOrient(sp().getInt("srv_orient", 1));
@@ -113,19 +124,27 @@ public class ServerActivity extends Activity {
             return "{\"ok\":1,\"app\":\"1.61.3\",\"server\":\"" + SERVER_VERSION + "\"}";
         }
 
-        @JavascriptInterface public String start(String portStr) {
+        @JavascriptInterface public String start(String portStr) { return startMore(portStr, "0"); }
+
+        @JavascriptInterface public String startMore(String portStr, String extraStr) {
             try {
                 int want = 8080;
                 try { want = Integer.parseInt(portStr == null ? "8080" : portStr.trim()); } catch (Throwable ignored) { }
                 if (want < 1024 || want > 65535) want = 8080;
+                int extra = 0;
+                try { extra = Integer.parseInt(extraStr == null ? "0" : extraStr.trim()); } catch (Throwable ignored) { }
+                if (extra < 0) extra = 0; if (extra > 8) extra = 8;
                 long t0 = System.currentTimeMillis();
-                int p = srv.start(want);
+                int p = srv.start(want, extra);
                 if (p == want) { /* 端口就是他要的 */ }
                 sp().edit().putInt("srv_port", p).putInt("srv_block", 0).apply();
                 srv.setBlockAll(false);
                 JSONObject o = new JSONObject();
                 o.put("ok", 1);
                 o.put("port", p);
+                JSONArray ea = new JSONArray();
+                for (Integer x : srv.getExtraPorts()) ea.put(x.intValue());
+                o.put("extra", ea);
                 String ip = LanServer.lanIp();
                 o.put("ip", ip == null ? "" : ip);
                 o.put("ms", System.currentTimeMillis() - t0);
@@ -163,6 +182,23 @@ public class ServerActivity extends Activity {
                 o.put("rate", srv.getRateKB());
                 o.put("err", srv.getLastError() == null ? "" : srv.getLastError());
                 o.put("htmlLen", srv.getHtml() == null ? 0 : srv.getHtml().length());
+                o.put("blocked", srv.getTotalBlocked());
+                JSONArray ea = new JSONArray();
+                for (Integer x : srv.getExtraPorts()) ea.put(x.intValue());
+                o.put("extra", ea);
+                JSONArray ba = new JSONArray();
+                for (String b : srv.getBanList()) ba.put(b);
+                o.put("bans", ba);
+                File pd = srv.getDir();
+                File[] fs = pd == null ? null : pd.listFiles();
+                JSONArray fa = new JSONArray();
+                if (fs != null) for (File f : fs) if (f.isFile()) {
+                    JSONObject jf = new JSONObject();
+                    jf.put("n", f.getName());
+                    jf.put("kb", f.length() / 1024);
+                    fa.put(jf);
+                }
+                o.put("files", fa);
                 List<LanServer.Client> cs = srv.clients();
                 JSONArray a = new JSONArray();
                 synchronized (cs) {
@@ -176,6 +212,7 @@ public class ServerActivity extends Activity {
                         j.put("path", c.path);
                         j.put("sec", Math.max(0, (System.currentTimeMillis() - c.since) / 1000));
                         j.put("bytes", c.bytes);
+                        j.put("rate", srv.rateForIp(c.ip));
                         a.put(j);
                     }
                 }
@@ -266,9 +303,232 @@ public class ServerActivity extends Activity {
             } catch (Throwable t) { return "{\"ok\":0,\"msg\":\"打不开\"}"; }
         }
 
+        @JavascriptInterface public String kickBan(String idStr) {
+            try { srv.kickAndBan(Integer.parseInt(idStr.trim())); saveBans(); return "{\"ok\":1}"; }
+            catch (Throwable t) { return "{\"ok\":0,\"msg\":\"弄不了这一个\"}"; }
+        }
+
+        @JavascriptInterface public String ban(String ip) {
+            if (srv.ban(ip)) { saveBans(); return "{\"ok\":1}"; }
+            return "{\"ok\":0,\"msg\":\"没有这个地址\"}";
+        }
+
+        @JavascriptInterface public String unban(String ip) {
+            srv.unban(ip); saveBans();
+            return "{\"ok\":1}";
+        }
+
+        @JavascriptInterface public String forgive(String ip) {
+            srv.forgive(ip); saveBans();
+            return "{\"ok\":1}";
+        }
+
+        @JavascriptInterface public String rateIp(String ip, String kb) {
+            int v = 0;
+            try { v = Integer.parseInt(kb == null ? "0" : kb.trim()); } catch (Throwable ignored) { }
+            srv.setRateForIp(ip, v);
+            return "{\"ok\":1,\"rate\":" + srv.rateForIp(ip) + "}";
+        }
+
+        @JavascriptInterface public String up() {
+            try {
+                startActivityForResult(Intent.createChooser(pickIntent(), "选要放进文件池的文件"), REQ_UP);
+                return "{\"ok\":1,\"pick\":1}";
+            } catch (Throwable t) { return "{\"ok\":0,\"msg\":\"打不开选择器\"}"; }
+        }
+
+        @JavascriptInterface public String files() {
+            try {
+                JSONObject o = new JSONObject();
+                o.put("ok", 1);
+                JSONArray a = new JSONArray();
+                File pd = srv.getDir();
+                File[] fs = pd == null ? null : pd.listFiles();
+                if (fs != null) for (File f : fs) {
+                    if (!f.isFile()) continue;
+                    JSONObject j = new JSONObject();
+                    j.put("n", f.getName());
+                    j.put("kb", f.length() / 1024);
+                    a.put(j);
+                }
+                o.put("list", a);
+                String ip = LanServer.lanIp();
+                o.put("url", "http://" + (ip == null ? "手机IP" : ip) + ":" + srv.getPort() + "/files/");
+                return o.toString();
+            } catch (Throwable t) { return "{\"ok\":0,\"msg\":\"读不到文件池\"}"; }
+        }
+
+        @JavascriptInterface public String delFile(String n) {
+            try {
+                File pd = srv.getDir();
+                File f = pd == null ? null : new File(pd, n.replace("..", "_"));
+                if (f != null && f.isFile() && f.delete()) return "{\"ok\":1}";
+                return "{\"ok\":0,\"msg\":\"删不掉\"}";
+            } catch (Throwable t) { return "{\"ok\":0,\"msg\":\"删不掉\"}"; }
+        }
+
+        /** 真测：RTT + 吞吐（拉 /__probe 256KB）+ 12 个并发连接，返回分数。 */
+        @JavascriptInterface public String test() {
+            if (!srv.isRunning()) return "{\"ok\":0,\"msg\":\"先启动服务器再测，测的是这台手机自己的端口\"}";
+            int port = srv.getPort();
+            try {
+                long t0 = System.currentTimeMillis();
+                int okRtt = 0;
+                long rttSum = 0;
+                for (int i = 0; i < 3; i++) {
+                    long a = System.currentTimeMillis();
+                    String r = httpGet("http://127.0.0.1:" + port + "/health");
+                    if (r != null && r.indexOf("ok") >= 0) { okRtt++; rttSum += System.currentTimeMillis() - a; }
+                }
+                long dl0 = System.currentTimeMillis();
+                String probe = httpGet("http://127.0.0.1:" + port + "/__probe?n=262144");
+                long dlMs = Math.max(1, System.currentTimeMillis() - dl0);
+                int bytes = probe == null ? 0 : probe.length();
+                int kbs = (int) ((bytes / 1024.0) / (dlMs / 1000.0));
+                final int[] conc = new int[]{0};
+                Thread[] ts = new Thread[12];
+                for (int i = 0; i < ts.length; i++) {
+                    ts[i] = new Thread(new Runnable() {
+                        @Override public void run() {
+                            String r = httpGet("http://127.0.0.1:" + srv.getPort() + "/health");
+                            if (r != null && r.indexOf("ok") >= 0) synchronized (conc) { conc[0]++; }
+                        }
+                    });
+                    ts[i].start();
+                }
+                for (Thread t : ts) t.join(4000);
+                int rtt = okRtt == 0 ? 0 : (int) (rttSum / okRtt);
+                int score = 0;
+                if (okRtt == 3) score += 30;
+                if (kbs > 6000) score += 40; else if (kbs > 2000) score += 30; else if (kbs > 800) score += 20; else if (kbs > 200) score += 10;
+                if (conc[0] >= 12) score += 30; else if (conc[0] >= 9) score += 20; else if (conc[0] >= 6) score += 10;
+                if (rtt < 20) score += 0;
+                JSONObject o = new JSONObject();
+                o.put("ok", 1);
+                o.put("rtt", rtt);
+                o.put("kbs", Math.max(0, kbs));
+                o.put("bytes", bytes);
+                o.put("dlMs", dlMs);
+                o.put("conc", conc[0]);
+                o.put("total", ts.length);
+                o.put("ms", System.currentTimeMillis() - t0);
+                o.put("score", Math.min(100, score));
+                o.put("grade", score >= 90 ? "很稳" : score >= 70 ? "够用" : score >= 50 ? "有点慢" : "不太行");
+                return o.toString();
+            } catch (Throwable t) {
+                return "{\"ok\":0,\"msg\":\"测不起来：" + JSONObject.quote(String.valueOf(t.getMessage())) + "\"}";
+            }
+        }
+
+        /** 操控电脑：把被控端脚本放进文件池，返回地址和说明。 */
+        @JavascriptInterface public String remote() {
+            try {
+                copyRemoteAssets();
+                String ip = LanServer.lanIp();
+                JSONObject o = new JSONObject();
+                o.put("ok", 1);
+                o.put("files", "http://" + (ip == null ? "手机IP" : ip) + ":" + srv.getPort() + "/files/");
+                o.put("port", 8770);
+                o.put("running", srv.isRunning() ? 1 : 0);
+                return o.toString();
+            } catch (Throwable t) { return "{\"ok\":0,\"msg\":\"取不到地址\"}"; }
+        }
+
         @JavascriptInterface public String closePage() {
             ui.post(new Runnable() { @Override public void run() { finish(); } });
             return "{\"ok\":1}";
+        }
+    }
+
+    private void saveBans() {
+        StringBuilder sb = new StringBuilder();
+        for (String b : srv.getBanList()) { if (sb.length() > 0) sb.append(','); sb.append(b); }
+        sp().edit().putString("srv_ban", sb.toString()).apply();
+    }
+
+    private String httpGet(String url) {
+        java.net.HttpURLConnection c = null;
+        try {
+            c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+            c.setConnectTimeout(2500);
+            c.setReadTimeout(6000);
+            c.setRequestMethod("GET");
+            int code = c.getResponseCode();
+            if (code != 200) return null;
+            InputStream in = c.getInputStream();
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+            in.close();
+            return bo.toString("UTF-8");
+        } catch (Throwable t) {
+            return null;
+        } finally {
+            try { if (c != null) c.disconnect(); } catch (Throwable ignored) { }
+        }
+    }
+
+    private Intent pickIntent() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("*/*");
+        return i;
+    }
+
+    private void copyRemoteAssets() {
+        String[] names = {"pc_agent.py", "启动被控端.bat", "说明.md"};
+        try {
+            File pd = srv.getDir();
+            if (pd == null) return;
+            if (!pd.exists()) pd.mkdirs();
+            for (String n : names) {
+                File out = new File(pd, n);
+                if (out.exists() && out.length() > 0) continue;
+                InputStream in = null;
+                try {
+                    in = getAssets().open("pack/remote/" + n);
+                    FileOutputStream fo = new FileOutputStream(out);
+                    byte[] buf = new byte[8192];
+                    int c;
+                    while ((c = in.read(buf)) > 0) fo.write(buf, 0, c);
+                    fo.close();
+                } catch (Throwable ignored) {
+                } finally {
+                    try { if (in != null) in.close(); } catch (Throwable ignored) { }
+                }
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_UP || res != RESULT_OK || data == null || data.getData() == null) return;
+        try {
+            final android.net.Uri uri = data.getData();
+            String nm = "上传-" + System.currentTimeMillis() + ".bin";
+            try {
+                android.database.Cursor cur = getContentResolver().query(uri, null, null, null, null);
+                if (cur != null && cur.moveToFirst()) {
+                    int i = cur.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                    if (i >= 0) nm = cur.getString(i);
+                    cur.close();
+                }
+            } catch (Throwable ignored) { }
+            InputStream in = getContentResolver().openInputStream(uri);
+            File pd = srv.getDir();
+            if (pd != null && in != null) {
+                File out = new File(pd, nm);
+                FileOutputStream fo = new FileOutputStream(out);
+                byte[] buf = new byte[8192];
+                int c;
+                while ((c = in.read(buf)) > 0) fo.write(buf, 0, c);
+                fo.close();
+                in.close();
+                Ui.toast(this, "已放进文件池：" + nm);
+            }
+        } catch (Throwable t) {
+            Ui.toast(this, "放不进文件池：" + t.getMessage());
         }
     }
 
