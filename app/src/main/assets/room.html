@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>服务器机房</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;background:#fff}
+body{display:flex;flex-direction:column;overflow:hidden;color:#14161c;
+ font-family:system-ui,-apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+#glow{position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none;overflow:hidden;background:#fff}
+#glow i{position:absolute;display:block;border-radius:50%;filter:blur(48px);opacity:.48;animation:drift linear infinite}
+#glow i:nth-child(1){width:50vw;height:50vw;left:-10vw;top:-12vh;background:radial-gradient(circle,#9FE6FF,#9FE6FF00 70%);animation-duration:17s}
+#glow i:nth-child(2){width:44vw;height:44vw;right:-8vw;top:14vh;background:radial-gradient(circle,#C8B6FF,#C8B6FF00 70%);animation-duration:22s}
+#glow i:nth-child(3){width:40vw;height:40vw;left:18vw;bottom:-16vh;background:radial-gradient(circle,#B6FFD9,#B6FFD900 70%);animation-duration:26s}
+@keyframes drift{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(5vw,4vh,0) scale(1.1)}100%{transform:translate3d(0,0,0)}}
+#top{position:relative;z-index:3;flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 12px 8px;
+ background:rgba(255,255,255,.76);backdrop-filter:blur(14px);border-bottom:1px solid rgba(20,22,28,.06)}
+#back{width:34px;height:34px;flex:0 0 34px;border-radius:12px;border:1px solid rgba(58,196,245,.32);
+ background:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;color:#0E86B8;cursor:pointer}
+#title{font-size:15.5px;font-weight:800}
+#ver{font-size:10.5px;color:#8A8FA0;padding:2px 7px;border-radius:20px;background:rgba(58,196,245,.08);
+ border:1px solid rgba(58,196,245,.18)}
+#orient{margin-left:auto;font-size:11.5px;color:#5B6272;padding:6px 10px;border-radius:12px;
+ border:1px solid rgba(20,22,28,.1);background:#fff;cursor:pointer}
+#view{position:relative;z-index:2;flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 80px}
+.card{background:rgba(255,255,255,.86);border:1px solid rgba(20,22,28,.07);border-radius:18px;padding:14px;
+ margin-bottom:12px;backdrop-filter:blur(16px);box-shadow:0 10px 30px rgba(24,26,48,.05)}
+.card h3{margin:0 0 3px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
+.card p.sub{margin:0 0 10px;font-size:11.5px;color:#8A8FA0;line-height:1.55}
+.tag{margin-left:auto;font-size:10.5px;font-weight:700;color:#0E86B8;background:rgba(58,196,245,.1);
+ border:1px solid rgba(58,196,245,.22);padding:3px 9px;border-radius:20px}
+.tag.ok{color:#1B8E5B;background:rgba(27,142,91,.09);border-color:rgba(27,142,91,.2)}
+.tag.bad{color:#B4232A;background:rgba(180,35,42,.08);border-color:rgba(180,35,42,.18)}
+.stat{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:7px;margin:2px 0 10px}
+.stat div{background:#fff;border:1px solid rgba(20,22,28,.07);border-radius:13px;padding:9px 4px;text-align:center}
+.stat b{display:block;font-size:15.5px;font-weight:800;letter-spacing:-.4px}
+.stat span{display:block;font-size:9.5px;color:#8A8FA0;margin-top:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;white-space:nowrap}
+.chips b{flex:0 0 auto;font-size:11.5px;font-weight:700;color:#5B6272;padding:7px 12px;border-radius:11px;
+ border:1px solid rgba(20,22,28,.1);background:#fff;cursor:pointer}
+.chips b.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,#3BC8F5,#7A5CFF)}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.btn{display:block;width:100%;text-align:center;font-size:12.5px;font-weight:700;padding:11px 8px;
+ border-radius:13px;border:1px solid rgba(20,22,28,.1);background:#fff;color:#23262F;cursor:pointer}
+.btn.pri{border-color:transparent;color:#fff;background:linear-gradient(135deg,#3BC8F5,#7A5CFF);
+ box-shadow:0 8px 20px rgba(58,196,245,.26)}
+.btn.gray{background:#F5F6F9;color:#5B6272}
+.btn.warn{color:#B4232A;border-color:rgba(180,35,42,.22);background:rgba(180,35,42,.05)}
+#addr{background:#0E1B2A;color:#DFF4FF;border-radius:14px;padding:11px 13px;margin:2px 0 10px;
+ font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all;line-height:1.55}
+#addr i{display:block;font-style:normal;font-size:10px;color:#7FA8C4;margin-bottom:4px;font-family:system-ui,sans-serif}
+input[type=text]{width:100%;font-family:inherit;font-size:13px;border:1px solid rgba(20,22,28,.14);
+ border-radius:12px;padding:10px 12px;background:#fff;outline:none}
+input:focus{border-color:rgba(58,196,245,.6);box-shadow:0 0 0 3px rgba(58,196,245,.12)}
+.li{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:12px;background:#F7F8FB;
+ margin-bottom:7px;font-size:12px}
+.li b{display:block;font-weight:700;word-break:break-all}
+.li small{color:#8A8FA0;font-size:10.5px}
+.li .x{margin-left:auto;flex:0 0 auto;color:#B4232A;font-size:11px;font-weight:700;padding:5px 9px;
+ border-radius:10px;border:1px solid rgba(180,35,42,.2);background:#fff;cursor:pointer}
+.li .c{flex:0 0 auto;color:#0E86B8;font-size:11px;font-weight:700;padding:5px 9px;border-radius:10px;
+ border:1px solid rgba(58,196,245,.28);background:#fff;cursor:pointer}
+.badge{flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+ font-size:10.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,#3BC8F5,#7A5CFF)}
+.note{font-size:11px;color:#8A6A2F;background:#FFF9EC;border:1px solid #F5E2B8;border-radius:12px;padding:10px 12px;line-height:1.65}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;word-break:break-all}
+#err{display:none;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#FFF3F3;
+ border:1px solid #FFD2D2;color:#B4232A;font-size:12px;line-height:1.5}
+.sw{width:46px;height:26px;flex:0 0 46px;border-radius:20px;background:#DDE1E9;position:relative;cursor:pointer}
+.sw:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;
+ box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s}
+.sw.on{background:linear-gradient(135deg,#3BC8F5,#7A5CFF)}
+.sw.on:after{left:23px}
+.line{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:12.5px}
+.line .g{flex:1}
+.line small{display:block;color:#8A8FA0;font-size:10.5px;margin-top:2px}
+@media (orientation:landscape){
+  #top{padding:6px 12px}
+  #view{padding:8px 14px 30px;display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-content:start}
+  #view>#err{grid-column:1/-1}
+  .card{margin-bottom:10px}
+}
+@media (max-height:430px){
+  .card{padding:11px 12px}
+  .stat b{font-size:14px}
+}
+</style>
+</head>
+<body>
+<div id="glow"><i></i><i></i><i></i></div>
+
+<div id="top">
+  <div id="back" onclick="closePage()">‹</div>
+  <div id="title">服务器机房</div>
+  <div id="ver">1.1</div>
+  <div id="orient" onclick="toggleOrient()">横屏</div>
+</div>
+
+<div id="view">
+  <div id="err"></div>
+
+  <div class="card">
+    <h3>机房总览 <span class="tag" id="r-tag">没启动</span></h3>
+    <p class="sub" id="r-sub">在这里点一下，手机就真的开几十到几百个端口，每个端口都是真在监听的。</p>
+    <div class="stat">
+      <div><b id="r-open">0</b><span>开着端口</span></div>
+      <div><b id="r-hit">0</b><span>总访问</span></div>
+      <div><b id="r-byte">0</b><span>流量</span></div>
+      <div><b id="r-proxy">0</b><span>代抓网页</span></div>
+    </div>
+    <div class="chips" id="chips">
+      <b data-n="32" onclick="pickCount(this)">32 台</b>
+      <b data-n="64" class="on" onclick="pickCount(this)">64 台</b>
+      <b data-n="128" onclick="pickCount(this)">128 台</b>
+      <b data-n="192" onclick="pickCount(this)">192 台</b>
+      <b data-n="256" onclick="pickCount(this)">256 台</b>
+      <b data-n="300" onclick="pickCount(this)">300 台</b>
+    </div>
+    <div id="addr"><i>机房入口（第一个端口，别的端口一样能进）</i><span id="addr-v">还没启动</span></div>
+    <div class="row" style="margin-bottom:8px">
+      <div class="btn pri" onclick="startFarm()">一键开机房</div>
+      <div class="btn gray" onclick="startFarm()">重启机房</div>
+    </div>
+    <div class="row">
+      <div class="btn gray" onclick="copyAddr()">复制地址</div>
+      <div class="btn gray" onclick="shareAddr()">分享</div>
+      <div class="btn warn" onclick="stopFarm()">关闭</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>放东西给别人下 <span class="tag" id="item-tag">0 个</span></h3>
+    <p class="sub">APK、图片、文档都能放进来。放好后别的设备点一下就下载或直接看。</p>
+    <div class="row" style="margin-bottom:8px">
+      <div class="btn pri" onclick="addFile()">＋ 加文件（APK / 图片 / 文档）</div>
+    </div>
+    <div style="margin-bottom:8px"><input type="text" id="url-in" placeholder="或者粘一个网址，比如 github.com/1118xy/cosine"></div>
+    <div class="row" style="margin-bottom:10px">
+      <div class="btn gray" onclick="addUrl()">加这个网址</div>
+    </div>
+    <div id="items"><div class="li"><div><b>还没放东西</b><small>点上面的「加文件」试试</small></div></div></div>
+    <div class="row">
+      <div class="btn gray" onclick="refreshNow()">刷新列表</div>
+      <div class="btn warn" onclick="clearAll()">全部清空</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>加速 / 转网址 <span class="tag">真代理</span></h3>
+    <p class="sub">把网址交给机房，它去抓回来再给你：一来一回都直连这台手机，不经过别的服务器。</p>
+    <div style="margin-bottom:8px"><input type="text" id="open-in" placeholder="输入网址，比如 baidu.com"></div>
+    <div class="row" style="margin-bottom:10px">
+      <div class="btn pri" onclick="openInApp()">在这个应用里打开</div>
+    </div>
+    <div class="note">
+      代理地址长这样：<span class="mono" id="proxy-tip">先开机房</span><br><br>
+      它真能做的：把网页抓下来、转给别的设备看，网页里的链接也不会散；<br>
+      它做不到的：不会替你翻墙、不会改别人网站的速度上限，也不会缓存视频。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>用之前先知道这几件事</h3>
+    <div class="note">
+      1. “几百台”是这台手机上几百个真端口，不是几百台电脑，速度就是你家 WiFi 的速度；<br>
+      2. 台数开太多会占内存，老手机建议 32～64 台，新手机 128 就够；<br>
+      3. 别人要连得上，得和你在同一个 WiFi（或你的热点）；<br>
+      4. 关掉机房就真的关了，不会自己再开回来；<br>
+      5. 这里面的文件会存到应用自己的目录，卸了就一起没。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>这一版新增</h3>
+    <p class="sub">服务器机房 1.1（配 cosine 增强 1.61.3）</p>
+    <div class="li"><div><b>一次开几十到几百个真端口</b><small>32 / 64 / 128 / 192 / 256 / 300 台可选，端口被占自动跳下一个</small></div></div>
+    <div class="li"><div><b>放文件给别人下</b><small>APK、图片、文档，带文件大小和下载链接</small></div></div>
+    <div class="li"><div><b>网址转成局域网地址</b><small>别的设备点一下就能看，不用装任何东西</small></div></div>
+    <div class="li"><div><b>应用内打开网址</b><small>不跳出 App，直接在里面看</small></div></div>
+  </div>
+</div>
+
+<script>
+function $(id){return document.getElementById(id)}
+function esc(v){if(v===null||v===undefined)return "";v=String(v);
+  return v.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function HAS(){return (typeof SR!=="undefined")&&SR}
+function J(fn,def){try{var r=fn();if(!r)return def;return (typeof r==="string")?JSON.parse(r):r}catch(e){return def}}
+function kb(b){b=b||0;if(b<1024)return b+" B";if(b<1048576)return (b/1024).toFixed(0)+" KB";
+  if(b<1073741824)return (b/1048576).toFixed(1)+" MB";return (b/1073741824).toFixed(2)+" GB"}
+function showErr(s){var e=$("err");if(!e)return;e.style.display="block";e.innerHTML="页面出了点问题："+esc(s)}
+var ST={running:0,opened:0,base:8100,ip:"",hits:0,bytes:0,proxy:0,items:[],err:"",count:64,orient:1};
+
+function pickCount(el){
+  var bs=$("chips").getElementsByTagName("b");
+  for(var i=0;i<bs.length;i++)bs[i].className=(bs[i]===el)?"on":"";
+  ST.count=parseInt(el.getAttribute("data-n"),10)||64;
+}
+function addrOf(){return ST.ip?("http://"+ST.ip+":"+ST.base+"/"):""}
+function addrText(){
+  if(!ST.ip)return "没连上 WiFi / 热点，连上再开";
+  return "http://"+ST.ip+":"+ST.base+"/  （共 "+ST.opened+" 个端口，"+ST.base+" 到 "+(ST.base+ST.opened-1)+"）";
+}
+function paint(){
+  var t=$("r-tag");
+  if(ST.running){t.className="tag ok";t.textContent="运行中"}
+  else if(ST.err){t.className="tag bad";t.textContent="有问题"}
+  else{t.className="tag";t.textContent="没启动"}
+  if($("r-sub"))$("r-sub").textContent=ST.running
+    ?("已经在跑了：真实监听 "+ST.opened+" 个端口，任何一个都能进。")
+    :(ST.err?("上次没起来："+ST.err):"在这里点一下，手机就真的开几十到几百个端口，每个端口都是真在监听的。");
+  if($("r-open"))$("r-open").textContent=ST.opened;
+  if($("r-hit"))$("r-hit").textContent=ST.hits;
+  if($("r-byte"))$("r-byte").textContent=kb(ST.bytes);
+  if($("r-proxy"))$("r-proxy").textContent=ST.proxy;
+  if($("addr-v"))$("addr-v").textContent=ST.running?addrText():"还没启动";
+  if($("orient"))$("orient").textContent=ST.orient?"横屏":"跟随";
+  if($("proxy-tip"))$("proxy-tip").textContent=ST.running?(addrOf()+"p?u=网址"):"先开机房";
+  if($("item-tag")){$("item-tag").className=ST.items.length?"tag ok":"tag";$("item-tag").textContent=ST.items.length+" 个"}
+  paintItems();
+}
+function paintItems(){
+  var box=$("items");if(!box)return;
+  var its=ST.items||[];
+  if(!its.length){box.innerHTML='<div class="li"><div><b>还没放东西</b><small>点上面的「加文件」试试</small></div></div>';return}
+  var h="";
+  for(var i=0;i<its.length;i++){
+    var it=its[i];
+    var sub=(it.kind==="file")?("文件 · "+kb(it.size)):("网址 · 走机房代理");
+    var link=(it.kind==="file")?(addrOf()+"f?id="+it.i):(addrOf()+"p?u="+encodeURIComponent(it.url||""));
+    h+='<div class="li"><div class="badge">'+(it.kind==="file"?"F":"W")+'</div>'
+      +'<div style="min-width:0"><b>'+esc(it.name)+'</b><small>'+esc(sub)+'</small></div>'
+      +'<div class="c" onclick="copyLink(\''+esc(link)+'\')">地址</div>'
+      +'<div class="x" onclick="delItem('+it.i+')">删</div></div>';
+  }
+  box.innerHTML=h;
+}
+function pull(){
+  if(!HAS())return;
+  var d=J(function(){return SR.status()},null);
+  if(!d||!d.ok){if(d&&d.msg)showErr(d.msg);return}
+  ST.running=d.running?1:0;ST.opened=d.opened||0;ST.base=d.base||ST.base;ST.ip=d.ip||"";
+  ST.hits=d.hits||0;ST.bytes=d.bytes||0;ST.proxy=d.proxy||0;ST.items=d.items||[];ST.err=d.err||"";
+  paint();
+}
+function refreshNow(){pull()}
+function startFarm(){
+  if(!HAS()){showErr("桥没接上，返回重进这一页");return}
+  if($("r-sub"))$("r-sub").textContent="正在开 "+(ST.count)+" 个端口，等一下…";
+  var d=J(function(){return SR.start(String(ST.count),"8100")},null);
+  if(!d||!d.ok){
+    showErr((d&&d.msg)?d.msg:"端口一个都没开起来");
+    if($("r-tag")){$("r-tag").className="tag bad";$("r-tag").textContent="开不起来"}
+    return;
+  }
+  ST.running=1;ST.opened=d.opened;ST.base=d.base;ST.ip=d.ip||"";ST.err="";
+  if(d.opened<d.want)alert("要开 "+d.want+" 台，实际开起来 "+d.opened+" 台（有几个端口被别的应用占了，不影响的）");
+  pull();
+}
+function stopFarm(){if(HAS())J(function(){return SR.stop()},null);ST.running=0;ST.opened=0;ST.err="";paint()}
+function copyText(t){
+  try{var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.left="-9999px";
+    document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);
+    return 1}catch(e){return 0}
+}
+function copyAddr(){var u=addrOf();if(!u){alert("还没开机房");return}if(copyText(u)){$("addr-v").textContent="已复制";setTimeout(paint,1400)}else alert(u)}
+function shareAddr(){var u=addrOf();if(!u){alert("还没开机房");return}
+  var d=J(function(){return SR.share("我用手机开了个机房，连同一个 WiFi 打开："+u)},null);
+  if(d&&!d.ok)alert(d.msg||"分享不了")}
+function copyLink(l){if(copyText(l))alert("地址已复制：\n"+l);else alert(l)}
+function addFile(){
+  if(!HAS()){showErr("桥没接上");return}
+  var d=J(function(){return SR.pick()},null);
+  if(!d||!d.ok){alert((d&&d.msg)||"打不开文件选择器");return}
+  if($("item-tag"))$("item-tag").textContent="选文件…";
+}
+function roomPick(json){
+  var d={};try{d=(typeof json==="string")?JSON.parse(json):json}catch(e){d={}}
+  if(d&&d.cancel){paint();return}
+  if(!d||!d.ok){alert((d&&d.msg)||"没加进来");paint();return}
+  alert("加好了："+(d.name||"文件")+"（"+kb(d.size)+"）");
+  pull();
+}
+function addUrl(){
+  var v=$("url-in").value.trim();
+  if(!v){alert("先把网址填上");return}
+  var d=J(function(){return SR.addUrl(v)},null);
+  if(!d||!d.ok){alert((d&&d.msg)||"加不进去");return}
+  $("url-in").value="";
+  pull();
+}
+function delItem(i){
+  if(!confirm("把这个从机房里拿掉？"))return;
+  J(function(){return SR.remove(String(i))},null);
+  setTimeout(pull,200);
+}
+function clearAll(){
+  if(!confirm("把机房里的东西全部清掉？（真文件也会删）"))return;
+  J(function(){return SR.clearAll()},null);
+  setTimeout(pull,300);
+}
+function openInApp(){
+  var v=$("open-in").value.trim();
+  if(!v){alert("先把网址填上");return}
+  var d=J(function(){return SR.openUrl(v)},null);
+  if(d&&!d.ok)alert(d.msg||"打不开");
+}
+function toggleOrient(){
+  ST.orient=ST.orient?0:1;
+  J(function(){return SR.orient(String(ST.orient))},null);
+  paint();
+}
+function closePage(){if(HAS())J(function(){return SR.closePage()},null);else history.back()}
+
+function boot(){
+  if(!HAS()){showErr("桥没接上：页面没拿到 App 的能力，返回重进这一页。")}
+  var v=J(function(){return SR.ver()},null);
+  var p=J(function(){return SR.pref()},null);
+  if(p&&p.ok){
+    ST.count=p.count||64;ST.orient=(p.orient===1||p.orient===0)?p.orient:1;
+    var bs=$("chips").getElementsByTagName("b");
+    for(var i=0;i<bs.length;i++){
+      bs[i].className=(parseInt(bs[i].getAttribute("data-n"),10)===ST.count)?"on":"";
+    }
+  }
+  pull();
+  setInterval(function(){if(HAS())pull()},2000);
+}
+window.onerror=function(m,src,l){try{showErr((m||"未知错误")+" @第"+(l||"?")+"行")}catch(e){}return true};
+if(document.readyState==="complete"||document.readyState==="interactive"){setTimeout(boot,0)}
+else{window.addEventListener("DOMContentLoaded",boot,false)}
+</script>
+</body>
+</html>

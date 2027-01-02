@@ -260,6 +260,7 @@ body.dark.glass .mkrow,body.dark.glass .tile,body.dark.glass .vrow,body.dark.gla
     <div class="tt">Cosine 工具箱</div>
     <b onclick="openPanel('doc')">使用说明</b>
     <b onclick="openServer()" style="background:linear-gradient(135deg,#7A5CFF,#37C6FF);color:#fff;border-color:transparent">服务器</b>
+    <b onclick="call('tool','room')" style="background:linear-gradient(135deg,#37C6FF,#00D2A8);color:#fff;border-color:transparent">机房 1.1</b>
     <b onclick="enterEditor()">进入</b>
     <b onclick="openPanel('help')">问</b>
     <b onclick="openPanel('set')">设置</b>
@@ -582,7 +583,7 @@ var SYSACTS=[
  ["统计","工程/版本/体积","panel:stats"],["操作记录","最近动作","panel:log"],
  ["回收站","还原删掉的","panel:trash"],["模板","现成六个","panel:tpl"],
  ["AI 对话","填接口写代码","panel:ai"],["评析工程","打分+问题","panel:score"],
- ["历史版本","1.0 到现在","panel:hist"],["灵动岛","听歌 + 激光线条","panel:island"],["娱乐","音乐库/小游戏/段子","panel:fun"],["热成像仪","伪彩看温度","panel:thermal"],["功能大全","38 个真能用的小工具","panel:suite"],["服务器","手机变网站，别人能连","act:server"],["悬浮窗","球的大小颜色","panel:float"],
+ ["历史版本","1.0 到现在","panel:hist"],["灵动岛","听歌 + 激光线条","panel:island"],["娱乐","音乐库/小游戏/段子","panel:fun"],["热成像仪","伪彩看温度","panel:thermal"],["功能大全","38 个真能用的小工具","panel:suite"],["服务器","手机变网站，别人能连","act:server"],["服务器机房 1.1","一次开几百个真端口","act:room"],["悬浮窗","球的大小颜色","panel:float"],
  ["动画灵敏度","0.2-2 倍","panel:sens"],["背景 · 角色风","真实高清角色图","panel:theme"],
  ["流动玻璃","毛玻璃+流光","act:glass"],["灵动岛","顶部胶囊","act:island"],
  ["音乐特效","跳动音浪","act:music"],["激光扫光","三道紫光","act:laser"],
@@ -1435,7 +1436,7 @@ function projBody(){
 var IS={on:0,playing:0,title:"",pos:0,dur:0,n:0,sens:60,style:"laser"};
 function heroHtml(){
   return '<div class="hero">'
-   +'<div class="ht">cosine 增强 · 1.61.1</div>'
+   +'<div class="ht">cosine 增强 · 1.61.3</div>'
    +'<div class="hs">右侧工程区就是你的所有工程；下面是这次留下的四个入口<br>一万项工具已按你的要求移除，只留灵动岛和听歌</div>'
    +'<div class="hgrid"><div class="hcell"><b>'+S.projects.length+'</b><i>我的工程</i></div>'
    +'<div class="hcell"><b>'+(IS.n||0)+'</b><i>歌单首数</i></div>'
@@ -1748,6 +1749,7 @@ function ACT(k){
     case "font":S.fs=S.fs>=16?11:S.fs+1;applyLook();render();return toast("字号 "+S.fs+"px");
     case "white":return setBg(-1);
     case "server":return openServer();
+    case "room":return openRoom();
     case "pickimg":return pickBg("image");
     case "pickvid":return pickBg("video");
     case "clean":r=call("clean");return toast(r&&r.ok?"缓存清了":((r&&r.msg)||"没有清理接口"));
@@ -2281,6 +2283,7 @@ PANELS.thermal=function(){
    +'<div class="fsec"><div class="fhead"><b>怎么用</b><span>三步</span></div>'
    +'<div class="msgbox">1. 点上面按钮，给相机权限；\n2. 对着想看的物体，屏幕就是伪彩画面，顶上会显示"最热 / 最冷 / 中心"三个估算值；\n3. 点「拍一张存到相册」，整张伪彩图存进相册（Pictures/cosine）。</div></div>';
 };
+function openRoom(){var r=call("tool","room");if(!r||!r.ok)toast((r&&r.msg)||"打不开机房")}
 function openServer(){var r=call("tool","server");if(!r||!r.ok)toast((r&&r.msg)||"打不开服务器")}
 function goThermal(){var r=call("tool","thermal");if(!r||!r.ok)toast((r&&r.msg)||"打不开热成像仪")}
 

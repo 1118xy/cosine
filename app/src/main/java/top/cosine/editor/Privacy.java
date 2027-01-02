@@ -17,7 +17,7 @@ import android.widget.TextView;
 /** 首次启动的隐私政策与年龄确认。未同意前不申请任何权限。 */
 public class Privacy {
 
-    public static final String VERSION = "2026-12-29";
+    public static final String VERSION = "2027-01-02";
 
     private static final String KEY_AGREE = "privacy_agreed";
     private static final String KEY_ADULT = "privacy_adult";
@@ -85,10 +85,39 @@ public class Privacy {
             + "2. 「保存到手机」会把文档与链接清单写进 内部存储/Download/Cosine资料库，并另写一份到 Android/data/top.cosine.setup/files/Cosine资料库；这两处都是你自己的存储，我们读不到；\n"
             + "3. 下载走系统下载器，未完成的文件存在应用私有目录，卸载即清；\n"
             + "4. 隐私空间密码只在本机做 SHA-256 哈希，明文不落地，忘记只能清数据。\n\n"
-            + "【十九、写在最后】\n"
+            + "【十九、服务器（手机变网站）】\n"
+            + "1. 服务器是你自己在这台手机上开的一个局域网网页服务，只在你点「启动」之后才存在，关掉就停；\n"
+            + "2. 访问者的 IP、设备型号、访问时间、传了多少流量，只记录在这台手机的内存里，最多留几十条，关掉服务器就清了，不上传、不发给我们；\n"
+            + "3. 别人打开你服务器上那一页看到的内容，完全由你自己决定（默认那一页就是一句话加说明），我们不往里塞任何东西；\n"
+            + "4. 你自己设的访问密码以原样文字存在本机设置里（不加云同步），忘了就重设，我们拿不到；\n"
+            + "5. 服务器不会自己连外网，也不会把你的地址上报给任何目录服务。\n\n"
+            + "【二十、服务器机房与代理】\n"
+            + "1. 机房是在这台手机上同时开多个端口，每个端口都是真实的监听，台数由你选，关掉就全部关闭；\n"
+            + "2. 你放进机房的 APK、图片、文档，会先复制一份到应用自己的目录（/data/data/top.cosine.toolbox/files/room），删掉条目或卸载应用就一起清掉；\n"
+            + "3. 「代理 / 转网址」是你让它替你去抓一个网页：请求从这台手机发出，抓回来的内容回给访问者，我们不在中间保存，也不建任何账号；\n"
+            + "4. 代理不会绕过任何网站的访问限制，也不会替你翻墙：对方不让访问，你这里就打不开，这是常态；\n"
+            + "5. 你让别人通过代理看什么，责任在你：不要转发违法内容，不要把别人的私密页面挂出来。\n\n"
+            + "【二十一、权限与联网，逐条说清】\n"
+            + "1. 网络：开服务器、机房、代理、在线更新、AI 离线包下载要用；\n"
+            + "2. 存储 / 所有文件访问：读你自己的工程、把文件拷进机房、导出压缩包与文档；\n"
+            + "3. 相机：只有你打开热成像仪时才用，画面只在本机处理，不录像、不上传；\n"
+            + "4. 麦克风：只有你按住语音输入或者开灵动岛听歌可视化时才用；\n"
+            + "5. 通知：打包完成、下载完成、灵动岛常驻提示；\n"
+            + "6. 安装未知应用：把你打包出来的 APK 交给系统安装器，最终确认永远由系统弹窗你亲手点；\n"
+            + "7. 以上任何一项都可以在系统设置里关掉，关掉只影响对应功能，其他照常。\n\n"
+            + "【二十二、本版（1.61.3）改了什么】\n"
+            + "1. 修：服务器页面横屏时下半部分被切掉、安全页看不到密码输入框、启动失败不说原因；\n"
+            + "2. 修：功能大全里点一项会退回桌面、要重复点；灵动岛关不掉、杀了后台还挂着；\n"
+            + "3. 新：服务器机房 1.1 —— 一次开几十到几百个真端口，能放 APK/图片/文档、能转网址、能在应用内打开网址；\n"
+            + "4. 新：隐私政策与隐私安全改成整页可滑，横屏竖屏都能点到底部的按钮；\n"
+            + "5. 政策内容本身也改了：补上服务器、机房、代理这三块怎么处理数据；\n"
+            + "6. 版本变化时这份政策要重新看一遍、重新点同意，不点就进不去编辑器。\n\n"
+            + "【二十三、关于未成年人】\n"
+            + "未满 18 周岁请让监护人一起看。开服务器、机房这类会让别的设备连进来的功能，建议只在家里 WiFi 用，不要放在学校或外面公共网络上。\n\n"
+            + "【二十四、写在最后】\n"
             + "科技不是高高在上的，要靠努力。\n\n"
             + "生效日期：" + VERSION + "\n"
-            + "适用版本：cosine 1.51.0 及以后";
+            + "适用版本：cosine 增强 1.51.0 及以后（本份对应 1.61.3）";
 
     public static boolean agreed(Context c) {
         try {
@@ -124,52 +153,146 @@ public class Privacy {
         }
     }
 
+    /** 隐私安全：怎么保护自己。和隐私政策一起看，两篇都在这一个页面里。 */
+    private static final String BODY_SAFE =
+            "【一、这份是干什么的】\n"
+            + "上一页讲我们怎么处理你的数据；这一页讲你自己怎么不被坑。cosine 里有一堆“会把别人放进来”的功能（服务器、机房、代理、投屏），用之前先花两分钟看完。\n\n"
+            + "【二、开服务器之前】\n"
+            + "1. 只在家里 WiFi 或者自己的热点上开，学校、商场、酒店这种公共 WiFi 不要开；\n"
+            + "2. 开了就设密码（安全 → 密码保护），哪怕只是给同桌看，也别裸着；\n"
+            + "3. 不要把地址发到群里、发到网上。地址就是门牌号，谁拿到谁能进；\n"
+            + "4. 用完了点“关闭服务器”，别一直挂着过夜。\n\n"
+            + "【三、开服务器机房之前】\n"
+            + "1. 台数别一上来就 300，老手机扛不住，32～64 够用；\n"
+            + "2. 只放你自己的东西：自己的 APK、自己的作业、自己的图。别人的照片、别人的文件不要往上放；\n"
+            + "3. 代理（转网址）只用来抓公开网页，别拿它去登别人的账号；\n"
+            + "4. 机房里放的文件会存进应用目录，不用了就删掉，卸载也会清。\n\n"
+            + "【四、密码怎么设】\n"
+            + "1. 至少 8 位，别用 1234、8888、生日；\n"
+            + "2. 服务器密码、隐私空间密码、手机锁屏密码，三个不要设成同一个；\n"
+            + "3. 密码只记在自己脑子里或者纸上，不要发微信、不要存备忘录同步。\n\n"
+            + "【五、别人发来的东西】\n"
+            + "1. 不认识的 APK 不要装，尤其是“破解版”“免费会员”；\n"
+            + "2. 装之前看一眼它要什么权限：一个手电筒要读通讯录，那就是有问题；\n"
+            + "3. 网页让你输账号密码、让你扫码付钱的，先退出来问家长。\n\n"
+            + "【六、投屏与热成像】\n"
+            + "1. 投屏是整块屏幕的实时画面，投之前先关掉聊天窗口；\n"
+            + "2. 热成像用的是摄像头画面算颜色，不是真的测温，别拿它当体温计用。\n\n"
+            + "【七、灵动岛与悬浮窗】\n"
+            + "1. 悬浮窗会盖在别的应用上面，不想被看到就关掉（灵动岛 → 关闭）；\n"
+            + "2. 关掉之后不会再自己弹回来；如果还挂着，回灵动岛点一次关闭，或者重启手机。\n\n"
+            + "【八、文件与备份】\n"
+            + "1. 重要的工程自己导一份压缩包，别只放在手机上；\n"
+            + "2. 备份里可能带着你的代码和截图，发给别人之前先想清楚；\n"
+            + "3. 回收站里的东西不是没了，是等着你确认删除。\n\n"
+            + "【九、遇到问题怎么办】\n"
+            + "1. 服务器打不开：先看“调试”页，它会说清是端口被占、没连 WiFi 还是权限没给；\n"
+            + "2. 怀疑被人连了：服务器 → 修改 → 谁在连，看 IP，直接踢；严重就一键关站再改密码；\n"
+            + "3. 觉得不对劲：关掉服务器、关掉悬浮窗，卸载重装，工程先在备份里导出。\n\n"
+            + "【十、一句话】\n"
+            + "能被别人连进来，就说明你手里握着一个开关。开之前想一下，关的时候别忘。\n\n"
+            + "更新日期：" + VERSION;
+
+    /** 整页可滑的隐私政策 + 隐私安全，横屏竖屏都点得到底部的按钮。 */
     public static void show(final Activity a, final Runnable next) {
         final Dialog d = new Dialog(a);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         d.setCancelable(false);
 
-        LinearLayout box = Ui.column(a);
-        box.setPadding(Ui.dp(a, 18), Ui.dp(a, 18), Ui.dp(a, 18), Ui.dp(a, 14));
+        final LinearLayout box = Ui.column(a);
+        int pad = Ui.dp(a, 14);
+        box.setPadding(pad, pad, pad, pad);
         box.setBackground(Ui.roundRect(Ui.SURFACE, 18, Ui.STROKE, a));
 
-        box.addView(Ui.text(a, "隐私政策与用户须知", 18, Ui.TEXT, true));
-        box.addView(Ui.space(a, 0, Ui.dp(a, 4)));
-        box.addView(Ui.text(a, "使用 cosine 前，请先阅读下面的内容。", 12, Ui.TEXT3, false));
-        box.addView(Ui.space(a, 0, Ui.dp(a, 4)));
-        box.addView(Ui.text(a, "往下滑到最底部，有一句话可以听。", 11, 0xFF7A2BE2, false));
-        final TextView laws = Ui.text(a, "📖 想先看「210 条安全法规」？点这里（不点同意也能看）", 12, 0xFF2B78C2, false);
-        laws.setPadding(0, Ui.dp(a, 8), 0, Ui.dp(a, 8));
+        LinearLayout head = Ui.row(a);
+        LinearLayout hcol = Ui.column(a);
+        hcol.addView(Ui.text(a, "隐私政策 · 隐私安全", 17, Ui.TEXT, true));
+        hcol.addView(Ui.text(a, "两篇都要看，看到底部再点同意。版本 " + VERSION,
+                11, Ui.TEXT3, false));
+        head.addView(hcol, Ui.lp(0, -2, 1));
+        TextView laws = Ui.text(a, "📖 法规", 12, 0xFF2B78C2, false);
+        laws.setPadding(Ui.dp(a, 8), Ui.dp(a, 8), Ui.dp(a, 4), Ui.dp(a, 8));
         laws.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { LawsActivity.open(a, "laws"); }
         });
-        box.addView(laws);
+        head.addView(laws, Ui.lp(-2, -2));
+        box.addView(head);
+        box.addView(Ui.space(a, 0, Ui.dp(a, 6)));
 
-        box.addView(Ui.space(a, 0, Ui.dp(a, 12)));
+        // 两篇切换
+        final TextView tabP = Ui.text(a, "隐私政策", 12, Ui.TEXT2, false);
+        final TextView tabS = Ui.text(a, "隐私安全", 12, Ui.TEXT2, false);
+        final TextView[] tabs = {tabP, tabS};
+        for (TextView t : tabs) {
+            t.setGravity(Gravity.CENTER);
+            t.setPadding(Ui.dp(a, 10), Ui.dp(a, 8), Ui.dp(a, 10), Ui.dp(a, 8));
+        }
+        LinearLayout tabRow = Ui.row(a);
+        tabRow.addView(tabP, Ui.lp(0, -2, 1));
+        tabRow.addView(Ui.space(a, Ui.dp(a, 8), 0));
+        tabRow.addView(tabS, Ui.lp(0, -2, 1));
+        box.addView(tabRow);
+        box.addView(Ui.space(a, 0, Ui.dp(a, 8)));
 
         final TextView body = Ui.text(a, BODY, 12, Ui.TEXT2, false);
         body.setLineSpacing(Ui.dp(a, 4), 1f);
         final android.media.MediaPlayer[] mp = new android.media.MediaPlayer[1];
         LinearLayout inner = Ui.column(a);
         inner.addView(body);
-        inner.addView(sloganFooter(a, mp));
+        final LinearLayout footHolder = Ui.column(a);
+        inner.addView(footHolder);
         ScrollView sc = new ScrollView(a);
         sc.setBackground(Ui.roundRect(Ui.SURFACE2, 12, a));
         sc.setPadding(Ui.dp(a, 12), Ui.dp(a, 10), Ui.dp(a, 12), Ui.dp(a, 10));
         sc.addView(inner);
-        LinearLayout.LayoutParams scLp = Ui.lp(-1, Ui.dp(a, 300));
-        box.addView(sc, scLp);
-        box.addView(Ui.space(a, 0, Ui.dp(a, 12)));
+        box.addView(sc, Ui.lp(-1, 0, 1));
+
+        final boolean[] seen = {false, false};
+        final Runnable paintTabs = new Runnable() {
+            @Override public void run() {
+                boolean p = body.getText().toString().startsWith("【一、我们收集什么");
+                TextView on = p ? tabP : tabS;
+                for (TextView t : tabs) {
+                    boolean sel = t == on;
+                    t.setTextColor(sel ? 0xFFFFFFFF : Ui.TEXT2);
+                    t.setBackground(Ui.roundRect(sel ? Ui.ACCENT : Ui.SURFACE2, 12,
+                            sel ? Ui.ACCENT : Ui.STROKE, a));
+                }
+            }
+        };
+        tabP.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                seen[0] = true;
+                body.setText(BODY);
+                sc.scrollTo(0, 0);
+                paintTabs.run();
+            }
+        });
+        tabS.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                seen[1] = true;
+                body.setText(BODY_SAFE);
+                sc.scrollTo(0, 0);
+                paintTabs.run();
+            }
+        });
+        seen[0] = true;
+        paintTabs.run();
+
+        final LinearLayout footer = sloganFooter(a, mp);
+        footHolder.addView(footer);
+
+        box.addView(Ui.space(a, 0, Ui.dp(a, 8)));
 
         box.addView(Ui.label(a, "你的年龄"));
         box.addView(Ui.space(a, 0, Ui.dp(a, 6)));
 
-        final TextView adult = Ui.text(a, "我已满 18 周岁", 13, Ui.TEXT2, false);
-        final TextView minor = Ui.text(a, "我未满 18 周岁", 13, Ui.TEXT2, false);
+        final TextView adult = Ui.text(a, "我已满 18 周岁", 12.5f, Ui.TEXT2, false);
+        final TextView minor = Ui.text(a, "我未满 18 周岁", 12.5f, Ui.TEXT2, false);
         final TextView[] chips = {adult, minor};
         for (TextView chip : chips) {
             chip.setGravity(Gravity.CENTER);
-            chip.setPadding(Ui.dp(a, 8), Ui.dp(a, 11), Ui.dp(a, 8), Ui.dp(a, 11));
+            chip.setPadding(Ui.dp(a, 8), Ui.dp(a, 10), Ui.dp(a, 8), Ui.dp(a, 10));
         }
         LinearLayout chipRow = Ui.row(a);
         chipRow.addView(adult, Ui.lp(0, -2, 1));
@@ -177,23 +300,25 @@ public class Privacy {
         chipRow.addView(minor, Ui.lp(0, -2, 1));
         box.addView(chipRow);
 
-        box.addView(Ui.space(a, 0, Ui.dp(a, 8)));
         final TextView hint = Ui.text(a, "请选择后继续。未满 18 周岁需由监护人阅读并同意。",
-                11, Ui.TEXT3, false);
+                10.5f, Ui.TEXT3, false);
+        hint.setPadding(0, Ui.dp(a, 6), 0, Ui.dp(a, 6));
         box.addView(hint);
 
-        box.addView(Ui.space(a, 0, Ui.dp(a, 12)));
-
-        final int[] pick = {0}; // 0 未选 1 成年 2 未成年
-
+        final int[] pick = {0};
         final Button deny = Ui.button(a, "不同意并退出", false);
         final Button allow = Ui.button(a, "同意并继续", true);
+        LinearLayout btnRow = Ui.row(a);
+        btnRow.addView(deny, Ui.lp(0, -2, 1));
+        btnRow.addView(Ui.space(a, Ui.dp(a, 8), 0));
+        btnRow.addView(allow, Ui.lp(0, -2, 1));
+        box.addView(btnRow);
 
         adult.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 pick[0] = 1;
                 paint(a, chips, adult);
-                hint.setText("你已确认年满 18 周岁，可以自行决定是否同意。");
+                hint.setText("你已确认年满 18 周岁，可以自己决定。");
                 hint.setTextColor(Ui.TEXT3);
             }
         });
@@ -201,7 +326,7 @@ public class Privacy {
             @Override public void onClick(View v) {
                 pick[0] = 2;
                 paint(a, chips, minor);
-                hint.setText("请把手机交给监护人，由监护人阅读上面的政策并点击下方同意按钮。");
+                hint.setText("请把手机交给监护人，由监护人看完上面的内容再点同意。");
                 hint.setTextColor(0xFFB5621E);
                 allow.setText("监护人同意并继续");
             }
@@ -210,51 +335,65 @@ public class Privacy {
         allow.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 if (pick[0] == 0) {
-                    hint.setText("请先选择你是否满 18 周岁。");
+                    hint.setText("请先选一下你是否满 18 周岁。");
                     hint.setTextColor(Ui.DANGER);
                     return;
                 }
-                a.getSharedPreferences("cosine", Context.MODE_PRIVATE).edit()
-                        .putString(KEY_AGREE, VERSION)
-                        .putBoolean(KEY_ADULT, pick[0] == 1)
-                        .apply();
-                d.dismiss();
-                if (next != null) next.run();
+                if (!seen[1]) {
+                    hint.setText("「隐私安全」那篇还没点开，点上面第二个页签看一眼再同意。");
+                    hint.setTextColor(0xFFB5621E);
+                    return;
+                }
+                // 第二步：再确认一次
+                new android.app.AlertDialog.Builder(a)
+                        .setTitle("确定同意吗？")
+                        .setMessage("点「确定」就会记住：你已经看完《隐私政策》和《隐私安全》。\n"
+                                + "下次换版本（政策有改动）才会再出现一次。")
+                        .setPositiveButton("确定", new android.content.DialogInterface.OnClickListener() {
+                            @Override public void onClick(android.content.DialogInterface di, int w) {
+                                a.getSharedPreferences("cosine", Context.MODE_PRIVATE).edit()
+                                        .putString(KEY_AGREE, VERSION)
+                                        .putBoolean(KEY_ADULT, pick[0] == 1)
+                                        .apply();
+                                stopAudio(mp[0]);
+                                d.dismiss();
+                                if (next != null) next.run();
+                            }
+                        })
+                        .setNegativeButton("再看看", null)
+                        .show();
             }
         });
 
         deny.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
+                stopAudio(mp[0]);
                 d.dismiss();
                 a.finishAffinity();
             }
         });
 
-        LinearLayout btnRow = Ui.row(a);
-        btnRow.addView(deny, Ui.lp(0, -2, 1));
-        btnRow.addView(Ui.space(a, Ui.dp(a, 10), 0));
-        btnRow.addView(allow, Ui.lp(0, -2, 1));
-        box.addView(btnRow);
-
         d.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() {
             @Override public void onDismiss(android.content.DialogInterface di) { stopAudio(mp[0]); }
         });
-        d.setContentView(box);
+        d.setContentView(box, new ViewGroup.LayoutParams(-1, -1));
         Window w = d.getWindow();
         if (w != null) {
-            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-            w.setDimAmount(0.7f);
-            w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.WHITE));
             WindowManager.LayoutParams lp = w.getAttributes();
             lp.width = WindowManager.LayoutParams.MATCH_PARENT;
-            lp.height = WindowManager.LayoutParams.WRAP_CONTENT;
+            lp.height = WindowManager.LayoutParams.MATCH_PARENT;
             w.setAttributes(lp);
             w.setGravity(Gravity.CENTER);
-            View decor = w.getDecorView();
-            decor.setPadding(Ui.dp(a, 12), 0, Ui.dp(a, 12), 0);
         }
         d.show();
-        if (w != null) w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        if (w != null) {
+            // 留一点边距，但不许超过屏幕：横屏时也能滚、按钮也在
+            int m = Ui.dp(a, 8);
+            w.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
+            View decor = w.getDecorView();
+            decor.setPadding(m, m, m, m);
+        }
     }
 
     /** 只读查看（设置/开发者面板里再次打开）。 */

@@ -29,7 +29,7 @@ public class ServerActivity extends Activity {
     private WebView web;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
-    public static final String SERVER_VERSION = "1.61.2";
+    public static final String SERVER_VERSION = "1.61.3";
 
     private SharedPreferences sp() { return getSharedPreferences("toolbox", MODE_PRIVATE); }
 
@@ -61,8 +61,13 @@ public class ServerActivity extends Activity {
         srv.setBlockAll(sp().getInt("srv_block", 0) == 1);
         String html = sp().getString("srv_html", null);
         srv.setHtml(html == null || html.length() == 0 ? defaultHtml() : html);
-        applyOrient(sp().getInt("srv_orient", 0));
+        applyOrient(sp().getInt("srv_orient", 1));
 
+        web.setWebViewClient(new android.webkit.WebViewClient() {
+            @Override public void onReceivedError(WebView v, int code, String desc, String url) {
+                Ui.toast(ServerActivity.this, "页面加载失败：" + desc);
+            }
+        });
         web.loadUrl("file:///android_asset/server.html");
     }
 
@@ -105,7 +110,7 @@ public class ServerActivity extends Activity {
     private class Bridge {
 
         @JavascriptInterface public String ver() {
-            return "{\"ok\":1,\"app\":\"1.61.1\",\"server\":\"" + SERVER_VERSION + "\"}";
+            return "{\"ok\":1,\"app\":\"1.61.3\",\"server\":\"" + SERVER_VERSION + "\"}";
         }
 
         @JavascriptInterface public String start(String portStr) {
@@ -239,7 +244,7 @@ public class ServerActivity extends Activity {
             try { v = Integer.parseInt(m == null ? "0" : m.trim()); } catch (Throwable ignored) { }
             sp().edit().putInt("srv_orient", v).apply();
             ui.post(new Runnable() {
-                @Override public void run() { applyOrient(sp().getInt("srv_orient", 0)); }
+                @Override public void run() { applyOrient(sp().getInt("srv_orient", 1)); }
             });
             return "{\"ok\":1}";
         }

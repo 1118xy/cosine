@@ -1014,6 +1014,7 @@ public class ToolboxActivity extends Activity {
                 else if ("laptop".equals(key)) cls = Win10Activity.class;
                 else if ("thermal".equals(key)) cls = ThermalActivity.class;
                 else if ("server".equals(key)) cls = ServerActivity.class;
+                else if ("room".equals(key)) cls = RoomActivity.class;
                 else if ("editor".equals(key) || "plus".equals(key)) cls = MainActivity.class;
                 if (cls == null) {
                     // 别的版本：按包名直接叫起来，装了才叫得动

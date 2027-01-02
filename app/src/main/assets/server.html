@@ -2,446 +2,676 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>服务器</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#F7F8FC;color:#141A26;
-  font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-body:before{content:"";position:fixed;inset:-30%;z-index:0;
-  background:
-    radial-gradient(closest-side,rgba(122,92,255,.32),transparent 70%) 18% 22%/60% 60% no-repeat,
-    radial-gradient(closest-side,rgba(55,198,255,.28),transparent 70%) 82% 18%/55% 55% no-repeat,
-    radial-gradient(closest-side,rgba(255,107,214,.24),transparent 70%) 70% 88%/60% 60% no-repeat;
-  filter:blur(6px);animation:flow 18s ease-in-out infinite alternate}
-@keyframes flow{
-  0%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}
-  50%{transform:translate3d(-4%,3%,0) rotate(6deg) scale(1.08)}
-  100%{transform:translate3d(5%,-4%,0) rotate(-5deg) scale(1.05)}
+html,body{margin:0;padding:0;height:100%;background:#fff}
+body{display:flex;flex-direction:column;overflow:hidden;
+ font-family:system-ui,-apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+ color:#14161c}
+#glow{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#fff}
+#glow i{position:absolute;display:block;border-radius:50%;filter:blur(46px);opacity:.5;
+ animation:drift linear infinite}
+#glow i:nth-child(1){width:52vw;height:52vw;left:-12vw;top:-10vh;background:radial-gradient(circle,#BFA8FF,#BFA8FF00 70%);animation-duration:19s}
+#glow i:nth-child(2){width:46vw;height:46vw;right:-10vw;top:8vh;background:radial-gradient(circle,#8FD9FF,#8FD9FF00 70%);animation-duration:23s}
+#glow i:nth-child(3){width:40vw;height:40vw;left:24vw;bottom:-14vh;background:radial-gradient(circle,#FFC9E4,#FFC9E400 70%);animation-duration:27s}
+#glow i:nth-child(4){width:34vw;height:34vw;right:6vw;bottom:-8vh;background:radial-gradient(circle,#C6FFE3,#C6FFE300 70%);animation-duration:21s}
+@keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}33%{transform:translate3d(6vw,-4vh,0) scale(1.12)}
+ 66%{transform:translate3d(-5vw,5vh,0) scale(.95)}100%{transform:translate3d(0,0,0) scale(1)}}
+#top{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding:10px 12px 8px;
+ background:rgba(255,255,255,.74);backdrop-filter:blur(14px);border-bottom:1px solid rgba(20,22,28,.06);flex:0 0 auto}
+#back{width:34px;height:34px;flex:0 0 34px;border-radius:12px;border:1px solid rgba(124,92,255,.28);
+ background:rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;
+ font-size:16px;color:#6B4CF6;cursor:pointer}
+#title{font-size:15.5px;font-weight:800;letter-spacing:.2px}
+#ver{font-size:10.5px;color:#8A8FA0;margin-left:2px;padding:2px 7px;border-radius:20px;
+ background:rgba(124,92,255,.08);border:1px solid rgba(124,92,255,.16)}
+#orient{margin-left:auto;font-size:11.5px;color:#5B6272;padding:6px 10px;border-radius:12px;
+ border:1px solid rgba(20,22,28,.1);background:rgba(255,255,255,.85);cursor:pointer;white-space:nowrap}
+#tabs{position:relative;z-index:3;display:flex;gap:7px;padding:8px 12px;overflow-x:auto;white-space:nowrap;
+ background:rgba(255,255,255,.62);backdrop-filter:blur(10px);border-bottom:1px solid rgba(20,22,28,.05);flex:0 0 auto}
+#tabs b{flex:0 0 auto;font-size:12.5px;font-weight:600;color:#5B6272;padding:7px 14px;border-radius:20px;
+ border:1px solid rgba(20,22,28,.08);background:rgba(255,255,255,.8);cursor:pointer}
+#tabs b.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,#7A5CFF,#3BC8F5);
+ box-shadow:0 6px 16px rgba(122,92,255,.28)}
+#view{position:relative;z-index:2;flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 96px}
+#err{display:none;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#FFF3F3;
+ border:1px solid #FFD2D2;color:#B4232A;font-size:12px;line-height:1.5}
+.card{background:rgba(255,255,255,.84);border:1px solid rgba(20,22,28,.07);border-radius:18px;
+ padding:14px;margin-bottom:12px;backdrop-filter:blur(16px);box-shadow:0 10px 30px rgba(24,26,48,.05)}
+.card h3{margin:0 0 3px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
+.card p.sub{margin:0 0 10px;font-size:11.5px;color:#8A8FA0;line-height:1.55}
+.tag{margin-left:auto;font-size:10.5px;font-weight:700;color:#6B4CF6;background:rgba(124,92,255,.09);
+ border:1px solid rgba(124,92,255,.18);padding:3px 9px;border-radius:20px}
+.tag.ok{color:#1B8E5B;background:rgba(27,142,91,.09);border-color:rgba(27,142,91,.2)}
+.tag.bad{color:#B4232A;background:rgba(180,35,42,.08);border-color:rgba(180,35,42,.18)}
+#addr{background:#14161c;color:#EAF2FF;border-radius:14px;padding:11px 13px;margin:2px 0 10px;
+ font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;word-break:break-all;line-height:1.5}
+#addr i{display:block;font-style:normal;font-size:10px;color:#8FA6C8;margin-bottom:4px;
+ font-family:system-ui,sans-serif}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.btn{display:block;width:100%;text-align:center;font-size:12.5px;font-weight:700;padding:11px 8px;
+ border-radius:13px;border:1px solid rgba(20,22,28,.1);background:#fff;color:#23262F;cursor:pointer}
+.btn.pri{border-color:transparent;color:#fff;background:linear-gradient(135deg,#7A5CFF,#3BC8F5);
+ box-shadow:0 8px 20px rgba(122,92,255,.26)}
+.btn.gray{background:#F5F6F9;color:#5B6272}
+.btn.warn{color:#B4232A;border-color:rgba(180,35,42,.22);background:rgba(180,35,42,.05)}
+.stat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:2px 0 10px}
+.stat div{background:rgba(255,255,255,.9);border:1px solid rgba(20,22,28,.07);border-radius:14px;
+ padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:17px;font-weight:800;letter-spacing:-.4px}
+.stat span{display:block;font-size:10px;color:#8A8FA0;margin-top:2px}
+.exp{border:1px solid rgba(20,22,28,.08);border-radius:14px;background:rgba(255,255,255,.9);
+ margin-bottom:8px;overflow:hidden}
+.exp>b{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;padding:11px 12px;cursor:pointer}
+.exp>b span.c{margin-left:auto;color:#B4B8C4;font-size:12px;transition:transform .2s}
+.exp.on>b span.c{transform:rotate(90deg)}
+.exp>div{display:none;padding:0 12px 12px;font-size:11.5px;color:#5B6272;line-height:1.7}
+.exp.on>div{display:block}
+input[type=text],input[type=password],textarea{width:100%;font-family:inherit;font-size:13px;color:#14161c;
+ border:1px solid rgba(20,22,28,.14);border-radius:12px;padding:10px 12px;background:#fff;outline:none}
+input:focus,textarea:focus{border-color:rgba(124,92,255,.55);box-shadow:0 0 0 3px rgba(124,92,255,.12)}
+textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.6;
+ resize:vertical}
+.sw{width:46px;height:26px;flex:0 0 46px;border-radius:20px;background:#DDE1E9;position:relative;
+ transition:background .2s;cursor:pointer}
+.sw:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;
+ background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s}
+.sw.on{background:linear-gradient(135deg,#7A5CFF,#3BC8F5)}
+.sw.on:after{left:23px}
+.line{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:12.5px;color:#23262F}
+.line .g{flex:1}
+.line small{display:block;color:#8A8FA0;font-size:10.5px;margin-top:2px;line-height:1.45}
+.li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:#F7F8FB;
+ margin-bottom:7px;font-size:12px}
+.li b{display:block;font-weight:700}
+.li small{color:#8A8FA0;font-size:10.5px}
+.li .x{margin-left:auto;flex:0 0 auto;color:#B4232A;font-size:11px;font-weight:700;padding:5px 10px;
+ border-radius:10px;border:1px solid rgba(180,35,42,.2);background:#fff;cursor:pointer}
+.badge{flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+ font-size:10.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,#7A5CFF,#3BC8F5)}
+.note{font-size:11px;color:#8A6A2F;background:#FFF9EC;border:1px solid #F5E2B8;border-radius:12px;
+ padding:10px 12px;line-height:1.65}
+.ok-line{font-size:12px;color:#1B8E5B}
+.dark-line{font-size:12px;color:#B4232A}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;word-break:break-all}
+#view section{display:none}
+#view section.on{display:block}
+@media (orientation:landscape){
+  #top{padding:6px 12px}
+  #tabs{padding:6px 12px}
+  #view{padding:8px 14px 40px}
+  #view section.on{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:start}
+  #view section.on>*{min-width:0}
+  .card{margin-bottom:10px}
+  textarea{min-height:150px}
 }
-#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
-
-header{display:flex;align-items:center;gap:8px;padding:12px 14px 8px}
-header .bk{font-size:13px;font-weight:800;color:#5B3DF5;padding:6px 4px}
-header h1{font-size:16px;font-weight:900;margin:0;flex:1}
-header .ver{font-size:10.5px;color:#7C8AA0;font-weight:700}
-
-.tabs{display:flex;gap:6px;padding:0 12px 10px;overflow:auto;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tabs b{flex:none;font-size:12.5px;font-weight:800;color:#57637A;padding:8px 13px;border-radius:20px;
-  background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(10px)}
-.tabs b.on{color:#fff;background:linear-gradient(135deg,#7A5CFF,#37C6FF);border-color:transparent;
-  box-shadow:0 8px 20px rgba(122,92,255,.32)}
-
-main{flex:1;overflow-y:auto;padding:0 12px calc(24px + env(safe-area-inset-bottom,0px))}
-.card{background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.95);border-radius:18px;
-  padding:14px;margin-bottom:10px;backdrop-filter:blur(16px);box-shadow:0 10px 26px rgba(60,50,120,.08)}
-.card h2{font-size:13.5px;margin:0 0 4px;font-weight:900;display:flex;align-items:center;gap:6px}
-.card h2 span{margin-left:auto;font-size:10.5px;font-weight:700;color:#7A5CFF}
-.card p{margin:0;font-size:11.5px;color:#6B7891;line-height:1.75}
-
-.big{width:100%;border:0;border-radius:15px;padding:15px;font-size:15px;font-weight:900;color:#fff;
-  background:linear-gradient(135deg,#7A5CFF,#37C6FF);box-shadow:0 12px 26px rgba(122,92,255,.34)}
-.big.stop{background:linear-gradient(135deg,#FF6B8A,#FF9D5C);box-shadow:0 12px 26px rgba(255,107,138,.3)}
-.big[disabled]{opacity:.7}
-.small{display:flex;gap:8px;margin-top:8px}
-.small b{flex:1;text-align:center;font-size:12px;font-weight:800;padding:11px 6px;border-radius:12px;
-  background:rgba(255,255,255,.9);border:1px solid #E7E3F6;color:#3B3355}
-.small b.pri{background:linear-gradient(135deg,#7A5CFF,#37C6FF);color:#fff;border-color:transparent}
-
-.bar{height:8px;border-radius:6px;background:#EDEAF9;overflow:hidden;margin-top:10px}
-.bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#7A5CFF,#37C6FF);
-  transition:width .35s ease}
-.steps{margin-top:8px;font-size:11px;color:#6B7891;line-height:1.9;min-height:16px}
-
-.addr{margin-top:10px;background:#0F1222;border-radius:13px;padding:12px;color:#B9F1FF;
-  font-family:ui-monospace,Menlo,monospace;font-size:13px;word-break:break-all}
-.addr .k{color:#6F80A8;font-size:10.5px;display:block;margin-bottom:3px;font-family:system-ui}
-.addr .row2{display:flex;align-items:center;gap:8px}
-.addr .row2 .u{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.stats div{background:rgba(255,255,255,.8);border:1px solid #ECE8FA;border-radius:13px;padding:10px 8px;text-align:center}
-.stats div b{display:block;font-size:17px;font-weight:900;color:#2B2350}
-.stats div i{font-style:normal;font-size:10px;color:#7C8AA0}
-
-.drop{border:1px solid #E9E5F8;border-radius:14px;overflow:hidden;margin-top:10px;background:rgba(255,255,255,.86)}
-.drop .hd{display:flex;align-items:center;gap:8px;padding:12px;font-size:13px;font-weight:800}
-.drop .hd em{margin-left:auto;font-style:normal;color:#8A93A8;font-size:12px}
-.drop .bd{display:none;padding:0 12px 12px;font-size:11.5px;color:#6B7891;line-height:1.8}
-.drop.on .bd{display:block}
-.drop.on .hd em{transform:rotate(90deg)}
-
-label.f{display:block;font-size:11.5px;font-weight:800;color:#57637A;margin:10px 0 4px}
-input[type=text],input[type=password],input[type=number],textarea,select{
-  width:100%;border:1px solid #E5E1F5;border-radius:11px;padding:10px 11px;font-size:13px;
-  font-family:inherit;background:#fff;color:#141A26;outline:none}
-textarea{min-height:180px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.6;resize:vertical}
-
-.row{display:flex;align-items:center;gap:10px;margin-top:10px}
-.row .lb{flex:1;font-size:12.5px;font-weight:700}
-.sw{width:46px;height:26px;border-radius:20px;background:#DDD7F0;position:relative;flex:none;transition:.2s}
-.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;
-  box-shadow:0 2px 6px rgba(0,0,0,.18)}
-.sw.on{background:linear-gradient(135deg,#7A5CFF,#37C6FF)}
-.sw.on i{left:23px}
-
-.cl{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid #F0EDF9}
-.cl:last-child{border-bottom:0}
-.cl .av{width:30px;height:30px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(135deg,#7A5CFF,#37C6FF);color:#fff;font-size:12px;font-weight:800}
-.cl .x{flex:1;min-width:0}
-.cl .x b{display:block;font-size:12px;font-weight:800}
-.cl .x i{font-style:normal;font-size:10.5px;color:#8393AB}
-.cl .ops{display:flex;gap:6px}
-.cl .ops b{font-size:11px;font-weight:800;padding:6px 10px;border-radius:9px;border:1px solid #E5DFFB;color:#5B3DF5}
-.cl .ops b.k{color:#E0455F;border-color:#F7D6DD}
-
-.note{margin-top:10px;background:rgba(255,244,229,.9);border:1px solid #FFE2BC;border-radius:12px;
-  padding:10px;font-size:11px;color:#8A5A18;line-height:1.75}
-.ok{color:#1B9C63}.bad{color:#E0455F}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;background:rgba(20,26,38,.92);color:#fff;
-  font-size:12px;padding:10px 16px;border-radius:12px;z-index:90;opacity:0;transition:.2s;pointer-events:none}
-.toast.on{opacity:1}
+@media (max-height:430px){
+  #top{padding:5px 10px}
+  #title{font-size:14px}
+  #view{padding-bottom:30px}
+  .card{padding:11px 12px}
+  #addr{font-size:11.5px;padding:9px 11px}
+  .stat b{font-size:15px}
+}
 </style>
 </head>
 <body>
-<div id="app">
-  <header>
-    <span class="bk" onclick="goBack()">‹ 返回</span>
-    <h1>服务器</h1>
-    <span class="ver" id="ver">v1.61.2</span>
-  </header>
-  <div class="tabs" id="tabs">
-    <b class="on" data-t="srv" onclick="tab('srv')">服务器</b>
-    <b data-t="sec" onclick="tab('sec')">安全</b>
-    <b data-t="set" onclick="tab('set')">设置</b>
-    <b data-t="edit" onclick="tab('edit')">修改</b>
-    <b data-t="dbg" onclick="tab('dbg')">调试</b>
-    <b data-t="about" onclick="tab('about')">关于</b>
-  </div>
-  <main id="body"></main>
+<div id="glow"><i></i><i></i><i></i><i></i></div>
+
+<div id="top">
+  <div id="back" onclick="SVclose()">‹</div>
+  <div id="title">服务器</div>
+  <div id="ver">v1.61.3</div>
+  <div id="orient" onclick="toggleOrient()">横屏</div>
 </div>
-<div class="toast" id="toast"></div>
+
+<div id="tabs">
+  <b class="on" data-t="srv" onclick="tab('srv')">服务器</b>
+  <b data-t="sec" onclick="tab('sec')">安全</b>
+  <b data-t="set" onclick="tab('set')">设置</b>
+  <b data-t="edit" onclick="tab('edit')">修改</b>
+  <b data-t="dbg" onclick="tab('dbg')">调试</b>
+  <b data-t="about" onclick="tab('about')">关于</b>
+</div>
+
+<div id="view">
+  <div id="err"></div>
+
+  <section id="s-srv" class="on">
+    <div class="card">
+      <h3>局域网服务器 <span class="tag" id="st-tag">检查中</span></h3>
+      <p class="sub" id="st-sub">点下面的按钮，手机会真的监听一个端口，同一个 WiFi 的手机、电脑都能打开。</p>
+      <div id="addr"><i>局域网地址（同一个 WiFi 用这个）</i><span id="addr-v">还没启动</span></div>
+      <div class="row" style="margin-bottom:10px">
+        <div class="btn gray" onclick="copyAddr()">复制</div>
+        <div class="btn gray" onclick="openAddr()">打开</div>
+        <div class="btn gray" onclick="shareAddr()">分享</div>
+      </div>
+      <div class="stat">
+        <div><b id="k-conn">0</b><span>正在连</span></div>
+        <div><b id="k-hit">0</b><span>访问次数</span></div>
+        <div><b id="k-byte">0</b><span>发出流量</span></div>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <div class="btn pri" id="btn-start" onclick="doStart()">启动服务器</div>
+        <div class="btn gray" onclick="doRestart()">重启服务器</div>
+      </div>
+      <div class="row">
+        <div class="btn gray" onclick="tab('edit')">查看人数</div>
+        <div class="btn warn" onclick="doStop()">关闭服务器</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>两种「别人怎么连」</h3>
+      <p class="sub">同一个屋子里用 WiFi；人在外面就要走外网那条路，下面分开说清。</p>
+      <div class="exp" onclick="exp(this)">
+        <b>📶 无线网 / WiFi 服务器 <span class="c">›</span></b>
+        <div>
+          手机和对方的设备连<b>同一个 WiFi</b>（或者你的手机开热点、对方连你的热点），把上面的地址打进浏览器就行。
+          <br><br>注意：有些公共 WiFi 开了「AP 隔离」，设备之间互相看不见，这种情况换成手机热点试。
+          <br><br><span class="mono" id="wifi-tip"></span>
+        </div>
+      </div>
+      <div class="exp" onclick="exp(this)">
+        <b>🌐 外网 / 别的网络访问 <span class="c">›</span></b>
+        <div>
+          不在同一个网络里，光有 192.168.x.x 是进不来的，因为那是局域网内部地址。要让人从外面进来，得满足一种：
+          <br>1. 家里光猫/路由器上做<b>端口映射</b>（把外网端口转到手机的 8080），再查自己的公网 IP；
+          <br>2. 用内网穿透工具（比如 cpolar、ngrok、花生壳）给你一个公网网址，把网址转到手机这个端口；
+          <br>3. 手机有公网 IPv6 时，直接用 http://[IPv6]:8080/ 也可能通。
+          <br><br>这个 App 不会假装帮你打通外网——没有公网地址就是打不通，硬说通了才是骗人。
+          <br><br>外网网址备注：<span class="mono" id="wan-tip">没填</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-sec">
+    <div class="card">
+      <h3>密码保护 <span class="tag" id="sec-tag">关闭</span></h3>
+      <p class="sub">开了之后，别人打开网页要先输密码；你自己可以带密码直接进。</p>
+      <div class="line">
+        <div class="g">要密码才能看<small>关掉就是谁都能看</small></div>
+        <div class="sw" id="sw-pwd" onclick="togglePwd()"></div>
+      </div>
+      <div style="margin:8px 0 10px">
+        <input type="text" id="pwd-in" placeholder="设一个别人猜不到的密码，比如 8888xiaoming" autocomplete="off">
+      </div>
+      <div class="row">
+        <div class="btn pri" onclick="savePwd()">保存密码</div>
+        <div class="btn gray" onclick="clearPwd()">取消密码</div>
+      </div>
+      <p class="sub" style="margin:10px 0 0">密码存在这台手机上，别人输对了才能看页面。忘了就回这里重设。</p>
+    </div>
+
+    <div class="card">
+      <h3>一键关站 <span class="tag" id="block-tag">正常开放</span></h3>
+      <p class="sub">出问题或者不想让人看的时候，一键让所有人看到「暂时关闭」。</p>
+      <div class="line">
+        <div class="g">禁止任何人访问<small>开了连你自己也进不去，关掉就恢复</small></div>
+        <div class="sw" id="sw-block" onclick="toggleBlock()"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>代码编辑</h3>
+      <p class="sub">改别人看到的那个网页：换文字、换标题、换整页都行，保存就生效。</p>
+      <div class="btn pri" onclick="tab('edit')">去改代码</div>
+    </div>
+  </section>
+
+  <section id="s-set">
+    <div class="card">
+      <h3>端口</h3>
+      <p class="sub">默认 8080。被别人占了就换一个，比如 8081、9000。</p>
+      <input type="text" id="port-in" placeholder="8080" inputmode="numeric">
+      <div class="row" style="margin-top:10px">
+        <div class="btn pri" onclick="savePort()">保存并重启</div>
+        <div class="btn gray" onclick="fillPort()">填回 8080</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>限速</h3>
+      <p class="sub">别人下载大文件时，限一下免得占满你家的网。</p>
+      <input type="text" id="rate-in" placeholder="0 = 不限速（单位 KB/s）" inputmode="numeric">
+      <div class="row" style="margin-top:10px">
+        <div class="btn pri" onclick="saveRate()">保存限速</div>
+        <div class="btn gray" onclick="saveRate(0)">不限速</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>屏幕方向</h3>
+      <div class="line">
+        <div class="g">打开时自动横屏<small>关掉就跟随手机本身的方向</small></div>
+        <div class="sw" id="sw-orient" onclick="toggleOrient()"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>外网网址备注</h3>
+      <p class="sub">你做了端口映射或内网穿透，就把公网网址记这里，方便复制。</p>
+      <input type="text" id="wan-in" placeholder="http://xxxx.ngrok.cc/">
+      <div class="row" style="margin-top:10px">
+        <div class="btn pri" onclick="saveWan()">保存</div>
+        <div class="btn gray" onclick="copyWan()">复制</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-edit">
+    <div class="card">
+      <h3>改别人看到的网页 <span class="tag" id="len-tag">0 字</span></h3>
+      <p class="sub">这就是浏览器打开时看到的那一页。改完点保存，别人刷新就变了；改坏了点恢复默认。</p>
+      <textarea id="html-in" placeholder="&lt;!doctype html&gt;..."></textarea>
+      <div class="row" style="margin-top:10px">
+        <div class="btn pri" onclick="saveHtml()">保存</div>
+        <div class="btn gray" onclick="loadHtml(1)">重新读取</div>
+        <div class="btn gray" onclick="resetHtml()">恢复默认</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>谁在连 <span class="tag" id="conn-tag">0 人</span></h3>
+      <p class="sub">踢掉就是立刻断开他这一次连接；他要再刷新还能来，想彻底不放人进来就用「一键关站」或密码。</p>
+      <div id="conn-list"><div class="li"><div><b>还没有人连</b><small>把地址发给别人试试</small></div></div></div>
+      <div class="row">
+        <div class="btn gray" onclick="kickAll()">全部断开</div>
+        <div class="btn gray" onclick="pull()">刷新</div>
+      </div>
+      <div class="note" style="margin-top:10px">想限制某个人的速度？「设置 → 限速」是全局的；单个人单独限速这一版没做，不糊你。</div>
+    </div>
+  </section>
+
+  <section id="s-dbg">
+    <div class="card">
+      <h3>版本</h3>
+      <div class="li"><div><b>编辑器</b><small id="dbg-app">1.61.3</small></div></div>
+      <div class="li"><div><b>服务器</b><small id="dbg-srv">1.61.3</small></div></div>
+      <div class="li"><div><b>页面桥</b><small id="dbg-bridge">检测中</small></div></div>
+    </div>
+    <div class="card">
+      <h3>自检</h3>
+      <p class="sub">真的去请求一次 /health，看服务器通不通。</p>
+      <div class="btn pri" onclick="selfCheck()">开始自检</div>
+      <p class="sub" id="chk-out" style="margin:10px 0 0">还没检查</p>
+    </div>
+    <div class="card">
+      <h3>日志</h3>
+      <div class="mono" id="dbg-log" style="line-height:1.8;color:#5B6272">（空）</div>
+    </div>
+    <div class="card">
+      <h3>起不来的时候看这里</h3>
+      <div class="note">
+        1. 提示「端口被占」：去设置换个端口；<br>
+        2. 地址显示「没连上 WiFi」：先连 WiFi 或开热点再启动；<br>
+        3. 提示「权限」：到系统设置里给 cosine 增强 开「附近设备 / 网络」权限；<br>
+        4. 显示「桥没接上」：说明页面和 App 没连上，退出这一页重进一次；<br>
+        5. 别人打不开：确认同一个 WiFi、关掉公共 WiFi 的 AP 隔离、或换成你的热点。
+      </div>
+    </div>
+  </section>
+
+  <section id="s-about">
+    <div class="card">
+      <h3>这一版改了什么</h3>
+      <p class="sub">1.61.3（服务器 1.61.3）</p>
+      <div class="li"><div><b>修：横屏时页面显示不全</b><small>以前横屏下面的按钮被切掉、密码框看不见，现在整页能滑，横屏自动分两栏</small></div></div>
+      <div class="li"><div><b>修：安全页没有密码输入框</b><small>输入框和开关现在是页面自带的，不再靠脚本临时画</small></div></div>
+      <div class="li"><div><b>修：启动失败没有原因</b><small>现在会说清是端口被占、没连 WiFi 还是权限</small></div></div>
+      <div class="li"><div><b>新：服务器机房 1.1</b><small>在首页「服务器」旁边，一次开几十到几百个真端口</small></div></div>
+      <div class="li"><div><b>新：关掉就真的关掉</b><small>服务器和灵动岛都不会自己弹回来</small></div></div>
+    </div>
+    <div class="card">
+      <h3>怎么用（三步）</h3>
+      <div class="note">
+        1. 手机连 WiFi，点「启动服务器」，等进度走完；<br>
+        2. 把 http://192.168.x.x:8080/ 发到另一台手机或电脑的浏览器；<br>
+        3. 想换内容就进「修改」改网页，想设密码就进「安全」。
+      </div>
+    </div>
+  </section>
+</div>
 
 <script>
-var ST={running:0,port:8080,ip:"",hits:0,bytes:0,pwd:0,block:0,rate:0,err:"",clients:[],n:0,htmlLen:0};
-var TXT={};   /* 页面里正在输入的内容，别被 2.5 秒刷新冲掉 */
-var TAB="srv";
-var STARTING=0;
-function el(id){return document.getElementById(id)}
-function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
-function call(fn){var a=[].slice.call(arguments,1);try{return JSON.parse(SV[fn].apply(null,a)||"{}")}catch(e){return {ok:0,msg:"本机接口报错"}}}
-function toast(m){var t=el("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("on")},1800)}
-function goBack(){var r=call("closePage");}
-
-/* ---------- 状态 ---------- */
-function pull(){
-  var r=call("status");
-  if(r&&r.ok){ST=r}
-  if(TAB==="srv"||TAB==="dbg"||TAB==="edit")paint();
-  else paintSmall();
+/* ---------------- 基础工具（全 ES5，老 WebView 也能跑） ---------------- */
+function $(id){return document.getElementById(id)}
+function esc(v){if(v===null||v===undefined)return "";v=String(v);
+  return v.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+var ST={running:0,port:8080,ip:"",hits:0,bytes:0,pwd:0,block:0,rate:0,err:"",htmlLen:0,n:0,
+  clients:[],app:"1.61.3",server:"1.61.3",orient:1,wan:""};
+var LOGS=[];
+function BRIDGE(){return (typeof SV!=="undefined")&&SV}
+function log(s){
+  var t=new Date(),h=("0"+t.getHours()).slice(-2),m=("0"+t.getMinutes()).slice(-2),se=("0"+t.getSeconds()).slice(-2);
+  LOGS.push(h+":"+m+":"+se+" "+s);
+  if(LOGS.length>60)LOGS.shift();
+  var el=$("dbg-log");if(el)el.innerHTML=esc(LOGS.join("\n")).replace(/\n/g,"<br>");
 }
-function paintSmall(){
-  /* 其它页只需要把人数、错误这些小数字更新掉 */
-  var n=el("nNum"),b=el("bNum"),e=el("errTxt");
-  if(n)n.textContent=(ST.n||0)+" 人";
-  if(b)b.textContent=fmtB(ST.bytes||0);
-  if(e)e.textContent=ST.err?("最近错误："+ST.err):"没有报错";
+function showErr(s){
+  var e=$("err");if(!e)return;
+  e.style.display="block";
+  e.innerHTML="页面出了点问题："+esc(s)+"<br>下面还能点的话照常用；不行就返回重进一次。";
+  log("ERR "+s);
 }
-function fmtB(n){n=n||0;if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(2)+" MB"}
-
-/* ---------- 启动 ---------- */
-function startSrv(){
-  if(STARTING)return;
-  STARTING=1;
-  var port=(el("portIn")&&el("portIn").value)||"8080";
-  paint();
-  var steps=["正在校验端口 "+port+"…","正在绑定局域网地址…","正在挂载主页…","正在等第一台设备连上来…"];
-  var i=0;
-  var tick=setInterval(function(){
-    var s=el("steps");
-    if(s){s.innerHTML=steps.slice(0,Math.min(steps.length,i+1)).map(function(x,ix){
-      return (ix<i?'<span class="ok">✓</span> ':'<span style="opacity:.5">·</span> ')+esc(x)}).join("<br>")}
-    i++;
-    if(i>steps.length){clearInterval(tick)}
-  },900);
-  setTimeout(function(){
-    var r=call("start",port);
-    clearInterval(tick);
-    STARTING=0;
-    if(r&&r.ok){
-      ST.running=1;ST.port=r.port;ST.ip=r.ip||"";
-      toast("服务器已启动："+(r.ip?("http://"+r.ip+":"+r.port):("端口 "+r.port)));
-      pull();
-    }else{
-      toast("起不来："+((r&&r.msg)||"端口被占了，换一个"));
-      var s=el("steps");if(s)s.innerHTML='<span class="bad">✗ 启动失败：'+esc((r&&r.msg)||"未知原因")+'</span>';
-      paint();
-    }
-  },3600);
+function J(fn,def){
+  try{
+    var r=fn();
+    if(!r)return def;
+    return (typeof r==="string")?JSON.parse(r):r;
+  }catch(e){log("解析失败 "+e);return def}
 }
-function stopSrv(){
-  call("stop");
-  toast("服务器已关闭，别人打不开了");
-  pull();
-}
-function restartSrv(){
-  toast("正在重启…");
-  var port=(el("portIn")&&el("portIn").value)||ST.port||8080;
-  var r=call("restart",port);
-  if(r&&r.ok){toast("已重启，端口 "+r.port);pull()}
-  else toast("重启失败："+((r&&r.msg)||"换个端口"));
+function kb(b){
+  b=b||0;
+  if(b<1024)return b+" B";
+  if(b<1048576)return (b/1024).toFixed(0)+" KB";
+  if(b<1073741824)return (b/1048576).toFixed(1)+" MB";
+  return (b/1073741824).toFixed(2)+" GB";
 }
 function urlOf(){return ST.ip?("http://"+ST.ip+":"+ST.port+"/"):""}
 function addrText(){return ST.ip?("http://"+ST.ip+":"+ST.port+"/"):"没连上 WiFi / 热点，连上再点启动"}
-function copyUrl(){
-  var u=urlOf();if(!u){toast("还没启动");return}
-  try{
-    var t=document.createElement("textarea");t.value=u;document.body.appendChild(t);t.select();
-    document.execCommand("copy");t.remove();toast("地址已复制");
-  }catch(e){toast("复制不了，长按地址选字")}
-}
-function openUrl(){var u=urlOf();if(!u){toast("还没启动");return}call("openIn",u)}
-function shareUrl(){var u=urlOf();if(!u){toast("还没启动");return}call("share",u)}
 
-/* ---------- 页 ---------- */
-function srvPage(){
-  var on=ST.running;
-  var html='<div class="card">'
-   +'<h2>局域网服务器 <span>'+(on?'运行中':'没开')+'</span></h2>'
-   +'<p>'+(on?'已经在跑了，同一个 WiFi 下的手机/电脑打开下面地址就能访问。':'点一下启动，别的设备连同一个 WiFi 就能打开你的页面。')+'</p>';
-  if(!on){
-    html+='<label class="f">端口（1024-65535，默认 8080）</label><input type="text" id="portIn" value="'+(ST.port||8080)+'">';
-    html+='<button class="big" style="margin-top:12px" onclick="startSrv()" '+(STARTING?'disabled':'')+'>'+(STARTING?'正在启动…':'启动服务器')+'</button>';
-    html+='<div class="bar"><i id="pbar" style="width:'+(STARTING?'96':'0')+'%"></i></div>';
-    html+='<div class="steps" id="steps">点启动后，会先绑端口，再挂主页，一般 1-3 秒。</div>';
-  }else{
-    html+='<div class="addr"><span class="k">局域网地址（同一个 WiFi 用这个）</span>'
-      +'<div class="row2"><b class="u">'+esc(addrText())+'</b></div></div>'
-      +'<div class="small"><b class="pri" onclick="copyUrl()">复制</b><b onclick="openUrl()">打开</b><b onclick="shareUrl()">分享</b></div>'
-      +'<div class="stats"><div><b id="nNum">'+(ST.n||0)+' 人</b><i>连接过</i></div>'
-      +'<div><b>'+(ST.hits||0)+'</b><i>访问次数</i></div>'
-      +'<div><b id="bNum">'+fmtB(ST.bytes)+'</b><i>发出流量</i></div></div>'
-      +'<div class="small"><b onclick="restartSrv()">重启服务器</b><b onclick="tab(\'edit\')">查看人数</b><b onclick="stopSrv()">关闭</b></div>';
-    html+='<div class="drop" id="d1" onclick="this.classList.toggle(\'on\')"><div class="hd">📶 无线网 / WiFi 服务器<em>›</em></div>'
-      +'<div class="bd">这就是「屋里」的地址：手机和电脑连同一个 WiFi，电脑浏览器输入 <b>'+esc(urlOf())+'</b> 就能看。'
-      +'路由器换了网段（比如 192.168.1.x → 192.168.0.x）地址会变，按页面显示的为准。</div></div>';
-    html+='<div class="drop" id="d2" onclick="this.classList.toggle(\'on\')"><div class="hd">🌐 外网 / 别的网络访问<em>›</em></div>'
-      +'<div class="bd">在别人的 WiFi、4G 下打开需要「公网地址」，这个手机自己变不出来：<br>'
-      +'① 家里宽带有公网 IP → 路由器做端口映射到本机端口；<br>'
-      +'② 没有公网 IP → 用 cpolar / ngrok / frp 这类隧道服务，把它们的网址填到「设置 → 外网地址」里，方便复制。<br>'
-      +'App 不会假装打通隧道，也不会替你连第三方账号。</div></div>';
-    if(ST.err)html+='<div class="note">最近一次出问题：'+esc(ST.err)+'（换个端口或关掉再启动通常能好）</div>';
-  }
-  html+='</div>';
-  html+='<div class="card"><h2>六个页面在做什么<span>说明</span></h2><p>'
-   +'<b>服务器</b>：开关、地址、人数、重启。<br>'
-   +'<b>安全</b>：访问密码、一键关站、代码编辑入口。<br>'
-   +'<b>设置</b>：端口、限速、横屏、外网地址备注。<br>'
-   +'<b>修改</b>：直接改别人看到的那个网页，保存/恢复默认；还能看谁在连、踢他。<br>'
-   +'<b>调试</b>：版本、访问日志、错误、连通性自测。<br>'
-   +'<b>关于</b>：这一版改了什么。</p></div>';
-  return html;
-}
-
-function secPage(){
-  var onPwd=ST.pwd?1:0,onBlk=ST.block?1:0;
-  var h='<div class="card"><h2>密码保护<span>'+(onPwd?'已开启':'没开')+'</span></h2>'
-   +'<p>开启后，别人打开地址要先输密码；你自己带 <b>?p=密码</b> 的链接可以直接进。</p>'
-   +'<div class="row"><div class="lb">要密码才能看</div><div class="sw '+(onPwd?'on':'')+'" id="swPwd" onclick="togglePwd()"><i></i></div></div>'
-   +'<div id="pwdBox" style="display:'+(onPwd?'block':'none')+'">'
-   +'<label class="f">访问密码</label><input type="text" id="pwdIn" value="'+esc(TXT.pwd||"")+'" placeholder="设一个别人猜不到的">'
-   +'<div class="small"><b class="pri" onclick="savePwd()">保存密码</b><b onclick="clearPwd()">取消密码</b></div>'
-   +'<div class="note">密码存在本机，别人输对了才能看页面。你自己忘了就回来这里重设。</div></div></div>';
-  h+='<div class="card"><h2>一键关站<span>'+(onBlk?'已关闭访问':'正常开放')+'</span></h2>'
-   +'<p>出问题或者不想让人看的时候，一键让所有人看到「暂时关闭」。</p>'
-   +'<div class="row"><div class="lb">禁止任何人访问</div><div class="sw '+(onBlk?'on':'')+'" onclick="toggleBlock()"><i></i></div></div></div>';
-  h+='<div class="card"><h2>代码编辑<span>改别人看到的页面</span></h2>'
-   +'<p>就是别人浏览器里看到的那个 HTML。改完点保存，刷新就变。</p>'
-   +'<div class="small"><b class="pri" onclick="tab(\'edit\')">去改代码</b></div></div>';
-  return h;
-}
-function togglePwd(){
-  var on=ST.pwd?1:0;
-  if(on){clearPwd();return}
-  var v=prompt("设一个访问密码（至少 4 位）","1234");
-  if(!v||v.length<4){toast("太短了，至少 4 位");return}
-  var r=call("setPwd",v);toast(r&&r.ok?"密码已开启":"设置失败");pull();
-}
-function savePwd(){
-  var v=(el("pwdIn")&&el("pwdIn").value||"").trim();
-  if(v.length<4){toast("至少 4 位");return}
-  call("setPwd",v);toast("密码已保存");pull();
-}
-function clearPwd(){call("setPwd","");toast("已取消密码");pull()}
-function toggleBlock(){call("setBlock",ST.block?"0":"1");toast(ST.block?"已恢复访问":"已关闭所有人访问");setTimeout(pull,120)}
-
-function setPage(){
-  var rate=ST.rate||0;
-  var h='<div class="card"><h2>端口与重启<span>现在 '+ST.port+'</span></h2>'
-   +'<label class="f">端口（1024-65535）</label><input type="text" id="portIn2" value="'+ST.port+'">'
-   +'<div class="small"><b class="pri" onclick="savePort()">保存并重启</b></div>'
-   +'<div class="note">换个端口能躲开「端口被占用」。1024 以下要系统权限，用不了。</div></div>';
-  h+='<div class="card"><h2>限速<span>'+(rate?rate+" KB/s":"不限速")+'</span></h2>'
-   +'<p>人多了可以限一下，免得一个人把网占满。</p>'
-   +'<label class="f">每个连接最多多少 KB/s（0 = 不限）</label><input type="number" id="rateIn" value="'+rate+'">'
-   +'<div class="small"><b class="pri" onclick="saveRate()">保存限速</b></div></div>';
-  var ori=TXT.orient!==undefined?TXT.orient:0;
-  h+='<div class="card"><h2>横屏<span>这一页的显示方向</span></h2>'
-   +'<div class="row"><div class="lb">强制横屏（默认跟随系统）</div><div class="sw '+(ori?'on':'')+'" id="swOri" onclick="toggleOrient()"><i></i></div></div>'
-   +'<div class="note">横屏更适合看地址和连接列表；切完页面会转过来，返回其他页不受影响。</div></div>';
-  h+='<div class="card"><h2>外网地址备注<span>自己填</span></h2>'
-   +'<p>用 cpolar / ngrok 之类拿到公网网址后，粘在这里方便复制给别人。App 不会替你连第三方账号。</p>'
-   +'<label class="f">外网网址（可留空）</label><input type="text" id="wanIn" placeholder="https://xxxx.cpolar.cn" value="'+esc(TXT.wan||"")+'">'
-   +'<div class="small"><b onclick="saveWan()">记住这个网址</b><b onclick="copyWan()">复制</b></div></div>';
-  return h;
-}
-function savePort(){
-  var p=(el("portIn2")&&el("portIn2").value||"").trim();
-  if(!/^\d+$/.test(p)){toast("端口要数字");return}
-  var r=call("restart",p);
-  if(r&&r.ok){toast("已用新端口重启："+r.port);pull()}
-  else toast("换端口失败："+((r&&r.msg)||"可能被占用"));
-}
-function saveRate(){
-  var v=(el("rateIn")&&el("rateIn").value||"0").trim();
-  call("setRate",v);toast("限速已保存");pull();
-}
-function toggleOrient(){
-  TXT.orient=TXT.orient?0:1;
-  call("orient",String(TXT.orient));
-  var s=el("swOri");if(s)s.classList.toggle("on");
-  toast(TXT.orient?"已切到强制横屏":"已改为跟随系统");
-}
-function saveWan(){TXT.wan=(el("wanIn")&&el("wanIn").value||"").trim();toast("记住了")}
-function copyWan(){var v=(el("wanIn")&&el("wanIn").value||TXT.wan||"").trim();if(!v){toast("先填");return}
-  try{var t=document.createElement("textarea");t.value=v;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast("已复制")}catch(e){toast("复制不了")}}
-
-function editPage(){
-  var h='<div class="card"><h2>改别人看到的网页<span>'+(ST.htmlLen||0)+' 字</span></h2>'
-   +'<p>这里就是浏览器打开时看到的那个页面。改完点保存，别人刷新就变；改坏了点恢复默认。</p>'
-   +'<label class="f">页面代码（HTML）</label>'
-   +'<textarea id="code" placeholder="<!doctype html> …">'+esc(TXT.code||"")+'</textarea>'
-   +'<div class="small"><b class="pri" onclick="saveCode()">保存</b><b onclick="loadCode()">重新读取</b><b onclick="resetCode()">恢复默认</b></div>'
-   +'<div class="note">只改这一页的内容，不用懂编程也行：找中文文字改掉就行。</div></div>';
-  h+='<div class="card"><h2>谁在连<span id="nNum2">'+(ST.n||0)+' 人</span></h2>'
-   +'<div id="clList">'+clientsHtml()+'</div>'
-   +'<div class="small"><b onclick="kickAll()">全部断开</b><b onclick="pull()">刷新</b></div>'
-   +'<div class="note">「踢」= 立刻掐掉他这次连接；他要是再刷新还会来，想彻底不让进就开「一键关站」或设密码。</div></div>';
-  return h;
-}
-function clientsHtml(){
-  if(!ST.clients||!ST.clients.length)return '<p style="font-size:11.5px;color:#8393AB">还没有人来过。把地址发给同学试试。</p>';
-  return ST.clients.map(function(c){
-    return '<div class="cl"><b class="av">'+(c.ip||"?").slice(-2)+'</b>'
-     +'<div class="x"><b>'+esc(c.ip)+'</b><i>'+esc(c.ua||"未知设备")+' · '+esc(c.path||"/")+' · '+c.sec+' 秒前 · '+fmtB(c.bytes)+'</i></div>'
-     +'<div class="ops"><b class="k" onclick="kick(\''+c.id+'\')">踢</b></div></div>';
-  }).join("");
-}
-function loadCode(){
-  var r=call("html");
-  if(r&&r.ok){TXT.code=r.html||"";paint();toast("已读取当前页面")}
-  else toast("读不到");
-}
-function saveCode(){
-  var v=(el("code")&&el("code").value||"");
-  if(!v.trim()){toast("空的不行");return}
-  TXT.code=v;
-  var r=call("setHtml",v);
-  toast(r&&r.ok?"已保存，别人刷新就能看到":"存不进去");
-}
-function resetCode(){
-  var r=call("resetHtml");
-  if(r&&r.ok){TXT.code=r.html||"";paint();toast("已恢复默认页")}
-}
-function kick(id){var r=call("kick",String(id));toast(r&&r.ok?"已踢掉":"踢不掉");setTimeout(pull,150)}
-function kickAll(){
-  if(!confirm("把现在所有连接都断开？"))return;
-  var list=(ST.clients||[]).map(function(c){return c.id});
-  list.forEach(function(id){call("kick",String(id))});
-  toast("已全部断开");setTimeout(pull,200);
-}
-
-function dbgPage(){
-  var v=call("ver");
-  var h='<div class="card"><h2>版本<span>自检</span></h2>'
-   +'<p>编辑器 <b>'+esc(v.app||"1.61.1")+'</b> · 服务器 <b>'+esc(v.server||"1.61.2")+'</b></p>'
-   +'<div class="stats"><div><b>'+(ST.running?"开":"关")+'</b><i>状态</i></div>'
-   +'<div><b>'+ST.port+'</b><i>端口</i></div><div><b>'+(ST.hits||0)+'</b><i>访问数</i></div></div>'
-   +'<div class="small"><b class="pri" onclick="selfTest()">连通性自测</b><b onclick="pull()">刷新</b></div>'
-   +'<div class="steps" id="testOut">点自测：App 会自己去访问 /health，通了说明服务器真的活着。</div></div>';
-  h+='<div class="card"><h2>错误<span id="errTxt">'+(ST.err?("最近错误："+esc(ST.err)):"没有报错")+'</span></h2>'
-   +'<p>常见问题：<br>· 端口被占用 → 设置里换 8081/9090；<br>'
-   +'· 别人打不开 → 确认同一个 WiFi、没开「一键关站」、地址是页面显示的那个；<br>'
-   +'· 开了密码却忘了 → 安全 → 取消密码，重设。</p></div>';
-  h+='<div class="card"><h2>刷新节奏<span>每 5 秒两次</span></h2>'
-   +'<p>这一页每 2.5 秒自动拉一次状态，人数、流量、错误都是活的。</p></div>';
-  return h;
-}
-function selfTest(){
-  var u=urlOf();var o=el("testOut");
-  if(!u){if(o)o.textContent="还没启动，先去服务器页点启动";return}
-  if(o)o.innerHTML="正在访问 "+esc(u)+"health …";
-  fetch(u+"health",{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
-    if(o)o.innerHTML='<span class="ok">✓ 通了</span>：/health 返回 '+esc(t)+'，服务器真的在跑。';
-  }).catch(function(e){
-    if(o)o.innerHTML='<span class="bad">✗ 没通</span>：'+esc(e.message)+'（可能还没启动完，或系统拦了本机回环）';
-  });
-}
-function aboutPage(){
-  return '<div class="card"><h2>这一版<span>1.61.1 / 服务器 1.61.2</span></h2><p>'
-   +'· 真的局域网服务器：手机开热点或连 WiFi，别的设备用地址就能打开；<br>'
-   +'· 密码保护、一键关站、限速、踢人、访问记录；<br>'
-   +'· 页面代码能直接改，保存后别人刷新就变，改坏能恢复默认；<br>'
-   +'· 横屏 / 跟随系统切换；<br>'
-   +'· 每 2.5 秒自动刷新状态。<br><br>'
-   +'做不到的：公网隧道。手机自己变不出公网地址，需要路由器端口映射或第三方隧道服务，'
-   +'页面里只给说明和填网址的地方，不假装打通。</p></div>'
-   +'<div class="card"><h2>背景<span>说明</span></h2><p>这一页的流动玻璃是用代码画的渐变在动，'
-   +'没用网上的视频素材（视频要几十 MB，塞进安装包不值当，也不一定允许转载）。</p></div>';
-}
-
-/* ---------- 渲染 ---------- */
-function paint(){
-  var b=el("body");if(!b)return;
-  var y=b.scrollTop;
-  var html=TAB==="srv"?srvPage():TAB==="sec"?secPage():TAB==="set"?setPage():
-    TAB==="edit"?editPage():TAB==="dbg"?dbgPage():aboutPage();
-  b.innerHTML=html;
-  if(TAB==="edit"&&!TXT.code){loadCode()}
-  b.scrollTop=y;
-  var bar=el("pbar");if(bar&&ST.running)bar.style.width="100%";
-}
+/* ---------------- 页签 ---------------- */
+var CUR="srv";
 function tab(t){
-  /* 切页前把输入框里的东西记下来，别被刷新冲掉 */
-  if(TAB==="set"){
-    if(el("wanIn"))TXT.wan=el("wanIn").value;
-    if(el("rateIn"))TXT.rate=el("rateIn").value;
+  CUR=t;
+  var bs=$("tabs").getElementsByTagName("b");
+  for(var i=0;i<bs.length;i++){
+    bs[i].className=(bs[i].getAttribute("data-t")===t)?"on":"";
   }
-  if(TAB==="edit"&&el("code"))TXT.code=el("code").value;
-  if(TAB==="sec"&&el("pwdIn"))TXT.pwd=el("pwdIn").value;
-  TAB=t;
-  [].forEach.call(document.querySelectorAll("#tabs b"),function(x){x.classList.toggle("on",x.getAttribute("data-t")===t)});
-  if(t!=="edit")TXT.code="";
+  var secs=["srv","sec","set","edit","dbg","about"];
+  for(var j=0;j<secs.length;j++){
+    var el=$("s-"+secs[j]);
+    if(el)el.className=(secs[j]===t)?"on":"";
+  }
+  $("view").scrollTop=0;
+  if(t==="edit")loadHtml(0);
+  if(t==="set")fillSettings();
+  if(t==="dbg")fillDbg();
+  log("切到 "+t);
+}
+
+/* ---------------- 状态 ---------------- */
+function pull(){
+  if(!BRIDGE())return;
+  var d=J(function(){return SV.status()},null);
+  if(!d||!d.ok){if(d&&d.msg)showErr(d.msg);return}
+  ST.running=d.running?1:0;ST.port=d.port||ST.port;ST.ip=d.ip||"";ST.hits=d.hits||0;
+  ST.bytes=d.bytes||0;ST.pwd=d.pwd?1:0;ST.block=d.block?1:0;ST.rate=d.rate||0;
+  ST.err=d.err||"";ST.htmlLen=d.htmlLen||0;ST.clients=d.clients||[];ST.n=d.n||0;
   paint();
 }
-/* 每 5 秒两次 */
-setInterval(pull,2500);
-/* 有输入框的页，刷新时只更新数字，不重绘整个表单，免得打字被打断 */
-var oldPaint=pull;
-pull=function(){
-  var r=call("status");
-  if(r&&r.ok)ST=r;
-  if(TAB==="srv"||TAB==="dbg"||(TAB==="edit"&&!document.activeElement.tagName.match(/TEXTAREA|INPUT/))){
-    if(TAB==="srv"||TAB==="dbg")paint();
-    else{ /* edit：只刷新连接列表和计数 */
-      var l=el("clList");if(l)l.innerHTML=clientsHtml();
-      var n2=el("nNum2");if(n2)n2.textContent=(ST.n||0)+" 人";
-    }
-  }else paintSmall();
+function paint(){
+  var tg=$("st-tag"),sub=$("st-sub");
+  if(tg){
+    if(ST.running){tg.className="tag ok";tg.textContent="运行中"}
+    else if(ST.err){tg.className="tag bad";tg.textContent="有问题"}
+    else{tg.className="tag";tg.textContent="未启动"}
+  }
+  if(sub)sub.textContent=ST.running
+    ?"已经在跑了，同一个 WiFi 的手机 / 电脑打开下面的地址就能看。"
+    :(ST.err?("上次没起来："+ST.err):"点下面的按钮，手机会真的监听一个端口，同一个 WiFi 的手机、电脑都能打开。");
+  if($("addr-v"))$("addr-v").textContent=ST.running?addrText():"还没启动";
+  if($("k-conn"))$("k-conn").textContent=(ST.clients&&ST.clients.length)||0;
+  if($("k-hit"))$("k-hit").textContent=ST.hits;
+  if($("k-byte"))$("k-byte").textContent=kb(ST.bytes);
+  if($("btn-start"))$("btn-start").textContent=ST.running?"已经在运行":"启动服务器";
+  if($("sw-pwd"))$("sw-pwd").className=ST.pwd?"sw on":"sw";
+  if($("sec-tag")){$("sec-tag").className=ST.pwd?"tag ok":"tag";$("sec-tag").textContent=ST.pwd?"已开启":"关闭"}
+  if($("sw-block"))$("sw-block").className=ST.block?"sw on":"sw";
+  if($("block-tag")){$("block-tag").className=ST.block?"tag bad":"tag ok";$("block-tag").textContent=ST.block?"正在关站":"正常开放"}
+  if($("sw-orient"))$("sw-orient").className=ST.orient?"sw on":"sw";
+  if($("orient"))$("orient").textContent=ST.orient?"横屏":"跟随";
+  if($("wan-tip"))$("wan-tip").textContent=ST.wan||"没填";
+  if($("wifi-tip"))$("wifi-tip").textContent=ST.running?("现在这台："+urlOf()):"先启动服务器";
+  if($("len-tag"))$("len-tag").textContent=ST.htmlLen+" 字";
+  paintConn();
+}
+function paintConn(){
+  var box=$("conn-list");if(!box)return;
+  var cs=ST.clients||[];
+  if($("conn-tag")){$("conn-tag").className=cs.length?"tag ok":"tag";$("conn-tag").textContent=cs.length+" 人"}
+  if(!cs.length){
+    box.innerHTML='<div class="li"><div><b>还没有人连</b><small>把地址发给别人试试</small></div></div>';
+    return;
+  }
+  var h="";
+  for(var i=0;i<cs.length;i++){
+    var c=cs[i];
+    h+='<div class="li"><div class="badge">'+esc(String(c.ip).split(".").pop())+'</div>'
+      +'<div style="min-width:0"><b>'+esc(c.ip)+'</b><small>'+esc(c.ua)+' · '+esc(c.sec)+' 秒前 · '+kb(c.bytes)+'</small></div>'
+      +'<div class="x" onclick="kick('+c.id+')">踢</div></div>';
+  }
+  box.innerHTML=h;
+}
+
+/* ---------------- 动作 ---------------- */
+function doStart(){
+  if(!BRIDGE()){showErr("桥没接上（页面和 App 没连上），返回重进这一页");return}
+  if($("st-sub"))$("st-sub").textContent="正在启动，最多等 5 秒…";
+  log("点启动");
+  var d=J(function(){return SV.start(String(ST.port||8080))},null);
+  if(!d||!d.ok){
+    showErr((d&&d.msg)?d.msg:"启动失败，原因不明");
+    if($("st-tag")){$("st-tag").className="tag bad";$("st-tag").textContent="启动失败"}
+    return;
+  }
+  ST.running=1;ST.port=d.port;ST.ip=d.ip||"";ST.err="";
+  log("启动成功 端口 "+d.port+" ip "+d.ip+" 用了 "+(d.ms||0)+"ms");
+  pull();
+}
+function doStop(){
+  J(function(){return SV.stop()},null);
+  ST.running=0;ST.err="";
+  log("关闭服务器");
+  paint();
+}
+function doRestart(){
+  if($("st-sub"))$("st-sub").textContent="正在重启…";
+  var d=J(function(){return SV.restart(String(ST.port||8080))},null);
+  if(!d||!d.ok){showErr((d&&d.msg)?d.msg:"重启失败");return}
+  ST.running=1;ST.port=d.port;ST.ip=d.ip||"";
+  log("重启完成 端口 "+d.port);
+  pull();
+}
+function copyText(t){
+  try{
+    var ta=document.createElement("textarea");
+    ta.value=t;ta.style.position="fixed";ta.style.left="-9999px";
+    document.body.appendChild(ta);ta.select();document.execCommand("copy");
+    document.body.removeChild(ta);
+    log("复制："+t);
+    if($("addr-v")){$("addr-v").textContent="已复制，去发给别人吧";setTimeout(function(){paint()},1500)}
+  }catch(e){alert(t)}
+}
+function copyAddr(){
+  var u=urlOf();
+  if(!u){alert("还没启动，没有地址可复制");return}
+  copyText(u);
+}
+function openAddr(){
+  var u=urlOf();
+  if(!u){alert("还没启动");return}
+  J(function(){return SV.openIn(u)},null);
+}
+function shareAddr(){
+  var u=urlOf();
+  if(!u){alert("还没启动");return}
+  var d=J(function(){return SV.share(u)},null);
+  if(d&&!d.ok)alert((d.msg)||"分享不了");
+}
+function exp(el){el.className=(el.className==="exp")?"exp on":"exp"}
+
+/* 密码 */
+function togglePwd(){
+  if(!BRIDGE())return;
+  if(ST.pwd){
+    J(function(){return SV.setPwd("")},null);
+    ST.pwd=0;log("关闭密码");paint();return;
+  }
+  var v=$("pwd-in").value;
+  if(!v||v.length<3){alert("先在输入框里填一个密码（至少 3 位），再打开开关");return}
+  J(function(){return SV.setPwd(v)},null);
+  ST.pwd=1;log("开启密码");paint();
+}
+function savePwd(){
+  if(!BRIDGE())return;
+  var v=$("pwd-in").value;
+  if(!v||v.length<3){alert("密码至少 3 位");return}
+  J(function(){return SV.setPwd(v)},null);
+  ST.pwd=1;
+  if($("pwd-in"))$("pwd-in").value="";
+  alert("密码已保存。别人打开要输这个密码，你自己可以带 ?p=密码 直接进。");
+  paint();
+}
+function clearPwd(){
+  J(function(){return SV.setPwd("")},null);
+  ST.pwd=0;if($("pwd-in"))$("pwd-in").value="";
+  log("取消密码");paint();
+}
+function toggleBlock(){
+  if(!BRIDGE())return;
+  var want=ST.block?0:1;
+  J(function(){return SV.setBlock(want?"1":"0")},null);
+  ST.block=want;log("关站 "+(want?"开":"关"));paint();
+}
+
+/* 设置 */
+function fillSettings(){
+  if($("port-in"))$("port-in").value=String(ST.port||8080);
+  if($("rate-in"))$("rate-in").value=String(ST.rate||0);
+  if($("wan-in"))$("wan-in").value=ST.wan||"";
+}
+function savePort(){
+  var p=parseInt($("port-in").value,10);
+  if(!p||p<1024||p>65535){alert("端口要在 1024 到 65535 之间");return}
+  var d=J(function(){return SV.restart(String(p))},null);
+  if(!d||!d.ok){alert((d&&d.msg)||"换端口失败");return}
+  ST.running=1;ST.port=d.port;ST.ip=d.ip||"";
+  log("换端口 "+d.port);alert("端口已换成 "+d.port+"，地址也跟着变了");paint();
+}
+function fillPort(){$("port-in").value="8080"}
+function saveRate(v){
+  var k=(v===0)?0:parseInt($("rate-in").value,10);
+  if(isNaN(k)||k<0){alert("填个数字，0 表示不限速");return}
+  J(function(){return SV.setRate(String(k))},null);
+  ST.rate=k;log("限速 "+k+"KB/s");alert(k?("已限速 "+k+" KB/s"):"已取消限速");paint();
+}
+function saveWan(){
+  ST.wan=$("wan-in").value.trim();
+  try{localStorage.setItem("srv_wan",ST.wan)}catch(e){}
+  log("外网备注 "+ST.wan);paint();alert("记下了");
+}
+function copyWan(){
+  if(!ST.wan){alert("还没填");return}
+  copyText(ST.wan);
+}
+function toggleOrient(){
+  ST.orient=ST.orient?0:1;
+  J(function(){return SV.orient(String(ST.orient))},null);
+  log("方向 "+(ST.orient?"横屏":"跟随"));paint();
+}
+
+/* 改网页 */
+var HTML_LOADED=0;
+function loadHtml(force){
+  if(!BRIDGE())return;
+  if(HTML_LOADED&&!force)return;
+  var d=J(function(){return SV.html()},null);
+  if(!d||!d.ok){showErr("读不到网页内容");return}
+  if($("html-in"))$("html-in").value=d.html||"";
+  HTML_LOADED=1;
+  if($("len-tag"))$("len-tag").textContent=((d.html||"").length)+" 字";
+  log("读取网页 "+(d.html||"").length+" 字");
+}
+function saveHtml(){
+  var v=$("html-in").value;
+  if(!v){alert("内容是空的，至少写点字");return}
+  var d=J(function(){return SV.setHtml(v)},null);
+  if(!d||!d.ok){alert((d&&d.msg)||"保存失败");return}
+  log("保存网页 "+v.length+" 字");
+  alert("已保存。别人刷新页面就是新的了。");
+}
+function resetHtml(){
+  if(!confirm("恢复成默认的那一页？你改的内容会没掉。"))return;
+  var d=J(function(){return SV.resetHtml()},null);
+  if(!d||!d.ok){alert("恢复失败");return}
+  if($("html-in"))$("html-in").value=d.html||"";
+  log("恢复默认网页");
+}
+function kick(id){
+  var d=J(function(){return SV.kick(String(id))},null);
+  if(d&&!d.ok){alert(d.msg||"踢不掉");return}
+  log("踢掉 "+id);pull();
+}
+function kickAll(){
+  if(!confirm("把现在连着的人全部断开？"))return;
+  var cs=ST.clients||[];
+  for(var i=0;i<cs.length;i++){(function(cid){J(function(){return SV.kick(String(cid))},null)})(cs[i].id)}
+  log("全部断开 "+cs.length+" 人");
+  setTimeout(pull,300);
+}
+
+/* 调试 */
+function fillDbg(){
+  var d=J(function(){return SV.ver()},null);
+  if(d){
+    if($("dbg-app"))$("dbg-app").textContent=d.app||"?";
+    if($("dbg-srv"))$("dbg-srv").textContent=d.server||"?";
+  }
+  if($("dbg-bridge"))$("dbg-bridge").textContent=BRIDGE()?"已接上（SV 可用）":"没接上";
+  if($("dbg-log"))$("dbg-log").innerHTML=esc(LOGS.join("\n")).replace(/\n/g,"<br>")||"（空）";
+}
+function selfCheck(){
+  var out=$("chk-out");
+  if(!ST.running){out.innerHTML='<span class="dark-line">服务器没启动，先回去点启动</span>';return}
+  out.textContent="正在请求 "+urlOf()+"health …";
+  try{
+    var x=new XMLHttpRequest();
+    x.open("GET",urlOf()+"health",true);
+    x.onreadystatechange=function(){
+      if(x.readyState!==4)return;
+      if(x.status===200){
+        out.innerHTML='<span class="ok-line">通了：HTTP 200，返回 '+esc(String(x.responseText).slice(0,60))+'</span>';
+        log("自检 200");
+      }else{
+        out.innerHTML='<span class="dark-line">不通：HTTP '+x.status+'（401 说明开了密码，403 说明在关站）</span>';
+        log("自检 "+x.status);
+      }
+    };
+    x.send();
+  }catch(e){
+    out.innerHTML='<span class="dark-line">请求发不出去：'+esc(e.message||e)+'</span>';
+  }
+}
+function SVclose(){
+  if(BRIDGE()){J(function(){return SV.closePage()},null)}
+  else{history.back()}
+}
+
+/* ---------------- 启动 ---------------- */
+function boot(){
+  if(!BRIDGE()){showErr("桥没接上：页面没拿到 App 的能力。返回重进一次这一页。")}
+  try{
+    var d=J(function(){return SV.ver()},null);
+    if(d&&d.ok){ST.app=d.app||ST.app;ST.server=d.server||ST.server}
+    try{ST.wan=localStorage.getItem("srv_wan")||""}catch(e){}
+    pull();
+    log("页面起来了");
+  }catch(e){showErr(e.message||String(e))}
+  setInterval(function(){if(BRIDGE())pull()},2500);
+}
+window.onerror=function(m,src,l){
+  try{showErr((m||"未知错误")+" @第"+(l||"?")+"行")}catch(e){}
+  return true;
 };
-pull();
+if(document.readyState==="complete"||document.readyState==="interactive"){setTimeout(boot,0)}
+else{window.addEventListener("DOMContentLoaded",boot,false)}
 </script>
 </body>
 </html>
