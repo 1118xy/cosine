@@ -89,7 +89,7 @@ public class FloatBall extends Service {
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         goForeground();
         inst = this;
-        if (view != null) { if (intent != null) handle(intent); return START_STICKY; }
+        if (view != null) { if (intent != null) handle(intent); return START_NOT_STICKY; }
         try {
             SharedPreferences p = getSharedPreferences("toolbox", MODE_PRIVATE);
             JSONObject o = new JSONObject(p.getString("float", "{}"));
@@ -123,7 +123,7 @@ public class FloatBall extends Service {
             stopSelf();
         }
         if (intent != null) handle(intent);
-        return START_STICKY;
+        return START_NOT_STICKY;
     }
 
     /* ---------- 页面调过来的动作 ---------- */
@@ -247,6 +247,23 @@ public class FloatBall extends Service {
 
     public void next() { if (!list.isEmpty()) playIdx((idx + 1) % list.size()); }
     public void prev() { if (!list.isEmpty()) playIdx((idx - 1 + list.size()) % list.size()); }
+
+    /** 一次性关掉：把悬浮窗从屏幕上摘掉、停播放、撤通知、停服务。 */
+    public void shutdown() {
+        try { ui.removeCallbacks(ticker); } catch (Throwable ignored) { }
+        stopAll();
+        try { if (wm != null && view != null) wm.removeViewImmediate(view); } catch (Throwable ignored) { }
+        view = null;
+        island = null;
+        try { stopForeground(true); } catch (Throwable ignored) { }
+        try {
+            android.app.NotificationManager nm = (android.app.NotificationManager)
+                    getSystemService(NOTIFICATION_SERVICE);
+            if (nm != null) nm.cancelAll();
+        } catch (Throwable ignored) { }
+        inst = null;
+        stopSelf();
+    }
 
     public void stopAll() {
         try { if (mp != null) { mp.stop(); mp.release(); } } catch (Throwable ignored) { }

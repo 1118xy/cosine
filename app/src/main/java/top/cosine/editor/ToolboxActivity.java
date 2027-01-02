@@ -1013,6 +1013,7 @@ public class ToolboxActivity extends Activity {
                 else if ("model".equals(key)) cls = ModelToolsActivity.class;
                 else if ("laptop".equals(key)) cls = Win10Activity.class;
                 else if ("thermal".equals(key)) cls = ThermalActivity.class;
+                else if ("server".equals(key)) cls = ServerActivity.class;
                 else if ("editor".equals(key) || "plus".equals(key)) cls = MainActivity.class;
                 if (cls == null) {
                     // 别的版本：按包名直接叫起来，装了才叫得动
@@ -1385,7 +1386,11 @@ public class ToolboxActivity extends Activity {
                     return "{\"ok\":1,\"on\":1}";
                 }
                 if ("off".equals(a)) {
+                    try {
+                        if (FloatBall.inst != null) FloatBall.inst.shutdown();
+                    } catch (Throwable ignored) { }
                     stopService(new Intent(ToolboxActivity.this, FloatBall.class));
+                    FloatBall.inst = null;
                     rec("关闭灵动岛");
                     return "{\"ok\":1,\"on\":0}";
                 }

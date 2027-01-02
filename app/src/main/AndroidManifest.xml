@@ -229,6 +229,10 @@
         <activity android:name=".ToolboxActivity" android:exported="false" android:theme="@android:style/Theme.NoTitleBar" />
 
         <!-- 工具箱的悬浮窗：长按变麦克风 -->
+        <activity android:name=".ServerActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@android:style/Theme.NoTitleBar"/>
+
         <activity android:name=".WebViewActivity" android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:theme="@android:style/Theme.NoTitleBar"/>
