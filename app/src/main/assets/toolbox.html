@@ -104,6 +104,17 @@ body.dark .dock{background:rgba(18,16,26,.72);border-top-color:rgba(255,255,255,
 .chips b{font-size:11.5px;font-weight:800;padding:6px 9px;border-radius:7px;background:#fff;color:var(--ink);border:1px solid var(--line)}
 .chips b.on{background:var(--pp);color:#fff;border-color:var(--pp)}
 .hint{font-size:11px;color:var(--ink3);line-height:1.75;margin:6px 0}
+.ftgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.ftcard{display:flex;align-items:center;gap:8px;background:#F7F5FF;border:1px solid #EDE8FF;border-radius:13px;
+  padding:10px 9px;position:relative;overflow:hidden}
+.ftcard .ftic{width:32px;height:32px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#7A5CFF,#37E6FF);color:#fff;font-size:13px;font-weight:800}
+.ftcard div{min-width:0}
+.ftcard div b{display:block;font-size:12.5px;color:#1A1630;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ftcard div i{font-style:normal;font-size:10px;color:#8393AB;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ftcard em{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-style:normal;color:#B9B3D6;font-size:16px}
+.fres{background:#0F0D1F;color:#B7F3FF;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.75;
+  white-space:pre-wrap;word-break:break-word;margin-top:8px;min-height:44px;font-family:ui-monospace,Menlo,monospace}
 .songbox{max-height:44vh;overflow:auto}
 .song{display:flex;align-items:center;gap:9px;padding:9px 4px;border-bottom:1px solid #F1EEFB}
 .song.on{background:rgba(122,92,255,.08)}
@@ -283,7 +294,7 @@ body.dark.glass .mkrow,body.dark.glass .tile,body.dark.glass .vrow,body.dark.gla
     <b onclick="openPanel('island')">灵动岛</b>
     <b onclick="openPanel('fun')">娱乐</b>
     <b onclick="openPanel('thermal')">热成像</b>
-    <b onclick="openPanel('win9')">Win9</b>
+    <b onclick="openPanel('suite')">功能</b>
     <b onclick="openPanel('theme')">背景</b>
     <b onclick="openPanel('tpl')">模板</b>
     <b onclick="openPanel('ai')">AI</b>
@@ -570,7 +581,7 @@ var SYSACTS=[
  ["统计","工程/版本/体积","panel:stats"],["操作记录","最近动作","panel:log"],
  ["回收站","还原删掉的","panel:trash"],["模板","现成六个","panel:tpl"],
  ["AI 对话","填接口写代码","panel:ai"],["评析工程","打分+问题","panel:score"],
- ["历史版本","1.0 到现在","panel:hist"],["灵动岛","听歌 + 激光线条","panel:island"],["娱乐","音乐库/小游戏/段子","panel:fun"],["热成像仪","伪彩看温度","panel:thermal"],["Windows 9","手机桌面版","panel:win9"],["悬浮窗","球的大小颜色","panel:float"],
+ ["历史版本","1.0 到现在","panel:hist"],["灵动岛","听歌 + 激光线条","panel:island"],["娱乐","音乐库/小游戏/段子","panel:fun"],["热成像仪","伪彩看温度","panel:thermal"],["功能大全","34 个真能用的小工具","panel:suite"],["悬浮窗","球的大小颜色","panel:float"],
  ["动画灵敏度","0.2-2 倍","panel:sens"],["背景 · 角色风","真实高清角色图","panel:theme"],
  ["流动玻璃","毛玻璃+流光","act:glass"],["灵动岛","顶部胶囊","act:island"],
  ["音乐特效","跳动音浪","act:music"],["激光扫光","三道紫光","act:laser"],
@@ -1390,7 +1401,7 @@ function findTool(t){for(var i=0;i<TOOLS.length;i++)if(TOOLS[i].t===t)return TOO
 <script>
 function fmt(t){try{var d=new Date(t||Date.now());return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}catch(e){return ""}}
 function isFav(n){return (S.fav||[]).indexOf(n)>=0}
-function icHtml(p){if(p&&p.iconImg)return '<img src="'+esc(p.iconImg)+'" alt="">';if(p&&p.icon&&p.icon!=="app")return esc(p.icon);return "C"}
+function icHtml(p){if(p&&p.iconImg)return '<img src="'+esc(p.iconImg)+'" alt="">';if(p&&p.icon&&p.icon!=="app")return esc(p.icon);return '<img src="appicon.png" alt="">'}
 function projBody(){
   var q=((el("q")&&el("q").value)||"").trim().toLowerCase();
   var list=(S.projects||[]).filter(function(p){
@@ -1423,7 +1434,7 @@ function projBody(){
 var IS={on:0,playing:0,title:"",pos:0,dur:0,n:0,sens:60,style:"laser"};
 function heroHtml(){
   return '<div class="hero">'
-   +'<div class="ht">cosine 增强 · 1.60.0</div>'
+   +'<div class="ht">cosine 增强 · 1.61.0</div>'
    +'<div class="hs">右侧工程区就是你的所有工程；下面是这次留下的四个入口<br>一万项工具已按你的要求移除，只留灵动岛和听歌</div>'
    +'<div class="hgrid"><div class="hcell"><b>'+S.projects.length+'</b><i>我的工程</i></div>'
    +'<div class="hcell"><b>'+(IS.n||0)+'</b><i>歌单首数</i></div>'
@@ -1432,7 +1443,7 @@ function heroHtml(){
    +'<b class="hb ghost" onclick="openPanel(\'island\')">灵动岛</b>'
    +'<b class="hb ghost" onclick="openPanel(\'fun\')">娱乐</b></div>'
    +'<div class="hrow" style="margin-top:8px"><b class="hb ghost" onclick="openPanel(\'thermal\')">热成像仪</b>'
-   +'<b class="hb ghost" onclick="openPanel(\'win9\')">Windows 9</b></div></div>';
+   +'<b class="hb ghost" onclick="openPanel(\'suite\')">功能大全</b></div></div>';
 }
 function islState(r){
   if(!r)return;
@@ -1557,7 +1568,7 @@ function load(silent){
 }
 </script>
 <script>
-var PANELS={},TITLES={set:"设置",versions:"切换 Cosine 版本系统",more:"更多",tpl:"模板",ai:"AI 对话",score:"评析",log:"计 · 操作记录",trash:"回收站",files:"资料",doc:"使用说明",help:"问",theme:"背景 · 角色风",float:"悬浮窗",island:"灵动岛 · 听歌",fun:"娱乐 · 玩起来",thermal:"热成像仪",win9:"Windows 9",pick:"选歌 · 听歌",g2048:"2048",gsnake:"贪吃蛇",gmemory:"记忆翻牌",gmole:"打地鼠",greact:"反应测试",gguess:"猜数字",stats:"统计",hist:"历史版本",edit:"改工程",privacy:"隐私政策",permdoc:"权限说明",perm:"权限",about:"本包信息",device:"设备信息",sens:"动画灵敏度",tools:"工具 · "+TOTAL+" 项",look:"外观与特效",sys:"系统与安全",ver:"版本与更新",proj:"工程操作",tool:"小工具"};
+var PANELS={},TITLES={set:"设置",versions:"切换 Cosine 版本系统",more:"更多",tpl:"模板",ai:"AI 对话",score:"评析",log:"计 · 操作记录",trash:"回收站",files:"资料",doc:"使用说明",help:"问",theme:"背景 · 角色风",float:"悬浮窗",island:"灵动岛 · 听歌",fun:"娱乐 · 玩起来",thermal:"热成像仪",pick:"选歌 · 听歌",suite:"功能大全",feat:"功能",g2048:"2048",gsnake:"贪吃蛇",gmemory:"记忆翻牌",gmole:"打地鼠",greact:"反应测试",gguess:"猜数字",stats:"统计",hist:"历史版本",edit:"改工程",privacy:"隐私政策",permdoc:"权限说明",perm:"权限",about:"本包信息",device:"设备信息",sens:"动画灵敏度",tools:"工具 · "+TOTAL+" 项",look:"外观与特效",sys:"系统与安全",ver:"版本与更新",proj:"工程操作",tool:"小工具"};
 function openPanel(name,arg,sub){
   try{
     var fn=PANELS[name];
@@ -1964,6 +1975,273 @@ PANELS.pick=function(){
    +'<div class="msgbox">扫的是手机音乐库（最多 300 首），只读歌名/歌手/时长，不复制文件、不上传。\n选好点「开始听」，灵动岛会挂着放，切到别的应用也看得见。</div></div>';
 };
 
+/* ===== 1.61.0 功能大全：每一条都是真算 / 真转，点了立刻出结果 ===== */
+var FT=[
+/* ---------- 文本 ---------- */
+{k:"count",t:"字数统计",d:"字数 / 行数 / 字节",ic:"✍",g:"文本",f:[["文本","今天天气很好，适合出门"]] ,r:function(v){
+  var s=v[0]||"";
+  var bytes=0;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);bytes+= c<128?1:(c<2048?2:3);}
+  return "总字符 "+s.length+"\n去空格 "+s.replace(/\s/g,"").length+"\n行数 "+(s?s.split("\n").length:0)+"\nUTF-8 约 "+bytes+" 字节";
+}},
+{k:"case",t:"大小写转换",d:"全大写 / 全小写 / 首字母",ic:"Aa",g:"文本",f:[["文本","Hello Cosine 世界"]] ,r:function(v){
+  var s=v[0]||"";
+  return "全大写 "+s.toUpperCase()+"\n全小写 "+s.toLowerCase()+"\n首字母大写 "+s.replace(/(^|\s)(\S)/g,function(a,b,c){return b+c.toUpperCase()});
+}},
+{k:"clean",t:"去空行去重",d:"一键整理粘贴的文本",ic:"≡",g:"文本",f:[["文本","第一行\n\n第一行\n第二行\n\n  \n第三行"]] ,r:function(v){
+  var lines=(v[0]||"").split("\n").map(function(x){return x.trim()}).filter(function(x){return x!==""});
+  var uniq=[];lines.forEach(function(x){if(uniq.indexOf(x)<0)uniq.push(x)});
+  return "清理后 "+uniq.length+" 行：\n"+uniq.join("\n");
+}},
+{k:"sortline",t:"行排序",d:"按字数或字母",ic:"⇅",g:"文本",f:[["文本","香蕉\n苹果\n橙子"],["方式（长度/字母）","长度"]] ,r:function(v){
+  var lines=(v[0]||"").split("\n").filter(function(x){return x.trim()!==""});
+  if((v[1]||"").indexOf("字母")>=0)lines.sort(function(a,b){return a.localeCompare(b,"zh")});
+  else lines.sort(function(a,b){return a.length-b.length});
+  return lines.join("\n");
+}},
+{k:"replace",t:"查找替换",d:"全部替换，支持多行",ic:"⇄",g:"文本",f:[["原文","cosine 工具箱 工具箱"],["查找","工具箱"],["替换成","cosine"]] ,r:function(v){
+  var s=v[0]||"",a=v[1]||"",b=v[2]||"";
+  if(!a)return "请填要查找的内容";
+  var n=s.split(a).length-1;
+  return "替换 "+n+" 处：\n"+s.split(a).join(b);
+}},
+/* ---------- 编码 ---------- */
+{k:"b64e",t:"Base64 编码",d:"文本转 Base64",ic:"64",g:"编码",f:[["文本","cosine"]] ,r:function(v){
+  try{return btoa(unescape(encodeURIComponent(v[0]||"")))}catch(e){return "编不了：含不支持字符"}
+}},
+{k:"b64d",t:"Base64 解码",d:"Base64 转文本",ic:"64",g:"编码",f:[["Base64","Y29zaW5l"]] ,r:function(v){
+  try{return decodeURIComponent(escape(atob((v[0]||"").trim())))}catch(e){return "这段不是合法 Base64"}
+}},
+{k:"urle",t:"URL 编码",d:"中文链接参数用",ic:"%",g:"编码",f:[["文本","搜索 原神 攻略"]] ,r:function(v){return encodeURIComponent(v[0]||"")}},
+{k:"urld",t:"URL 解码",d:"还原成中文",ic:"%",g:"编码",f:[["编码文本","%E5%8E%9F%E7%A5%9E"]] ,r:function(v){
+  try{return decodeURIComponent(v[0]||"")}catch(e){return "这段解不开"}
+}},
+{k:"json",t:"JSON 美化",d:"压缩的也能排整齐",ic:"{}",g:"编码",f:[["JSON","{\"a\":1,\"b\":[1,2]}"]] ,r:function(v){
+  try{return JSON.stringify(JSON.parse(v[0]||"{}"),null,2)}catch(e){return "不是合法 JSON："+e.message}
+}},
+/* ---------- 数字 ---------- */
+{k:"len",t:"长度换算",d:"米 / 厘米 / 英寸 / 英尺 / 里",ic:"↔",g:"数字",f:[["数值","1"],["单位（米/厘米/英寸/英尺/里）","米"]] ,r:function(v){
+  var n=parseFloat(v[0]);if(!isFinite(n))return "填个数字";
+  var u=(v[1]||"米").trim(),m={米:1,厘米:0.01,毫米:0.001,千米:1000,英寸:0.0254,英尺:0.3048,里:500,码:0.9144}[u];
+  if(!m)return "单位只认：米/厘米/毫米/千米/英寸/英尺/里/码";
+  var base=n*m;
+  return n+u+" = "+nfx(base)+" 米\n= "+(base*100).toFixed(1)+" 厘米\n= "+(base/0.0254).toFixed(2)+" 英寸\n= "+(base/0.3048).toFixed(2)+" 英尺\n= "+(base/1000).toFixed(3)+" 千米\n= "+(base/500).toFixed(3)+" 里";
+}},
+{k:"weight",t:"重量换算",d:"克 / 斤 / 千克 / 磅 / 两",ic:"⚖",g:"数字",f:[["数值","1"],["单位（克/斤/千克/磅/两）","斤"]] ,r:function(v){
+  var n=parseFloat(v[0]);if(!isFinite(n))return "填个数字";
+  var u=(v[1]||"斤").trim(),k={克:0.001,斤:0.5,千克:1,公斤:1,磅:0.4536,两:0.05,吨:1000}[u];
+  if(!k)return "单位只认：克/斤/千克/公斤/磅/两/吨";
+  var g=n*k;
+  return n+u+" = "+nfx(g*1000)+" 克\n= "+nfx(g/0.5)+" 斤\n= "+nfx(g)+" 千克\n= "+(g/0.4536).toFixed(3)+" 磅\n= "+nfx(g/0.05)+" 两";
+}},
+{k:"temp",t:"温度换算",d:"摄氏 / 华氏 / 开尔文",ic:"🌡",g:"数字",f:[["数值","25"],["单位（摄氏/华氏/开尔文）","摄氏"]] ,r:function(v){
+  var n=parseFloat(v[0]);if(!isFinite(n))return "填个数字";
+  var u=(v[1]||"摄氏").trim(),c;
+  if(u.indexOf("华")>=0)c=(n-32)/1.8;else if(u.indexOf("开")>=0)c=n-273.15;else c=n;
+  return n+u+" = "+c.toFixed(2)+" 摄氏度\n= "+(c*1.8+32).toFixed(2)+" 华氏度\n= "+(c+273.15).toFixed(2)+" 开尔文";
+}},
+{k:"radix",t:"进制转换",d:"十 / 二 / 八 / 十六",ic:"01",g:"数字",f:[["数值","255"],["从几进制（2/8/10/16）","10"]] ,r:function(v){
+  var n=parseInt(v[0],parseInt(v[1]||"10",10));if(!isFinite(n))return "填个数字";
+  return "十进制 "+n+"\n二进制 "+n.toString(2)+"\n八进制 "+n.toString(8)+"\n十六进制 "+n.toString(16).toUpperCase();
+}},
+{k:"pct",t:"百分比计算",d:"占多少 / 涨跌多少",ic:"%",g:"数字",f:[["部分","30"],["总数","120"]] ,r:function(v){
+  var a=parseFloat(v[0]),b=parseFloat(v[1]);if(!isFinite(a)||!isFinite(b)||b===0)return "总数不能是 0";
+  return a+" 占 "+b+" 的 "+(a/b*100).toFixed(2)+" %\n差 "+(b-a)+"，差比 "+(Math.abs(b-a)/b*100).toFixed(2)+" %";
+}},
+{k:"stat",t:"一组数统计",d:"和 / 平均 / 最大 / 中位",ic:"Σ",g:"数字",f:[["数字（逗号或空格隔开）","12 7 30 21 15"]] ,r:function(v){
+  var a=(v[0]||"").split(/[,\s，]+/).map(parseFloat).filter(function(x){return isFinite(x)});
+  if(!a.length)return "填几个数字";
+  var s=a.reduce(function(p,c){return p+c},0),m=s/a.length,so=a.slice().sort(function(x,y){return x-y});
+  var mid=so.length%2?so[(so.length-1)/2]:(so[so.length/2-1]+so[so.length/2])/2;
+  return "个数 "+a.length+"\n和 "+nfx(s)+"\n平均 "+nfx(m)+"\n最大 "+so[so.length-1]+"\n最小 "+so[0]+"\n中位数 "+nfx(mid);
+}},
+{k:"rand",t:"随机数",d:"指定范围内抽一个",ic:"🎲",g:"数字",f:[["最小","1"],["最大","100"]] ,r:function(v){
+  var a=parseInt(v[0]||"1",10),b=parseInt(v[1]||"100",10);
+  if(!isFinite(a)||!isFinite(b))return "填两个数字";
+  if(a>b){var t=a;a=b;b=t}
+  return "抽到 "+Math.floor(a+Math.random()*(b-a+1));
+}},
+{k:"pwd",t:"随机密码",d:"可自己定长度和字符",ic:"🔑",g:"数字",f:[["长度","12"],["要数字（是/否）","是"],["要符号（是/否）","是"]] ,r:function(v){
+  var n=Math.max(4,Math.min(64,parseInt(v[0]||"12",10)));
+  var chars="abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
+  if((v[1]||"")!=="否")chars+="23456789";
+  if((v[2]||"")!=="否")chars+="!@#$%^&*()-_=+";
+  var o="";for(var i=0;i<n;i++)o+=chars[Math.floor(Math.random()*chars.length)];
+  var score=(n>=12?1:0)+(/[0-9]/.test(o)?1:0)+(/[A-Z]/.test(o)?1:0)+(/[^A-Za-z0-9]/.test(o)?1:0);
+  return "密码 "+o+"\n强度 "+["弱","一般","还可以","强","很强"][score];
+}},
+{k:"uuid",t:"生成一长串编号",d:"像 UUID，可当文件名",ic:"#",g:"数字",f:[["生成几个","1"]] ,r:function(v){
+  var n=Math.max(1,Math.min(20,parseInt(v[0]||"1",10))),out=[];
+  for(var i=0;i<n;i++){
+    var s="xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){
+      var r=Math.random()*16|0,x=c==="x"?r:(r&0x3|0x8);return x.toString(16)});
+    out.push(s);
+  }
+  return out.join("\n");
+}},
+/* ---------- 日期 ---------- */
+{k:"ts2d",t:"时间戳转日期",d:"秒或毫秒都认",ic:"🕒",g:"日期",f:[["时间戳","1704067200"]] ,r:function(v){
+  var n=parseFloat(v[0]);if(!isFinite(n))return "填个时间戳";
+  var d=new Date(n<1e12?n*1000:n);
+  return d.toLocaleString("zh-CN",{hour12:false})+"\n星期"+["日","一","二","三","四","五","六"][d.getDay()];
+}},
+{k:"d2ts",t:"日期转时间戳",d:"年-月-日 时:分",ic:"🕒",g:"日期",f:[["日期时间","2027-01-02 09:30"]] ,r:function(v){
+  var t=(v[0]||"").trim().replace(/-/g,"/");
+  var d=new Date(t);if(isNaN(d.getTime()))return "格式像 2027-01-02 09:30 这样";
+  return "秒 "+Math.floor(d.getTime()/1000)+"\n毫秒 "+d.getTime();
+}},
+{k:"days",t:"两个日期差",d:"差几天 / 几周",ic:"📅",g:"日期",f:[["开始","2027-01-02"],["结束","2027-06-20"]] ,r:function(v){
+  var a=new Date((v[0]||"").replace(/-/g,"/")),b=new Date((v[1]||"").replace(/-/g,"/"));
+  if(isNaN(a)||isNaN(b))return "日期格式像 2027-01-02";
+  var d=Math.round((b-a)/86400000);
+  return "相差 "+Math.abs(d)+" 天\n≈ "+(Math.abs(d)/7).toFixed(1)+" 周\n≈ "+(Math.abs(d)/30.44).toFixed(1)+" 个月\n"+(d>=0?"结束在后":"结束在前");
+}},
+{k:"age",t:"年龄 / 还有几天",d:"生日到今天的岁数和倒计时",ic:"🎂",g:"日期",f:[["生日","2015-06-18"]] ,r:function(v){
+  var b=new Date((v[0]||"").replace(/-/g,"/"));if(isNaN(b))return "生日格式像 2015-06-18";
+  var now=new Date(),age=now.getFullYear()-b.getFullYear();
+  var nb=new Date(now.getFullYear(),b.getMonth(),b.getDate());
+  if(nb<now){age++;nb=new Date(now.getFullYear()+1,b.getMonth(),b.getDate())}
+  var left=Math.ceil((nb-now)/86400000);
+  return "现在 "+age+" 岁\n下次生日 "+nb.toLocaleDateString("zh-CN")+"\n还有 "+left+" 天";
+}},
+{k:"week",t:"这天星期几",d:"查某天是周几",ic:"📆",g:"日期",f:[["日期","2027-01-02"]] ,r:function(v){
+  var d=new Date((v[0]||"").replace(/-/g,"/"));if(isNaN(d))return "日期格式像 2027-01-02";
+  return d.toLocaleDateString("zh-CN")+" 是 星期"+["日","一","二","三","四","五","六"][d.getDay()];
+}},
+/* ---------- 颜色 ---------- */
+{k:"hex2rgb",t:"颜色转 RGB",d:"#7A5CFF 这种",ic:"🎨",g:"颜色",f:[["十六进制","#7A5CFF"]] ,r:function(v){
+  var s=(v[0]||"").replace("#","").trim();
+  if(s.length===3)s=s[0]+s[0]+s[1]+s[1]+s[2]+s[2];
+  if(!/^[0-9a-fA-F]{6}$/.test(s))return "格式像 #7A5CFF";
+  var r=parseInt(s.substr(0,2),16),g=parseInt(s.substr(2,2),16),b=parseInt(s.substr(4,2),16);
+  return "RGB ("+r+", "+g+", "+b+")\nCSS rgb("+r+","+g+","+b+")\n亮度 "+Math.round(0.299*r+0.587*g+0.114*b)+"（越低越深）";
+}},
+{k:"rgb2hex",t:"RGB 转颜色",d:"三个数字变 #代码",ic:"🎨",g:"颜色",f:[["红","122"],["绿","92"],["蓝","255"]] ,r:function(v){
+  var f=function(x){var n=Math.max(0,Math.min(255,parseInt(x||"0",10)));return ("0"+n.toString(16)).slice(-2)};
+  return "#"+f(v[0])+f(v[1])+f(v[2]);
+}},
+{k:"invert",t:"反色",d:"算出对比色",ic:"◐",g:"颜色",f:[["十六进制","#7A5CFF"]] ,r:function(v){
+  var s=(v[0]||"").replace("#","").trim();
+  if(!/^[0-9a-fA-F]{6}$/.test(s))return "格式像 #7A5CFF";
+  var f=function(i){return ("0"+(255-parseInt(s.substr(i,2),16)).toString(16)).slice(-2)};
+  return "反色 #"+f(0)+f(2)+f(4);
+}},
+/* ---------- 生活 ---------- */
+{k:"loan",t:"房贷月供",d:"等额本息，给个大概",ic:"🏠",g:"生活",f:[["贷款总额（万元）","100"],["年利率 %","3.1"],["年数","30"]] ,r:function(v){
+  var P=parseFloat(v[0])*10000,r=parseFloat(v[1])/100/12,n=parseFloat(v[2])*12;
+  if(!isFinite(P)||!isFinite(n)||n<=0)return "把数字填全";
+  var m=r?P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):P/n;
+  return "月供 "+nfx(m)+" 元\n总还 "+nfx(m*n)+" 元\n利息 "+nfx(m*n-P)+" 元";
+}},
+{k:"invest",t:"复利增长",d:"钱放着长多少",ic:"📈",g:"生活",f:[["本金","10000"],["年利率 %","3"],["年数","5"]] ,r:function(v){
+  var P=parseFloat(v[0]),r=parseFloat(v[1])/100,n=parseFloat(v[2]);
+  if(!isFinite(P)||!isFinite(n))return "把数字填全";
+  var t=P*Math.pow(1+r,n);
+  return "到期 "+nfx(t)+" 元\n利息 "+nfx(t-P)+" 元\n平均每年 "+nfx((t-P)/Math.max(1,n))+" 元";
+}},
+{k:"discount",t:"打折后多少钱",d:"几折 / 减多少",ic:"🏷",g:"生活",f:[["原价","199"],["折扣（几折，如 7.5）","7.5"]] ,r:function(v){
+  var p=parseFloat(v[0]),d=parseFloat(v[1]);
+  if(!isFinite(p)||!isFinite(d))return "把数字填全";
+  var pay=p*d/10;
+  return "到手 "+nfx(pay)+" 元\n省了 "+nfx(p-pay)+" 元（"+(100-d*10).toFixed(1)+"% off）";
+}},
+{k:"aa",t:"AA 分账",d:"几个人一起吃饭",ic:"🍜",g:"生活",f:[["总金额","368"],["人数","4"],["小费 %","0"]] ,r:function(v){
+  var t=parseFloat(v[0]),n=parseInt(v[1],10),tip=parseFloat(v[2]||"0");
+  if(!isFinite(t)||!n)return "把数字填全";
+  var tot=t*(1+tip/100);
+  return "合计 "+nfx(tot)+" 元\n每人 "+(tot/n).toFixed(2)+" 元\n（多出的零头让一个人多付 "+((Math.ceil(tot/n)*n-tot).toFixed(2))+" 元就正好）";
+}},
+{k:"bmi",t:"BMI",d:"身高体重算一下",ic:"💪",g:"生活",f:[["身高 cm","140"],["体重 kg","35"]] ,r:function(v){
+  var h=parseFloat(v[0])/100,w=parseFloat(v[1]);
+  if(!isFinite(h)||!isFinite(w)||h<=0)return "把数字填全";
+  var b=w/(h*h);
+  var s=b<18.5?"偏瘦":b<24?"正常":b<28?"偏胖":"胖";
+  return "BMI "+b.toFixed(1)+"\n范围 "+s+"\n（未成年人和肌肉多的人不能只看这个数）";
+}},
+{k:"water",t:"每天喝多少水",d:"按体重粗算",ic:"💧",g:"生活",f:[["体重 kg","35"]] ,r:function(v){
+  var w=parseFloat(v[0]);if(!isFinite(w))return "填个体重";
+  return "每天约 "+Math.round(w*35)+" ml\n≈ "+((w*35)/250).toFixed(1)+" 杯（250ml 一杯）\n运动多、天热要多加 300-500ml";
+}},
+{k:"range",t:"电车/手机续航",d:"按功率估算能用多久",ic:"🔋",g:"生活",f:[["电池容量（Wh 或 mAh÷1000×V）","50"],["平均功率 W","15"]] ,r:function(v){
+  var e=parseFloat(v[0]),p=parseFloat(v[1]);
+  if(!isFinite(e)||!isFinite(p)||p<=0)return "把数字填全";
+  var h=e/p;
+  return "能用 "+(h*60).toFixed(0)+" 分钟\n≈ "+h.toFixed(1)+" 小时";
+}},
+/* ---------- 文件 / 系统 ---------- */
+{k:"ratio",t:"图片尺寸比例",d:"缩放算新尺寸",ic:"🖼",g:"文件",f:[["原宽","1080"],["原高","1920"],["目标宽","720"]] ,r:function(v){
+  var w=parseFloat(v[0]),h=parseFloat(v[1]),tw=parseFloat(v[2]);
+  if(!isFinite(w)||!isFinite(h)||!isFinite(tw))return "把数字填全";
+  return "原图 "+w+"×"+h+"（"+(w/h).toFixed(3)+":1）\n目标宽 "+tw+" → 高 "+Math.round(tw*h/w)+"\n比例 "+(tw/w*100).toFixed(1)+"%";
+}},
+{k:"size",t:"存储换算",d:"GB / MB / 文件数",ic:"💾",g:"文件",f:[["大小（GB）","5"],["每个文件多大（MB）","4"]] ,r:function(v){
+  var g=parseFloat(v[0]),m=parseFloat(v[1]);
+  if(!isFinite(g)||!isFinite(m)||m<=0)return "把数字填全";
+  return g+" GB = "+(g*1024).toFixed(0)+" MB\n能装 "+Math.floor(g*1024/m)+" 个 "+m+"MB 的文件";
+}},
+{k:"dl",t:"下载要多久",d:"按网速估时间",ic:"⬇",g:"文件",f:[["文件大小（MB）","500"],["网速（Mbps）","100"]] ,r:function(v){
+  var s=parseFloat(v[0]),b=parseFloat(v[1]);
+  if(!isFinite(s)||!isFinite(b)||b<=0)return "把数字填全";
+  var sec=s*8/b;
+  return "理论 "+(sec<60?sec.toFixed(0)+" 秒":(sec/60).toFixed(1)+" 分钟")+"\n实际按 70% 效率约 "+(sec/0.7/60).toFixed(1)+" 分钟";
+}},
+{k:"battery",t:"充电时间",d:"电池容量 + 充电功率",ic:"🔌",g:"文件",f:[["电池 mAh","5000"],["充电功率 W","33"]] ,r:function(v){
+  var c=parseFloat(v[0]),p=parseFloat(v[1]);
+  if(!isFinite(c)||!isFinite(p)||p<=0)return "把数字填全";
+  var wh=c/1000*3.85,h=wh/p;
+  return "0→100% 约 "+(h*60).toFixed(0)+" 分钟（理论）\n实际尾部会变慢，通常多 15-30 分钟";
+}}
+];
+function nfx(n){if(!isFinite(n))return "-";var r=Math.round(n*100)/100;return String(r).replace(/\B(?=(\d{3})+(?!\d))/g,",")}
+var FGT=["文本","编码","数字","日期","颜色","生活","文件"];
+function ftFind(k){for(var i=0;i<FT.length;i++)if(FT[i].k===k)return FT[i];return null}
+function ftOpen(k){FEATK=k;openPanel("feat")}
+var FEATK="",FRES="";
+PANELS.suite=function(){
+  var h='<div class="funhero" style="background:linear-gradient(135deg,#7A5CFF 0%,#2E1B6B 60%,#0C0A1E 100%)">'
+   +'<div class="ft">功能大全 · '+FT.length+' 个</div>'
+   +'<div class="fs">全部真算真转：填数就出结果，不联网、不糊弄</div></div>';
+  FGT.forEach(function(g){
+    var list=FT.filter(function(f){return f.g===g});
+    if(!list.length)return;
+    h+='<div class="fsec"><div class="fhead"><b>'+g+'</b><span>'+list.length+' 个</span></div><div class="ftgrid">';
+    list.forEach(function(f){
+      h+='<div class="ftcard" onclick="ftOpen(\''+f.k+'\')"><b class="ftic">'+f.ic+'</b>'
+       +'<div><b>'+esc(f.t)+'</b><i>'+esc(f.d)+'</i></div><em>›</em></div>';
+    });
+    h+='</div></div>';
+  });
+  return h;
+};
+PANELS.feat=function(){
+  var f=ftFind(FEATK);
+  if(!f)return '<div class="msgbox">这个功能没找到。</div>';
+  var h='<div class="funhero" style="background:linear-gradient(135deg,#7A5CFF 0%,#2E1B6B 60%,#0C0A1E 100%)">'
+   +'<div class="ft">'+esc(f.t)+'</div><div class="fs">'+esc(f.d)+' · '+esc(f.g)+'</div></div>'
+   +'<div class="fsec">';
+  f.f.forEach(function(x,i){
+    h+='<div class="row"><label>'+esc(x[0])+'</label><input id="f'+i+'" value="'+esc(String(x[1]===undefined?"":x[1]))+'" '+(String(x[1]).length>18?'':'')+'></div>';
+  });
+  h+='<div class="frow" style="margin-top:8px"><b class="fbtn" onclick="featRun()">算一下 / 转一下</b>'
+   +'<b class="fbtn ghost" onclick="featCopy()">复制结果</b></div>'
+   +'<div class="fres" id="fres">'+esc(FRES||"点上面的按钮出结果")+'</div>'
+   +'<div class="msgbox">结果只在本机算，不会上传。长按结果区可以选中文字再复制。</div></div>';
+  return h;
+};
+function featRun(){
+  var f=ftFind(FEATK);if(!f)return;
+  var v=[];
+  for(var i=0;i<f.f.length;i++){var e=el("f"+i);v.push(e?e.value:"")}
+  try{FRES=String(f.r(v))}catch(e){FRES="算不出来："+(e.message||"输入不合适")}
+  var box=el("fres");if(box)box.textContent=FRES;
+}
+function featCopy(){
+  if(!FRES)return toast("先算一次");
+  try{
+    var ta=document.createElement("textarea");ta.value=FRES;document.body.appendChild(ta);
+    ta.select();document.execCommand("copy");ta.remove();toast("已复制");
+  }catch(e){toast("复制不了，长按结果区选字")}
+}
+
 /* ---------- 热成像仪 ---------- */
 PANELS.thermal=function(){
   return '<div class="funhero" style="background:linear-gradient(135deg,#FF7A3D 0%,#B0298F 55%,#3A1C8C 100%)">'
@@ -1987,23 +2265,6 @@ PANELS.thermal=function(){
    +'<div class="msgbox">1. 点上面按钮，给相机权限；\n2. 对着想看的物体，屏幕就是伪彩画面，顶上会显示"最热 / 最冷 / 中心"三个估算值；\n3. 点「拍一张存到相册」，整张伪彩图存进相册（Pictures/cosine）。</div></div>';
 };
 function goThermal(){var r=call("tool","thermal");if(!r||!r.ok)toast((r&&r.msg)||"打不开热成像仪")}
-
-/* ---------- Windows 9 ---------- */
-PANELS.win9=function(){
-  return '<div class="funhero" style="background:linear-gradient(135deg,#0C63C8 0%,#12406E 55%,#0A1226 100%)">'
-   +'<div class="ft">Windows 9 · 手机桌面版</div>'
-   +'<div class="fs">开机动画 / 桌面图标 / 开始菜单 / 任务栏 / 窗口拖动 / 关机</div></div>'
-   +'<div class="fsec"><div class="fhead"><b>里面有什么</b><span>七个应用</span></div>'
-   +'<div class="fgrid">'
-   +'<div class="gcard" style="--gc:#2C7BE5"><i>我的电脑</i><em>磁盘占用模拟视图</em></div>'
-   +'<div class="gcard" style="--gc:#0C63C8"><i>记事本</i><em>能写能存，下次还在</em></div>'
-   +'<div class="gcard" style="--gc:#7A5CFF"><i>计算器</i><em>四则运算真能算</em></div>'
-   +'<div class="gcard" style="--gc:#FF6BD6"><i>画图</i><em>手指直接画</em></div>'
-   +'</div>'
-   +'<div class="row"><button class="btn" onclick="goWin9()">进入 Windows 9</button></div>'
-   +'<div class="msgbox">再说清楚：这是网页画的 Windows 9 桌面，不是真系统，不加载镜像、不需要 root、读不到手机真实磁盘。\n它用来在手机上看电脑版界面，窗口能拖、能最小化、能关机重启。</div></div>';
-};
-function goWin9(){var r=call("tool","win9");if(!r||!r.ok)toast((r&&r.msg)||"打不开")}
 
 PANELS.fun=function(){
   var h='<div class="funhero"><div class="ft">娱乐 · 玩起来</div>'

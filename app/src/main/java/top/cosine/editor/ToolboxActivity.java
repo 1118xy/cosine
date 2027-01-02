@@ -1013,18 +1013,6 @@ public class ToolboxActivity extends Activity {
                 else if ("model".equals(key)) cls = ModelToolsActivity.class;
                 else if ("laptop".equals(key)) cls = Win10Activity.class;
                 else if ("thermal".equals(key)) cls = ThermalActivity.class;
-                else if ("win9".equals(key)) {
-                    runOnUiThread(new Runnable() {
-                        @Override public void run() {
-                            try {
-                                WebViewActivity.open(ToolboxActivity.this, "Windows 9", "file:///android_asset/win9.html");
-                            } catch (Throwable t) {
-                                Ui.toast(ToolboxActivity.this, "打不开 Windows 9：" + t.getClass().getSimpleName());
-                            }
-                        }
-                    });
-                    return "{\"ok\":1}";
-                }
                 else if ("editor".equals(key) || "plus".equals(key)) cls = MainActivity.class;
                 if (cls == null) {
                     // 别的版本：按包名直接叫起来，装了才叫得动
