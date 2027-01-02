@@ -71,6 +71,30 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI","PingFang 
 #shut{position:fixed;inset:0;background:#05070E;color:#fff;display:none;align-items:center;justify-content:center;
   flex-direction:column;gap:14px;z-index:9998}
 #shut b{font-size:20px;font-weight:300;letter-spacing:3px}
+#login{position:fixed;inset:0;z-index:9997;display:none;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(90% 70% at 50% 35%,#12406E 0%,#060B18 72%);color:#fff;padding:24px}
+#login.on{display:flex}
+#login .av{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#37C6FF,#7A5CFF);
+  display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:0 12px 32px rgba(55,198,255,.35);margin-bottom:14px}
+#login .nm{font-size:19px;font-weight:600;letter-spacing:1px}
+#login .inp{width:min(300px,86vw);margin-top:10px}
+#login input{width:100%;border:0;border-bottom:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;
+  font-size:14px;padding:10px 4px;outline:none}
+#login input::placeholder{color:rgba(255,255,255,.45)}
+#login .go{margin-top:18px;width:min(300px,86vw);padding:12px;border-radius:10px;border:0;
+  background:linear-gradient(135deg,#37C6FF,#7A5CFF);color:#fff;font-size:14px;font-weight:700}
+#login .hint{font-size:11px;opacity:.6;margin-top:12px;text-align:center;line-height:1.7}
+#login .err{color:#FF9DB2;font-size:12px;margin-top:8px;height:16px}
+.ic.hold{background:rgba(255,255,255,.26);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+#ictx{position:fixed;z-index:6000;display:none;min-width:130px;border-radius:10px;overflow:hidden;
+  background:rgba(12,20,40,.96);border:1px solid rgba(255,255,255,.18);box-shadow:0 14px 34px rgba(0,0,0,.5)}
+#ictx.on{display:block}
+#ictx b{display:block;padding:10px 14px;font-size:12.5px;font-weight:600;color:#EAF4FF}
+#ictx b:active{background:rgba(55,198,255,.24)}
+body.land #desk{transform:rotate(90deg);transform-origin:50% 50%;width:100vh;height:100vw;left:calc(50% - 50vh);top:calc(50% - 50vw)}
+body.land #task{height:42px}
+.mbars{display:flex;align-items:flex-end;gap:3px;height:56px;justify-content:center;margin:6px 0}
+.mbars i{width:6px;border-radius:3px;background:linear-gradient(180deg,#37C6FF,#7A5CFF);height:10px}
 .bt{border:0;border-radius:8px;padding:9px 14px;font-size:12.5px;font-weight:700;background:#0C63C8;color:#fff}
 .nb{background:#fff;border:1px solid #DCE4F0;border-radius:8px;padding:8px 10px;font-size:12px;color:#27324A}
 </style>
@@ -105,6 +129,17 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI","PingFang 
   </div>
 </div>
 
+<div id="login">
+  <div class="av">▦</div>
+  <div class="nm">Windows 9</div>
+  <div class="inp"><input id="lu" placeholder="账号" autocomplete="off"></div>
+  <div class="inp"><input id="lp" type="password" placeholder="密码" autocomplete="off"></div>
+  <div class="err" id="lerr"></div>
+  <button class="go" onclick="doLogin()">登录</button>
+  <div class="hint">默认账号 cosine · 密码 1234<br>登录后可在「设置」里改账号密码，也可以关掉开机密码<br>这是网页画的桌面，不是真系统</div>
+</div>
+<div id="ictx"></div>
+
 <div id="shut"><b>正在关机…</b><span style="font-size:12px;opacity:.6">再点一下屏幕就回来</span></div>
 
 <script>
@@ -136,7 +171,12 @@ var APPS={
         return '<b onclick="pickColor(\''+c+'\')" style="width:24px;height:24px;border-radius:6px;background:'+c+';border:1px solid #DCE4F0"></b>';
      }).join("")
      +'<button class="nb" onclick="clearPaint()">清空</button></div>'}},
-  set:{t:"设置",w:300,h:300,ic:"⚙",c:"linear-gradient(135deg,#8393AB,#3A4B66)",html:function(){
+  music:{t:"音乐",w:280,h:230,ic:"🎵",c:"linear-gradient(135deg,#7A5CFF,#37C6FF)",html:function(){
+    return '<div class="mbars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
+     +'<div style="text-align:center;font-size:12px;color:#5A687E;margin-bottom:10px">网页合成的旋律（真出声，不是录音）</div>'
+     +'<div style="display:flex;gap:8px"><button class="bt" id="mpBtn" style="flex:1" onclick="musicToggle(this)">播放旋律</button>'
+     +'<button class="nb" onclick="toggleLand()">横屏</button></div>'}},
+  set:{t:"设置",w:300,h:320,ic:"⚙",c:"linear-gradient(135deg,#8393AB,#3A4B66)",html:function(){
     return '<div class="nb" style="margin-bottom:8px">桌面壁纸</div>'
      +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
      +[["经典蓝","#0B2E63"],["深海","#071427"],["紫夜","#2A1150"],["青碧","#08343A"]].map(function(w){
@@ -157,8 +197,8 @@ function openApp(k){
   if(openWins[k]){focusWin(k);return}
   var w=Math.min(a.w,innerWidth-16), h=Math.min(a.h,innerHeight-90);
   var n=Object.keys(openWins).length;
-  var x=Math.max(8,Math.min(innerWidth-w-8,Math.round((innerWidth-w)/2)+n*14-14));
-  var y=Math.max(8,Math.min(innerHeight-h-70,Math.round((innerHeight-h)/2)-30+n*16));
+  var x=Math.max(8,Math.min(innerWidth-w-8,Math.round((innerWidth-w)/2)+n*26-26));
+  var y=Math.max(8,Math.min(innerHeight-h-70,Math.round((innerHeight-h)/2)-30+n*24));
   var win=document.createElement("div");
   win.className="win";win.style.left=x+"px";win.style.top=y+"px";win.style.width=w+"px";win.style.height=h+"px";
   win.style.zIndex=++Z;
@@ -252,12 +292,140 @@ function initPaint(){
 function pickColor(c){color=c}
 function clearPaint(){var c=el("pc");if(c&&ctx){ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height)}}
 
+function setAsk(v){ASK=!!v;localStorage.setItem("w9.askpwd",ASK?"1":"0")}
+function setSnd(v){SND=!!v;localStorage.setItem("w9.snd",SND?"1":"0")}
+function changePwd(){
+  var u=prompt("新账号",ACC);if(!u)return;
+  var p=prompt("新密码（至少 4 位）",PWD);if(!p||p.length<4){alert("密码太短");return}
+  ACC=u;PWD=p;localStorage.setItem("w9.acc",ACC);localStorage.setItem("w9.pwd",PWD);
+  alert("已保存：账号 "+ACC+" · 密码 "+PWD)
+}
+
 /* 桌面图标 */
-var DESK=[["pc","我的电脑"],["note","记事本"],["calc","计算器"],["paint","画图"],["set","设置"],["about","关于"]];
-el("icons").innerHTML=DESK.map(function(d){
-  return '<div class="ic" onclick="this.classList.add(\'sel\');openApp(\''+d[0]+'\')">'
-   +'<div class="g" style="background:'+APPS[d[0]].c+'">'+APPS[d[0]].ic+'</div><span>'+d[1]+'</span></div>';
-}).join("");
+var DESK=[["pc","我的电脑"],["note","记事本"],["calc","计算器"],["paint","画图"],["music","音乐"],["set","设置"],["about","关于"]];
+DESK.forEach(function(d){if(!APPS[d[0]].t)APPS[d[0]].t=d[1]});
+drawIcons();
+
+/* ===== 登录 / 开机音 ===== */
+var ACC=localStorage.getItem("w9.acc")||"cosine";
+var PWD=localStorage.getItem("w9.pwd")||"1234";
+var ASK=localStorage.getItem("w9.askpwd")!=="0";
+var SND=localStorage.getItem("w9.snd")!=="0";
+function bootSound(){
+  if(!SND)return;
+  try{
+    var ac=new (window.AudioContext||window.webkitAudioContext)();
+    var notes=[523.25,659.25,783.99,1046.5];
+    notes.forEach(function(f,i){
+      var o=ac.createOscillator(),g=ac.createGain();
+      o.type="sine";o.frequency.value=f;
+      g.gain.setValueAtTime(0,ac.currentTime+i*0.18);
+      g.gain.linearRampToValueAtTime(.16,ac.currentTime+i*0.18+0.03);
+      g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+i*0.18+0.55);
+      o.connect(g);g.connect(ac.destination);
+      o.start(ac.currentTime+i*0.18);o.stop(ac.currentTime+i*0.18+0.6);
+    });
+    setTimeout(function(){try{ac.close()}catch(e){}},1600);
+  }catch(e){}
+}
+function showLogin(){
+  if(!ASK){afterLogin();return}
+  el("login").classList.add("on");
+  el("lu").value=ACC;
+  setTimeout(function(){try{el("lp").focus()}catch(e){}},200);
+}
+function doLogin(){
+  var u=(el("lu").value||"").trim(),p=el("lp").value||"";
+  if(u!==ACC){el("lerr").textContent="账号不对";return}
+  if(p!==PWD){el("lerr").textContent="密码不对";return}
+  el("lerr").textContent="";
+  el("login").classList.remove("on");
+  bootSound();
+  afterLogin();
+}
+function afterLogin(){
+  el("boot").classList.add("gone");
+  setTimeout(function(){var b=el("boot");if(b)b.remove()},520);
+
+  /* 刚登录给个欢迎提示 */
+  setTimeout(function(){var t=document.createElement("div");
+    t.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:70px;z-index:8000;background:rgba(10,18,36,.92);border:1px solid rgba(255,255,255,.16);color:#EAF4FF;font-size:12px;padding:10px 16px;border-radius:10px";
+    t.textContent="已登录 · 长按桌面图标有菜单";document.body.appendChild(t);
+    setTimeout(function(){t.remove()},2600);},300);
+}
+
+/* ===== 桌面图标：长按出菜单 ===== */
+var CTXKEY=null;
+function iconDown(e,k,node){
+  node.classList.add("hold");
+  CTXKEY=k;
+  var t=setTimeout(function(){showCtx(e,k)},420);
+  node._t=t;
+  node._up=function(){clearTimeout(t);node.classList.remove("hold")};
+  node.addEventListener("pointerup",node._up,{once:true});
+  node.addEventListener("pointerleave",node._up,{once:true});
+}
+function showCtx(e,k){
+  var m=el("ictx");
+  m.innerHTML='<b onclick="openApp(\''+k+'\');hideCtx()">打开</b>'
+   +'<b onclick="renameIcon()">重命名</b>'
+   +'<b onclick="floatIcon()">做成悬浮窗快捷</b>';
+  m.style.left=Math.min(innerWidth-150,Math.max(8,(e&&e.clientX)||60))+"px";
+  m.style.top=Math.min(innerHeight-140,Math.max(8,(e&&e.clientY)||200))+"px";
+  m.classList.add("on");
+}
+function hideCtx(){el("ictx").classList.remove("on")}
+function renameIcon(){
+  var k=CTXKEY;if(!k)return;
+  var nm=prompt("新名字",APPS[k].t);
+  if(nm){APPS[k].t=nm;drawIcons()}
+  hideCtx();
+}
+function floatIcon(){
+  var k=CTXKEY;if(!k)return;
+  openApp(k);
+  var w=openWins[k];
+  if(w){w.el.style.borderRadius="16px";w.el.style.boxShadow="0 18px 60px rgba(55,198,255,.45),0 0 0 1px rgba(55,198,255,.6)"}
+  hideCtx();
+}
+function drawIcons(){
+  el("icons").innerHTML=DESK.map(function(d){
+    return '<div class="ic" onpointerdown="iconDown(event,\''+d[0]+'\',this)" onclick="openApp(\''+d[0]+'\')">'
+     +'<div class="g" style="background:'+APPS[d[0]].c+'">'+APPS[d[0]].ic+'</div><span>'+APPS[d[0]].t+'</span></div>';
+  }).join("");
+}
+
+/* ===== 横屏 ===== */
+function toggleLand(){document.body.classList.toggle("land")}
+
+/* ===== 音乐（网页合成的旋律，真出声） ===== */
+var MUS={on:0,timer:null,ac:null,idx:0};
+function musicToggle(node){
+  if(MUS.on){musicStop();return}
+  try{
+    MUS.ac=new (window.AudioContext||window.webkitAudioContext)();
+    MUS.on=1;MUS.idx=0;
+    var scale=[523.25,587.33,659.25,783.99,880,1046.5,880,783.99,659.25,587.33];
+    MUS.timer=setInterval(function(){
+      var f=scale[MUS.idx%scale.length];MUS.idx++;
+      var ac=MUS.ac,o=ac.createOscillator(),g=ac.createGain();
+      o.type="triangle";o.frequency.value=f;
+      g.gain.setValueAtTime(0,ac.currentTime);
+      g.gain.linearRampToValueAtTime(.12,ac.currentTime+.02);
+      g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.42);
+      o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.45);
+      var bars=document.querySelectorAll(".mbars i");
+      bars.forEach(function(b,i){b.style.height=(8+Math.random()*44)+"px"});
+    },420);
+    if(node)node.textContent="停止";
+  }catch(e){}
+}
+function musicStop(){
+  MUS.on=0;if(MUS.timer)clearInterval(MUS.timer);MUS.timer=null;
+  try{if(MUS.ac)MUS.ac.close()}catch(e){}
+  MUS.ac=null;
+  var b=document.getElementById("mpBtn");if(b)b.textContent="播放旋律";
+}
 
 /* 时钟 */
 function tick(){
@@ -268,15 +436,13 @@ function tick(){
 }
 tick();setInterval(tick,10000);
 
-/* 开机 */
-setTimeout(function(){
-  el("boot").classList.add("gone");
-  setTimeout(function(){var b=el("boot");if(b)b.remove()},520);
-},2200);
+/* 开机：2.2 秒动画后走登录页 */
+setTimeout(function(){showLogin()},2200);
 
 /* 点桌面空白收起菜单 */
 el("desk").addEventListener("pointerdown",function(e){
   if(!e.target.closest("#menu")&&!e.target.closest("#orb"))hideMenu();
+  if(!e.target.closest("#ictx"))hideCtx();
 });
 </script>
 </body>

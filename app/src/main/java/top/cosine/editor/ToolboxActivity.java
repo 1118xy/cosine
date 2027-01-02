@@ -1014,7 +1014,15 @@ public class ToolboxActivity extends Activity {
                 else if ("laptop".equals(key)) cls = Win10Activity.class;
                 else if ("thermal".equals(key)) cls = ThermalActivity.class;
                 else if ("win9".equals(key)) {
-                    WebViewActivity.open(ToolboxActivity.this, "Windows 9", "file:///android_asset/win9.html");
+                    runOnUiThread(new Runnable() {
+                        @Override public void run() {
+                            try {
+                                WebViewActivity.open(ToolboxActivity.this, "Windows 9", "file:///android_asset/win9.html");
+                            } catch (Throwable t) {
+                                Ui.toast(ToolboxActivity.this, "打不开 Windows 9：" + t.getClass().getSimpleName());
+                            }
+                        }
+                    });
                     return "{\"ok\":1}";
                 }
                 else if ("editor".equals(key) || "plus".equals(key)) cls = MainActivity.class;
@@ -1030,9 +1038,21 @@ public class ToolboxActivity extends Activity {
                     }
                     return "{\"ok\":0,\"msg\":\"没有这个工具\"}";
                 }
-                startActivity(new Intent(ToolboxActivity.this, cls));
+                final Class<?> go = cls;
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        try {
+                            startActivity(new Intent(ToolboxActivity.this, go));
+                        } catch (Throwable t) {
+                            Ui.toast(ToolboxActivity.this, "打不开：" + t.getClass().getSimpleName());
+                        }
+                    }
+                });
                 return "{\"ok\":1}";
-            } catch (Throwable t) { return "{\"ok\":0,\"msg\":\"打不开\"}"; }
+            } catch (Throwable t) {
+                return "{\"ok\":0,\"msg\":" + JSONObject.quote(
+                        t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage()) + "}";
+            }
         }
 
         /* ---------- 说明 / 记录 ---------- */

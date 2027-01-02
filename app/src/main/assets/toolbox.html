@@ -104,6 +104,17 @@ body.dark .dock{background:rgba(18,16,26,.72);border-top-color:rgba(255,255,255,
 .chips b{font-size:11.5px;font-weight:800;padding:6px 9px;border-radius:7px;background:#fff;color:var(--ink);border:1px solid var(--line)}
 .chips b.on{background:var(--pp);color:#fff;border-color:var(--pp)}
 .hint{font-size:11px;color:var(--ink3);line-height:1.75;margin:6px 0}
+.songbox{max-height:44vh;overflow:auto}
+.song{display:flex;align-items:center;gap:9px;padding:9px 4px;border-bottom:1px solid #F1EEFB}
+.song.on{background:rgba(122,92,255,.08)}
+.song .sico{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#7A5CFF,#37E6FF);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.song .sx{flex:1;min-width:0}
+.song .sx b{display:block;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song .sx i{font-style:normal;font-size:10.5px;color:#8393AB}
+.song em{font-style:normal;font-size:11px;font-weight:800;color:#7A5CFF;border:1px solid #DCD4FF;
+  border-radius:8px;padding:4px 9px}
+.song.on em{background:#7A5CFF;color:#fff;border-color:#7A5CFF}
 .msgbox{background:rgba(241,237,255,.8);border:1px solid var(--line);border-radius:11px;padding:11px;font-size:12px;color:var(--ink2);line-height:1.8;margin-bottom:8px;white-space:pre-wrap;word-break:break-word}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
 .gi{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:9px;padding:8px 9px;background:rgba(255,255,255,.9);min-height:44px}
@@ -251,7 +262,6 @@ body.dark.glass .mkrow,body.dark.glass .tile,body.dark.glass .vrow,body.dark.gla
     <b id="chipFav" onclick="toggleFavFilter()">收藏</b>
     <b id="chipSort" onclick="cycleSort()">排序：时间</b>
     <b onclick="openPanel('log')">计</b>
-    <b onclick="openPanel('tools')">工具 1 万</b>
     <b onclick="openPanel('look')">外观</b>
     <b onclick="openPanel('sys')">系统</b>
     <b onclick="openPanel('ver')">版本</b>
@@ -270,7 +280,6 @@ body.dark.glass .mkrow,body.dark.glass .tile,body.dark.glass .vrow,body.dark.gla
     <b onclick="createOne()">新建</b>
   </div>
   <div class="hbar" id="hb4">
-    <b onclick="openPanel('tools')" style="background:linear-gradient(135deg,#7A5CFF,#37E6FF);color:#fff;border:0">工具 1 万</b>
     <b onclick="openPanel('island')">灵动岛</b>
     <b onclick="openPanel('fun')">娱乐</b>
     <b onclick="openPanel('thermal')">热成像</b>
@@ -553,7 +562,7 @@ var GENF=[
 ];
 var SYSACTS=[
  ["设置","版本/背景/权限","panel:set"],["切换 Cosine 版本","下载装完随时切","panel:versions"],
- ["工具总览","500 项全部在这","panel:tools"],["外观与特效","背景玻璃激光岛","panel:look"],
+ ["外观与特效","背景玻璃激光岛","panel:look"],
  ["系统与安全","权限清理日志","panel:sys"],["版本与更新","14 个版本","panel:ver"],
  ["工程操作","20 个动作","panel:proj"],["资料下载","文档说明历史","panel:files"],
  ["隐私政策","数据都在本机","panel:privacy"],["权限说明","要哪些权限","panel:permdoc"],
@@ -561,7 +570,7 @@ var SYSACTS=[
  ["统计","工程/版本/体积","panel:stats"],["操作记录","最近动作","panel:log"],
  ["回收站","还原删掉的","panel:trash"],["模板","现成六个","panel:tpl"],
  ["AI 对话","填接口写代码","panel:ai"],["评析工程","打分+问题","panel:score"],
- ["历史版本","1.0 到现在","panel:hist"],["灵动岛","听歌 + 激光线条","panel:island"],["娱乐","音乐库/小游戏/段子","panel:fun"],["热成像仪","伪彩看温度","panel:thermal"],["Windows 9","手机桌面版","panel:win9"],["悬浮窗","球的大小颜色","panel:float"],["工具 1 万","10000 项全在这","panel:tools"],
+ ["历史版本","1.0 到现在","panel:hist"],["灵动岛","听歌 + 激光线条","panel:island"],["娱乐","音乐库/小游戏/段子","panel:fun"],["热成像仪","伪彩看温度","panel:thermal"],["Windows 9","手机桌面版","panel:win9"],["悬浮窗","球的大小颜色","panel:float"],
  ["动画灵敏度","0.2-2 倍","panel:sens"],["背景 · 角色风","真实高清角色图","panel:theme"],
  ["流动玻璃","毛玻璃+流光","act:glass"],["灵动岛","顶部胶囊","act:island"],
  ["音乐特效","跳动音浪","act:music"],["激光扫光","三道紫光","act:laser"],
@@ -1351,6 +1360,10 @@ var FUN={
   TG={};TOOLS.forEach(function(t){TG[t.g]=(TG[t.g]||0)+1});
 })();
 TOTAL=TOOLS.length;
+/* ===== 1.60.0：按用户要求移除「一万项工具」，只保留灵动岛与听歌 =====
+   （生成代码留着，把 TOOLS_ON 改成 1 就能整批回来） */
+var TOOLS_ON=0;
+if(!TOOLS_ON){TOOLS.length=0;TOTAL=0;TG={};}
 /* ---- 自检修补：默认值跑不出结果的，自动换一个能用的默认值，保证每项点开就有数 ---- */
 (function(){
   function run(t){
@@ -1409,16 +1422,15 @@ function projBody(){
 /* ================= 1.57.0：一万项入口 + 灵动岛 / 听歌 ================= */
 var IS={on:0,playing:0,title:"",pos:0,dur:0,n:0,sens:60,style:"laser"};
 function heroHtml(){
-  var wiz=TG["向导"]||22, conv=TG["换算"]||0, edt=TG["编辑"]||0;
   return '<div class="hero">'
-   +'<div class="ht">▦ 工具 · '+TOTAL+' 项</div>'
-   +'<div class="hs">'+wiz+' 个多步向导 · '+conv+' 项单位互转 · '+edt+' 条代码/正则<br>每一条点开就能算出结果或直接复制，全在本机跑</div>'
-   +'<div class="hgrid"><div class="hcell"><b>'+TOTAL+'</b><i>功能总数</i></div>'
-   +'<div class="hcell"><b>'+wiz+'</b><i>多步向导</i></div>'
-   +'<div class="hcell"><b>'+edt+'</b><i>代码/正则</i></div></div>'
-   +'<div class="hrow"><b class="hb" onclick="openPanel(\'tools\')">打开 '+TOTAL+' 项工具</b>'
-   +'<b class="hb ghost" onclick="openPanel(\'fun\')">娱乐</b>'
-   +'<b class="hb ghost" onclick="openPanel(\'island\')">灵动岛</b></div>'
+   +'<div class="ht">cosine 增强 · 1.60.0</div>'
+   +'<div class="hs">右侧工程区就是你的所有工程；下面是这次留下的四个入口<br>一万项工具已按你的要求移除，只留灵动岛和听歌</div>'
+   +'<div class="hgrid"><div class="hcell"><b>'+S.projects.length+'</b><i>我的工程</i></div>'
+   +'<div class="hcell"><b>'+(IS.n||0)+'</b><i>歌单首数</i></div>'
+   +'<div class="hcell"><b>'+(IS.on?'开':'关')+'</b><i>灵动岛</i></div></div>'
+   +'<div class="hrow"><b class="hb" onclick="openPanel(\'pick\')">选歌 · 听歌</b>'
+   +'<b class="hb ghost" onclick="openPanel(\'island\')">灵动岛</b>'
+   +'<b class="hb ghost" onclick="openPanel(\'fun\')">娱乐</b></div>'
    +'<div class="hrow" style="margin-top:8px"><b class="hb ghost" onclick="openPanel(\'thermal\')">热成像仪</b>'
    +'<b class="hb ghost" onclick="openPanel(\'win9\')">Windows 9</b></div></div>';
 }
@@ -1448,7 +1460,50 @@ function islandOn(){
   islRefresh();islPaint();
 }
 function islandOff(){call("island","off");IS.on=0;IS.playing=0;toast("灵动岛已关闭");islPaint()}
-function islandPick(){var r=call("island","pick");if(!r||!r.ok)toast((r&&r.msg)||"打不开选歌")}
+function islandPick(){openPanel("pick")}
+var PICK=[];
+function sysPick(){var r=call("island","pick");if(!r||!r.ok)toast((r&&r.msg)||"系统选择器打不开，用上面的列表选")}
+function pickToggle(i,el2){
+  var k=PICK.indexOf(i);
+  if(k>=0)PICK.splice(k,1);else PICK.push(i);
+  if(el2){el2.classList.toggle("on");el2.querySelector("em").textContent=PICK.indexOf(i)>=0?"已选":"选"}
+  el("pickN").textContent="已选 "+PICK.length+" 首";
+}
+function pickAll(list){
+  var ids=list.map(function(x){return x.i});
+  PICK=(PICK.length===ids.length)?[]:ids;
+  pickDraw();
+}
+function pickDraw(){
+  var box=el("pickList");if(!box)return;
+  if(!PICKLIST.length){box.innerHTML='<div class="msgbox">这台手机的音乐库里没扫到歌（0 首）。可以点下面「用系统选择器选歌」，或者先把歌下载到手机里再回来扫。</div>';return}
+  box.innerHTML=PICKLIST.map(function(x){
+    var on=PICK.indexOf(x.i)>=0;
+    return '<div class="song'+(on?' on':'')+'" onclick="pickToggle('+x.i+',this)">'
+     +'<b class="sico">♪</b><div class="sx"><b>'+esc(x.t)+'</b><i>'+esc(x.a||"未知歌手")+' · '+islTime(x.d)+'</i></div>'
+     +'<em>'+(on?'已选':'选')+'</em></div>';
+  }).join("");
+}
+var PICKLIST=[];
+function pickLoad(){
+  var box=el("pickList");if(!box)return;
+  box.innerHTML='<div class="msgbox">正在扫本机音乐…（第一次会问「音乐和音频」权限，允许后会自动重扫）</div>';
+  var r=call("musicScan");
+  if(!r||!r.ok){
+    box.innerHTML='<div class="msgbox">扫不了：'+esc((r&&r.msg)||"没有音乐权限")+'\n点下面的按钮重新扫；还是不行就去系统设置里给「cosine增强」允许『音乐和音频』。</div>';
+    return;
+  }
+  PICKLIST=(r.list||[]).map(function(x,i){return {i:i,t:x.t,a:x.a,d:x.d,u:x.u}});
+  pickDraw();
+}
+function pickStart(){
+  if(!PICK.length){toast("先点几首歌");return}
+  var us=PICK.map(function(i){return PICKLIST[i].u});
+  var ts=PICK.map(function(i){return PICKLIST[i].t});
+  var r=call("islandSetList",JSON.stringify(us),JSON.stringify(ts),"0");
+  if(r&&r.ok){toast("已交给灵动岛："+r.n+" 首");closePanel();openPanel("island")}
+  else toast((r&&r.msg)||"放不了这几首");
+}
 function islandAct(a){
   var r=call("island",a);
   if(r&&r.ok===0&&r.msg){toast(r.msg)}
@@ -1502,7 +1557,7 @@ function load(silent){
 }
 </script>
 <script>
-var PANELS={},TITLES={set:"设置",versions:"切换 Cosine 版本系统",more:"更多",tpl:"模板",ai:"AI 对话",score:"评析",log:"计 · 操作记录",trash:"回收站",files:"资料",doc:"使用说明",help:"问",theme:"背景 · 角色风",float:"悬浮窗",island:"灵动岛 · 听歌",fun:"娱乐 · 玩起来",thermal:"热成像仪",win9:"Windows 9",g2048:"2048",gsnake:"贪吃蛇",gmemory:"记忆翻牌",gmole:"打地鼠",greact:"反应测试",gguess:"猜数字",stats:"统计",hist:"历史版本",edit:"改工程",privacy:"隐私政策",permdoc:"权限说明",perm:"权限",about:"本包信息",device:"设备信息",sens:"动画灵敏度",tools:"工具 · "+TOTAL+" 项",look:"外观与特效",sys:"系统与安全",ver:"版本与更新",proj:"工程操作",tool:"小工具"};
+var PANELS={},TITLES={set:"设置",versions:"切换 Cosine 版本系统",more:"更多",tpl:"模板",ai:"AI 对话",score:"评析",log:"计 · 操作记录",trash:"回收站",files:"资料",doc:"使用说明",help:"问",theme:"背景 · 角色风",float:"悬浮窗",island:"灵动岛 · 听歌",fun:"娱乐 · 玩起来",thermal:"热成像仪",win9:"Windows 9",pick:"选歌 · 听歌",g2048:"2048",gsnake:"贪吃蛇",gmemory:"记忆翻牌",gmole:"打地鼠",greact:"反应测试",gguess:"猜数字",stats:"统计",hist:"历史版本",edit:"改工程",privacy:"隐私政策",permdoc:"权限说明",perm:"权限",about:"本包信息",device:"设备信息",sens:"动画灵敏度",tools:"工具 · "+TOTAL+" 项",look:"外观与特效",sys:"系统与安全",ver:"版本与更新",proj:"工程操作",tool:"小工具"};
 function openPanel(name,arg,sub){
   try{
     var fn=PANELS[name];
@@ -1772,7 +1827,6 @@ PANELS.set=function(){
   return '<div class="purple"><div class="t">设置</div><div class="s">'+TOTAL+' 项功能、背景、特效、灵敏度、权限、版本都在这。</div></div><div style="height:10px"></div>'
    +tile("背景 · 角色风","真实高清角色图 + 特效","◐","theme")
    +tile("外观与特效","玻璃/激光/灵动岛/深色","◈","look")
-   +tile("工具 · "+TOTAL+" 项","换算/数字/文本/生活/编辑/向导","▦","tools")
    +tile("动画灵敏度","0.2-2 倍","◎","sens")
    +tile("切换 Cosine 版本系统","下载装完随时切","⇄","versions")
    +tile("系统与安全","权限/清理/日志/设备","⚑","sys")
@@ -1894,6 +1948,21 @@ function loadLog(){var r=call("log"),L=(r&&r.list)||[],box=el("logBox");if(!box)
   box.innerHTML=L.length?L.map(function(x){return '<div class="msgbox">'+esc(x.t||x.time||"")+' '+esc(x.a||x.act||"")+' '+esc(x.d||"")+'</div>'}).join(""):'<div class="empty">还没有记录</div>'}
 /* ================= 娱乐页：音乐库 / 小游戏 / 随机玩具 ================= */
 var FU={songs:[],q:"",loaded:0,tab:0};
+
+/* ---------- 选歌（本机列表，不靠系统选择器） ---------- */
+PANELS.pick=function(){
+  PICK=[];
+  setTimeout(function(){pickLoad()},30);
+  return '<div class="funhero" style="background:linear-gradient(135deg,#7A5CFF 0%,#4A2BD6 55%,#14112A 100%)">'
+   +'<div class="ft">选歌 · 听歌</div>'
+   +'<div class="fs">直接列本机音乐，点几下就选好，不用等系统选择器</div></div>'
+   +'<div class="fsec"><div class="fhead"><b>本机音乐</b><span id="pickN">已选 0 首</span></div>'
+   +'<div id="pickList" class="songbox"></div>'
+   +'<div class="frow" style="margin-top:8px"><b class="fbtn" onclick="pickStart()">开始听（交给灵动岛）</b>'
+   +'<b class="fbtn ghost" onclick="pickLoad()">重新扫</b></div>'
+   +'<div class="frow" style="margin-top:6px"><b class="fbtn ghost" onclick="sysPick()">用系统选择器选歌</b></div>'
+   +'<div class="msgbox">扫的是手机音乐库（最多 300 首），只读歌名/歌手/时长，不复制文件、不上传。\n选好点「开始听」，灵动岛会挂着放，切到别的应用也看得见。</div></div>';
+};
 
 /* ---------- 热成像仪 ---------- */
 PANELS.thermal=function(){

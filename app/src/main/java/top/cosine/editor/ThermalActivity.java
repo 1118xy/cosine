@@ -1,6 +1,7 @@
 package top.cosine.editor;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -33,6 +34,7 @@ import java.io.FileOutputStream;
 public class ThermalActivity extends Activity implements Camera.PreviewCallback {
 
     private static final int REQ_CAM = 7501;
+    private static final int REQ_PIC = 7502;
 
     private Camera cam;
     private SurfaceView preview;
@@ -45,6 +47,9 @@ public class ThermalActivity extends Activity implements Camera.PreviewCallback 
     private long lastDraw = 0;
     private float hot = 36.5f, cold = 24.0f;
     private final Handler ui = new Handler(Looper.getMainLooper());
+    private LinearLayout paletteRow;
+    private TextView permBtn;
+    private boolean photoMode = false;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -80,7 +85,8 @@ public class ThermalActivity extends Activity implements Camera.PreviewCallback 
         docks.setBackgroundColor(0xCC05050A);
         docks.setPadding(dp(10), dp(6), dp(10), dp(10));
 
-        LinearLayout row1 = new LinearLayout(this);
+        paletteRow = new LinearLayout(this);
+        LinearLayout row1 = paletteRow;
         row1.setOrientation(LinearLayout.HORIZONTAL);
         row1.addView(chip("铁红", 0), lp());
         row1.addView(chip("彩虹", 1), lp());
@@ -99,12 +105,45 @@ public class ThermalActivity extends Activity implements Camera.PreviewCallback 
             @Override public void onClick(View v) { saveShot(); }
         });
         row2.addView(save, new LinearLayout.LayoutParams(0, -2, 1f));
+
+        TextView pic = txt("选一张照片", 12.5f, 0xFFFFFFFF, true);
+        pic.setBackground(Ui.roundRect(0xFF37C6FF, 11, this));
+        pic.setGravity(Gravity.CENTER);
+        pic.setPadding(dp(10), dp(10), dp(10), dp(10));
+        pic.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { pickPhoto(); }
+        });
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, -2, 1f);
+        plp.leftMargin = dp(6);
+        row2.addView(pic, plp);
+
+        TextView flip = txt("换镜头", 12.5f, 0xFFFFFFFF, true);
+        flip.setBackground(Ui.roundRect(0xFF3A2E66, 11, this));
+        flip.setGravity(Gravity.CENTER);
+        flip.setPadding(dp(10), dp(10), dp(10), dp(10));
+        flip.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { flipCamera(); }
+        });
+        LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(0, -2, 1f);
+        flp.leftMargin = dp(6);
+        row2.addView(flip, flp);
         docks.addView(row2);
 
         hint = txt("手机没有热传感器：这里是摄像头画面的伪彩映射，温度是相对估算，不是测量值。", 10.5f, 0xFFB9C6DA, false);
         hint.setPadding(0, dp(6), 0, 0);
         docks.addView(hint);
         root.addView(docks, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+
+        permBtn = txt("点这里去开相机权限", 13, 0xFFFFFFFF, true);
+        permBtn.setBackground(Ui.roundRect(0xFFEF4E6A, 12, this));
+        permBtn.setGravity(Gravity.CENTER);
+        permBtn.setPadding(dp(16), dp(12), dp(16), dp(12));
+        permBtn.setVisibility(View.GONE);
+        permBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { openAppSettings(); }
+        });
+        FrameLayout.LayoutParams pl = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER);
+        root.addView(permBtn, pl);
 
         setContentView(root);
 
@@ -129,8 +168,23 @@ public class ThermalActivity extends Activity implements Camera.PreviewCallback 
 
     private void open() {
         if (cam != null) return;
+        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.CAMERA) != 0) {
+            permBtn.setVisibility(View.VISIBLE);
+            topInfo.setText("没有相机权限");
+            return;
+        }
+        if (!openCamera(0)) {
+            if (!openCamera(1)) {
+                permBtn.setVisibility(View.VISIBLE);
+                permBtn.setText("相机打不开，点这里看权限/被别的应用占用");
+                topInfo.setText("相机打不开");
+            }
+        }
+    }
+
+    private boolean openCamera(int id) {
         try {
-            cam = Camera.open(0);
+            cam = Camera.open(id);
             Camera.Parameters pp = cam.getParameters();
             Camera.Size best = null;
             for (Camera.Size s : pp.getSupportedPreviewSizes()) {
@@ -149,8 +203,82 @@ public class ThermalActivity extends Activity implements Camera.PreviewCallback 
             pixels = new int[gw * gh];
             bmp = Bitmap.createBitmap(gw, gh, Bitmap.Config.ARGB_8888);
             out.setImageBitmap(bmp);
+            permBtn.setVisibility(View.GONE);
+            photoMode = false;
+            cameraId = id;
+            return true;
         } catch (Throwable t) {
-            Toast.makeText(this, "打不开相机：" + t.getMessage(), Toast.LENGTH_LONG).show();
+            try { if (cam != null) cam.release(); } catch (Throwable ignored) { }
+            cam = null;
+            return false;
+        }
+    }
+
+    private int cameraId = 0;
+
+    private void flipCamera() {
+        close();
+        openCamera(cameraId == 0 ? 1 : 0);
+        Toast.makeText(this, "已换" + (cameraId == 0 ? "前置" : "后置") + "镜头", Toast.LENGTH_SHORT).show();
+    }
+
+    private void openAppSettings() {
+        try {
+            Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.parse("package:" + getPackageName()));
+            startActivity(i);
+            Toast.makeText(this, "打开『权限 → 相机』允许后回来就有画面", Toast.LENGTH_LONG).show();
+        } catch (Throwable ignored) { }
+    }
+
+    /** 没有相机也能玩：选一张照片做伪彩。 */
+    private void pickPhoto() {
+        try {
+            Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+            i.setType("image/*");
+            startActivityForResult(i, REQ_PIC);
+        } catch (Throwable t) {
+            Toast.makeText(this, "没有相册应用", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_PIC || res != RESULT_OK || data == null || data.getData() == null) return;
+        try {
+            java.io.InputStream in = getContentResolver().openInputStream(data.getData());
+            Bitmap src = android.graphics.BitmapFactory.decodeStream(in);
+            if (in != null) in.close();
+            if (src == null) { Toast.makeText(this, "这张图解不开", Toast.LENGTH_SHORT).show(); return; }
+            close();
+            photoMode = true;
+            if (bmp == null) {
+                bmp = Bitmap.createBitmap(gw, gh, Bitmap.Config.ARGB_8888);
+                out.setImageBitmap(bmp);
+            }
+            Bitmap small = Bitmap.createScaledBitmap(src, gw, gh, true);
+            int[] px = new int[gw * gh];
+            small.getPixels(px, 0, gw, 0, 0, gw, gh);
+            int min = 255, max = 0, sum = 0;
+            int[] lum = new int[px.length];
+            for (int i = 0; i < px.length; i++) {
+                int p = px[i];
+                int l = (int) (0.299 * ((p >> 16) & 0xFF) + 0.587 * ((p >> 8) & 0xFF) + 0.114 * (p & 0xFF));
+                lum[i] = l;
+                if (l < min) min = l;
+                if (l > max) max = l;
+                sum += l;
+            }
+            if (max <= min) max = min + 1;
+            int range = max - min;
+            for (int i = 0; i < lum.length; i++) px[i] = colorOf((lum[i] - min) * 255 / range);
+            bmp.setPixels(px, 0, gw, 0, 0, gw, gh);
+            out.invalidate();
+            photoMode = true;
+            topInfo.setText("照片伪彩 · 最亮 ≈ " + String.format(java.util.Locale.CHINA, "%.1f", 24f + max / 255f * 20f) + "℃");
+            Toast.makeText(this, "照片已转成伪彩，点『拍一张存到相册』能保存", Toast.LENGTH_LONG).show();
+        } catch (Throwable t) {
+            Toast.makeText(this, "这张图转不了", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -166,7 +294,7 @@ public class ThermalActivity extends Activity implements Camera.PreviewCallback 
     }
 
     @Override public void onPreviewFrame(byte[] data, Camera c) {
-        if (data == null || c == null) return;
+        if (data == null || c == null || photoMode) return;
         long now = System.currentTimeMillis();
         if (now - lastDraw < 70) {
             try { c.addCallbackBuffer(data); } catch (Throwable ignored) { }
@@ -257,10 +385,22 @@ public class ThermalActivity extends Activity implements Camera.PreviewCallback 
         t.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 palette = p;
+                paintChips();
+                if (bmp != null) out.invalidate();
                 Toast.makeText(ThermalActivity.this, "配色已切换", Toast.LENGTH_SHORT).show();
             }
         });
         return t;
+    }
+
+    private void paintChips() {
+        if (paletteRow == null) return;
+        for (int i = 0; i < paletteRow.getChildCount(); i++) {
+            View v = paletteRow.getChildAt(i);
+            if (v instanceof TextView) {
+                v.setBackground(Ui.roundRect(i == palette ? 0xFF6B4BFF : 0x33FFFFFF, 10, this));
+            }
+        }
     }
 
     private LinearLayout.LayoutParams lp() {
@@ -289,6 +429,10 @@ public class ThermalActivity extends Activity implements Camera.PreviewCallback 
 
     @Override protected void onResume() {
         super.onResume();
-        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.CAMERA) == 0) open();
+        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.CAMERA) == 0) {
+            open();
+        } else if (Build.VERSION.SDK_INT >= 23) {
+            requestPermissions(new String[]{android.Manifest.permission.CAMERA}, REQ_CAM);
+        }
     }
 }
